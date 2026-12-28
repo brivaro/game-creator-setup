@@ -70,6 +70,7 @@ func restart_checkpoint() -> void:
 	)
 
 func _on_chapter_changed(chapter_index: int, _title_key: String) -> void:
+	chapter_builder.set_visible_for_chapter(chapter_index)
 	if chapter_builder.anomaly_ch4:
 		chapter_builder.anomaly_ch4.set_active(chapter_index == 4)
 
@@ -84,6 +85,7 @@ func _on_chapter_teleport(chapter_index: int) -> void:
 	EventBus.hide_state_changed.emit(false)
 	player.teleport_to(spawn_pos, spawn_yaw)
 	GameState.current_chapter = chapter_index
+	chapter_builder.set_visible_for_chapter(chapter_index)
 	tod_controller.set_preset(tod_id, true)
 	if chapter_builder.anomaly_ch4:
 		chapter_builder.anomaly_ch4.set_active(chapter_index == 4)

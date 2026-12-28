@@ -15,6 +15,7 @@ import os
 import sys
 import math
 import bpy
+from mathutils import Vector
 
 
 def clear_scene():
@@ -99,7 +100,24 @@ def add_sphere(name, radius, loc, mat, scale=(1.0, 1.0, 1.0), segments=20, rings
     return obj
 
 
-def export_selected_glb(out_dir, filename):
+def join_keep(keep_names=()):
+    """Join all mesh objects except named runtime-referenced parts into 1 multi-material mesh.
+    Cuts Godot draw calls dramatically while preserving material slots and animated/highlighted nodes."""
+    keep_set = set(keep_names)
+    to_join = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in keep_set]
+    if len(to_join) <= 1:
+        return
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in to_join:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = to_join[0]
+    bpy.ops.object.join()
+    bpy.context.view_layer.objects.active.name = "CombinedMesh"
+
+
+def export_selected_glb(out_dir, filename, keep_names=()):
+    join_keep(keep_names)
+    bpy.ops.object.select_all(action="SELECT")
     os.makedirs(out_dir, exist_ok=True)
     filepath = os.path.join(out_dir, filename)
     bpy.ops.export_scene.gltf(
@@ -144,7 +162,7 @@ def build_stone_lantern(out_dir):
     add_box("Roof", (0.82, 0.82, 0.18), (0.0, 0.0, 1.46), stone, bevel=0.04)
     add_cyl("Finial", 0.10, 0.18, (0.0, 0.0, 1.62), stone, verts=10)
     bpy.ops.object.select_all(action="SELECT")
-    export_selected_glb(out_dir, "stone_lantern_toro.glb")
+    export_selected_glb(out_dir, "stone_lantern_toro.glb", keep_names=("Firebox",))
 
 
 def build_red_mailbox(out_dir):
@@ -173,10 +191,28 @@ def build_vending_machine(out_dir):
     dark = make_material("Mat_Vending_Tray", (0.08, 0.09, 0.10), roughness=0.55)
     add_box("Cabinet", (1.20, 0.82, 1.98), (0.0, 0.0, 0.99), cream, bevel=0.03)
     add_box("TopStripe", (1.22, 0.84, 0.22), (0.0, 0.0, 1.88), accent, bevel=0.015)
-    add_box("DisplayWindow", (1.02, 0.06, 0.72), (0.0, -0.40, 1.32), panel, bevel=0.01)
+    add_box("BottomStripe", (1.21, 0.83, 0.42), (0.0, 0.0, 0.21), accent, bevel=0.015)
+    add_box("DisplayWindow", (1.02, 0.06, 0.78), (0.0, -0.40, 1.32), panel, bevel=0.01)
+    # 3 rows of stylized drink cans (zero real brands/logos)
+    can_colors = [
+        (0.86, 0.22, 0.20),
+        (0.16, 0.62, 0.74),
+        (0.94, 0.72, 0.16),
+        (0.24, 0.66, 0.34),
+        (0.22, 0.32, 0.74),
+    ]
+    can_mats = [make_material(f"Mat_Can_{i}", col, roughness=0.28, metallic=0.35) for i, col in enumerate(can_colors)]
+    for row_i, rz in enumerate((1.56, 1.32, 1.08)):
+        add_box(f"Shelf_{row_i}", (0.98, 0.05, 0.02), (0.0, -0.42, rz - 0.085), dark, bevel=0.0)
+        for col_i in range(6):
+            cx = -0.375 + col_i * 0.15
+            add_cyl(f"Can_{row_i}_{col_i}", 0.036, 0.12, (cx, -0.435, rz - 0.015), can_mats[(row_i * 2 + col_i) % len(can_mats)], verts=10)
+    # Control strip (coin slot & glowing button box)
+    add_box("CoinPanel", (0.24, 0.04, 0.18), (0.34, -0.425, 0.78), dark, bevel=0.006)
+    add_box("AdPanel", (0.56, 0.04, 0.20), (-0.18, -0.425, 0.76), panel, bevel=0.008)
     add_box("PickupBin", (0.96, 0.10, 0.28), (0.0, -0.39, 0.36), dark, bevel=0.01)
     bpy.ops.object.select_all(action="SELECT")
-    export_selected_glb(out_dir, "vending_machine_shiokaze.glb")
+    export_selected_glb(out_dir, "vending_machine_shiokaze.glb", keep_names=("Cabinet",))
 
 
 def build_crossing_gate(out_dir):
@@ -200,17 +236,12 @@ def build_crossing_gate(out_dir):
     # Crossbuck X blades
     add_box("CrossBladeA", (1.28, 0.04, 0.14), (0.0, -0.09, 2.86), yellow, bevel=0.008, rot=(0.0, math.radians(38), 0.0))
     add_box("CrossBladeB", (1.28, 0.04, 0.14), (0.0, -0.10, 2.86), black, bevel=0.008, rot=(0.0, math.radians(-38), 0.0))
-    # Twin warning lamp hoods & glowing lenses
+    # Twin warning lamp hoods (dynamic bulbs live in Godot CrossingGate)
     for sx in (-0.28, 0.28):
         add_cyl(f"LampRim_{sx}", 0.14, 0.12, (sx, -0.11, 2.15), black, verts=16, rot=(math.pi / 2.0, 0.0, 0.0))
-        add_cyl(f"LampLens_{sx}", 0.10, 0.04, (sx, -0.16, 2.15), red_lamp, verts=16, rot=(math.pi / 2.0, 0.0, 0.0))
     add_box("LampBar", (0.64, 0.06, 0.08), (0.0, -0.08, 2.15), black, bevel=0.01)
-    # Motor housing + segmented striped barrier arm extending +X
+    # Motor housing (animated yellow/black striped barrier arm is built on BarPivot in Godot)
     add_box("MotorBox", (0.34, 0.26, 0.42), (0.0, 0.0, 1.05), yellow, bevel=0.02)
-    for i in range(6):
-        x = 0.28 + (i + 0.5) * 0.56
-        mat = yellow if i % 2 == 0 else black
-        add_box(f"BoomSeg_{i}", (0.56, 0.07, 0.09), (x, -0.16, 1.05), mat, bevel=0.008)
     bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "crossing_gate_module.glb")
 
@@ -226,7 +257,7 @@ def build_convex_mirror(out_dir):
     add_sphere("ConvexFace", 0.37, (0.0, -0.23, 2.40), glass, scale=(1.0, 0.28, 1.0), segments=28, rings=14)
     add_box("TopVisor", (0.56, 0.24, 0.04), (0.0, -0.28, 2.81), orange, bevel=0.008, rot=(math.radians(10), 0.0, 0.0))
     bpy.ops.object.select_all(action="SELECT")
-    export_selected_glb(out_dir, "convex_mirror_corner.glb")
+    export_selected_glb(out_dir, "convex_mirror_corner.glb", keep_names=("ConvexFace",))
 
 
 def build_furin_chime(out_dir):
@@ -242,7 +273,7 @@ def build_furin_chime(out_dir):
     add_cyl("LowerCord", 0.003, 0.18, (0.0, 0.0, 0.40), string_mat, verts=8)
     add_box("TanzakuSlip", (0.065, 0.005, 0.28), (0.0, 0.0, 0.17), paper, bevel=0.0)
     bpy.ops.object.select_all(action="SELECT")
-    export_selected_glb(out_dir, "furin_chime.glb")
+    export_selected_glb(out_dir, "furin_chime.glb", keep_names=("GlassDome",))
 
 
 def build_station_bench(out_dir):
@@ -283,29 +314,46 @@ def build_jizo_statue(out_dir):
 
 def build_coastal_tetrapod(out_dir):
     clear_scene()
-    concrete = make_material("Mat_Tetrapod_Concrete", (0.52, 0.52, 0.50), roughness=0.92)
-    # Central hub elevated so 3 tripod legs touch z ~ 0.0
-    hub_z = 0.72
-    add_sphere("CenterHub", 0.38, (0.0, 0.0, hub_z), concrete, segments=16, rings=10)
-    # Vertical top leg
-    add_cone("LegTop", 0.34, 0.22, 0.96, (0.0, 0.0, hub_z + 0.54), concrete, verts=12)
-    # Three splayed base legs at 120 deg intervals
-    tilt = math.radians(112)
+    concrete = make_material("Mat_Tetrapod_Concrete", (0.58, 0.57, 0.54), roughness=0.92)
+    # True 109.47-deg tetrahedral symmetry via exact quaternion rotation from +Z.
+    # All 3 lower legs touch z=0.0 symmetrically; 1 leg points straight up (+Z).
+    leg_len = 0.92
+    r_base = 0.31
+    r_tip = 0.19
+    alpha = math.acos(-1.0 / 3.0)  # ~109.471 deg from +Z
+    # Hub height so bottom tip rim sits flush on z=0
+    hub_z = leg_len * (-math.cos(alpha)) + r_tip * math.sin(alpha)
+    hub = add_sphere("CenterHub", 0.35, (0.0, 0.0, hub_z), concrete, segments=20, rings=12)
+    up_axis = Vector((0.0, 0.0, 1.0))
+
+    dirs = [up_axis]
     for i in range(3):
-        ang = i * (2.0 * math.pi / 3.0)
-        dx = math.sin(ang) * 0.48
-        dy = math.cos(ang) * 0.48
-        dz = hub_z - 0.22
-        add_cone(
-            f"LegBase_{i}",
-            0.34,
-            0.22,
-            0.98,
-            (dx, dy, dz),
+        phi = i * (2.0 * math.pi / 3.0)
+        dirs.append(Vector((math.sin(alpha) * math.cos(phi), math.sin(alpha) * math.sin(phi), math.cos(alpha))))
+
+    for i, d in enumerate(dirs):
+        rot_q = up_axis.rotation_difference(d)
+        leg_center = Vector((0.0, 0.0, hub_z)) + d * (leg_len * 0.5)
+        cone = add_cone(
+            f"Leg_{i}",
+            r_base,
+            r_tip,
+            leg_len,
+            tuple(leg_center),
             concrete,
-            verts=12,
-            rot=(math.cos(ang) * tilt, -math.sin(ang) * tilt, 0.0),
+            verts=16,
+            rot=tuple(rot_q.to_euler()),
         )
+        # Soft rounded end cap to avoid sharp flat-disk cutoffs
+        cap_center = Vector((0.0, 0.0, hub_z)) + d * leg_len
+        cap = add_sphere(f"LegCap_{i}", r_tip, tuple(cap_center), concrete, scale=(1.0, 1.0, 0.32), segments=16, rings=8)
+        cap.rotation_euler = rot_q.to_euler()
+
+    for obj in bpy.data.objects:
+        if obj.type == "MESH":
+            for poly in obj.data.polygons:
+                poly.use_smooth = True
+
     bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "coastal_tetrapod.glb")
 
@@ -354,6 +402,107 @@ def build_shrine_wall(out_dir):
     export_selected_glb(out_dir, "shrine_wall_module.glb")
 
 
+def build_chochin_lantern(out_dir):
+    clear_scene()
+    wood = make_material("Mat_Chochin_Wood", (0.14, 0.09, 0.06), roughness=0.72)
+    rib = make_material("Mat_Chochin_Rib", (0.24, 0.15, 0.09), roughness=0.80)
+    paper = make_material(
+        "Mat_Chochin_Paper",
+        (0.98, 0.86, 0.64),
+        roughness=0.68,
+        emission=(1.0, 0.68, 0.28),
+        emission_strength=1.1,
+    )
+    add_cyl("RimBottom", 0.062, 0.022, (0.0, 0.0, 0.011), wood, verts=16)
+    add_sphere("PaperBody", 0.072, (0.0, 0.0, 0.105), paper, scale=(1.0, 1.0, 1.28), segments=20, rings=12)
+    for rz in (0.055, 0.088, 0.122, 0.155):
+        r_rib = 0.0735 if 0.08 < rz < 0.13 else 0.066
+        add_cyl(f"Rib_{rz}", r_rib, 0.008, (0.0, 0.0, rz), rib, verts=18)
+    add_cyl("RimTop", 0.062, 0.022, (0.0, 0.0, 0.198), wood, verts=16)
+    add_cyl("BailHandle", 0.006, 0.09, (0.0, 0.0, 0.245), wood, verts=8)
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "chochin_lantern.glb", keep_names=("PaperBody",))
+
+
+def build_anomaly_silhouette(out_dir):
+    clear_scene()
+    body = make_material("Mat_Anomaly_Void", (0.03, 0.04, 0.06), roughness=0.88, metallic=0.1)
+    rim = make_material(
+        "Mat_Anomaly_Core",
+        (0.10, 0.34, 0.36),
+        roughness=0.65,
+        emission=(0.14, 0.68, 0.68),
+        emission_strength=0.45,
+    )
+    # Tall, slender, slightly hunched faceless figure (~2.35m) matching mood_08/env_05
+    add_cyl("LegL", 0.075, 1.05, (-0.11, 0.0, 0.525), body, verts=12)
+    add_cyl("LegR", 0.075, 1.05, (0.11, 0.0, 0.525), body, verts=12)
+    add_cone("Torso", 0.15, 0.25, 0.92, (0.0, -0.02, 1.44), body, verts=14, rot=(math.radians(6), 0.0, 0.0))
+    add_sphere("Shoulders", 0.23, (0.0, -0.04, 1.84), body, scale=(1.18, 0.68, 0.58), segments=16, rings=10)
+    # Elongated hanging arms
+    add_cyl("ArmL", 0.045, 1.05, (-0.28, -0.04, 1.32), body, verts=10, rot=(math.radians(8), math.radians(-4), 0.0))
+    add_cyl("ArmR", 0.045, 1.05, (0.28, -0.04, 1.32), body, verts=10, rot=(math.radians(8), math.radians(4), 0.0))
+    # Neck + smooth elongated faceless head
+    add_cyl("Neck", 0.055, 0.18, (0.0, -0.08, 1.98), body, verts=12, rot=(math.radians(14), 0.0, 0.0))
+    add_sphere("Head", 0.145, (0.0, -0.11, 2.20), body, scale=(0.82, 0.92, 1.25), segments=18, rings=12)
+    # Subtle inner cold cyan collar wisp for non-color-only silhouette cue in darkness
+    add_cyl("RimWisp", 0.11, 0.06, (0.0, -0.09, 2.02), rim, verts=14)
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "anomaly_silhouette.glb")
+
+
+def build_kawara_house(out_dir):
+    clear_scene()
+    stone = make_material("Mat_House_Stone", (0.36, 0.36, 0.34), roughness=0.92)
+    wood = make_material("Mat_House_Wood", (0.24, 0.16, 0.11), roughness=0.84)
+    stucco = make_material("Mat_House_Stucco", (0.84, 0.80, 0.72), roughness=0.88)
+    tile = make_material("Mat_House_Kawara", (0.17, 0.20, 0.24), roughness=0.58, metallic=0.12)
+    shoji = make_material(
+        "Mat_House_ShojiGlow",
+        (1.0, 0.86, 0.62),
+        roughness=0.72,
+        emission=(1.0, 0.68, 0.32),
+        emission_strength=0.95,
+    )
+    # 5.6m wide x 4.4m deep x 5.2m tall traditional 2-story coastal machiya facade
+    add_box("Plinth", (5.6, 4.4, 0.45), (0.0, 0.0, 0.225), stone, bevel=0.02)
+    add_box("GroundFloor", (5.4, 4.2, 2.35), (0.0, 0.0, 1.62), wood, bevel=0.02)
+    # Lower awning over sliding door/window
+    add_box("Awning", (5.8, 1.25, 0.12), (0.0, -2.35, 2.65), tile, bevel=0.015, rot=(math.radians(16), 0.0, 0.0))
+    # Glowing shoji window & door lattice hint facing -Y (front)
+    add_box("DoorGlow", (1.65, 0.08, 1.75), (-1.1, -2.08, 1.32), shoji, bevel=0.01)
+    add_box("WindowGlow", (1.75, 0.08, 1.05), (1.35, -2.08, 1.65), shoji, bevel=0.01)
+    # Second floor stucco wall + warm upper window
+    add_box("UpperFloor", (5.4, 4.2, 2.05), (0.0, 0.0, 3.82), stucco, bevel=0.02)
+    add_box("UpperWindow", (1.9, 0.08, 0.95), (0.0, -2.08, 3.85), shoji, bevel=0.01)
+    for mx in (-0.48, 0.0, 0.48):
+        add_box(f"Mullion_{mx}", (0.05, 0.11, 0.95), (mx, -2.10, 3.85), wood, bevel=0.0)
+    # Gabled kawara roof + ridge cap
+    add_box("RoofL", (6.1, 3.1, 0.18), (0.0, -1.25, 5.25), tile, bevel=0.02, rot=(math.radians(24), 0.0, 0.0))
+    add_box("RoofR", (6.1, 3.1, 0.18), (0.0, 1.25, 5.25), tile, bevel=0.02, rot=(math.radians(-24), 0.0, 0.0))
+    add_cyl("Ridge", 0.12, 6.2, (0.0, 0.0, 5.88), tile, verts=12, rot=(0.0, math.pi / 2.0, 0.0))
+    export_selected_glb(out_dir, "kawara_house_module.glb")
+
+
+def build_cedar_tree(out_dir):
+    clear_scene()
+    bark = make_material("Mat_Cedar_Bark", (0.18, 0.12, 0.09), roughness=0.94)
+    leaf_dark = make_material("Mat_Cedar_LeafDark", (0.06, 0.15, 0.09), roughness=0.88)
+    leaf_mid = make_material("Mat_Cedar_LeafMid", (0.09, 0.21, 0.12), roughness=0.86)
+    # Tall Japanese cedar (sugi, ~11.5m) with layered tiered boughs
+    add_cone("Trunk", 0.52, 0.22, 8.8, (0.0, 0.0, 4.4), bark, verts=12)
+    tiers = [
+        (4.8, 2.75, 2.4, leaf_dark),
+        (6.4, 2.35, 2.3, leaf_mid),
+        (8.0, 1.90, 2.2, leaf_dark),
+        (9.5, 1.42, 2.1, leaf_mid),
+        (10.8, 0.90, 1.9, leaf_dark),
+    ]
+    for idx, (tz, rad, h, mat) in enumerate(tiers):
+        add_cone(f"Tier_{idx}", rad, 0.18, h, (0.0, 0.0, tz), mat, verts=10)
+    export_selected_glb(out_dir, "cedar_tree_stylized.glb")
+
+
 BUILDERS = {
     "torii_gate": build_torii,
     "stone_lantern_toro": build_stone_lantern,
@@ -367,6 +516,10 @@ BUILDERS = {
     "coastal_tetrapod": build_coastal_tetrapod,
     "utility_pole_rural": build_utility_pole,
     "shrine_wall_module": build_shrine_wall,
+    "chochin_lantern": build_chochin_lantern,
+    "anomaly_silhouette": build_anomaly_silhouette,
+    "kawara_house_module": build_kawara_house,
+    "cedar_tree_stylized": build_cedar_tree,
 }
 
 

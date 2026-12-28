@@ -129,3 +129,22 @@
   - `src/world/train_rig.gd`: balanceo movido a `_physics_process` solo en X (`±0.008 m`) para evitar micro-jitter vertical del colisionador.
   - `src/ui/settings_menu.gd`: `_refresh_labels()` ahora retraduce también etiquetas de sliders y checkboxes al cambiar ES/EN en caliente.
   - **Verificación física (`check_crossing_physics.gd` + en vivo):** barrera cerrada bloquea en `z=-4.136`, abierta deja cruzar a `z=-9.178`, los 3 flanqueos de puzzles bloquean (`0 failed`), escalera Cap. 3 sube sin enganches a `(y=4.20, z=-38.93)` y rampa Cap. 5 baja a `(y=-0.15, z=-110.43)`.
+
+### Sesión 2026-12-28 (PC Windows) — Fase 3 arranque: 14 GLB modulares en Blender 5.3.1 integrados en Godot 4.8
+- **Generación y verificación en Blender 5.3.1:**
+  - `tools/blender/build_modular_kit.py`: ampliado de 12 a **14 módulos GLB** normalizados (`1u=1m`, pivote base, `Y-up`, escala aplicada): añadidos `chochin_lantern.glb`, `anomaly_silhouette.glb` (silueta esbelta oscura `~2.35 m` con sutil halo cian) y detalladas 3 filas de latas/botones/panel en `vending_machine_shiokaze.glb`.
+  - Lineup completo inspeccionado visualmente vía `blender` MCP (`look` front/3-4) antes de importar en Godot.
+- **Integración en vivo (manteniendo colisiones y lógica intactas):**
+  - `src/player/lantern_rig.gd` + `player.tscn`: `chochin_lantern.glb` en mano derecha (emisión `2.4 → 1.35`, posición `-0.34 m`).
+  - `src/stealth/anomaly.tscn`: `anomaly_silhouette.glb` reemplazando la cápsula cian brillante.
+  - `src/world/chapter_builder.gd`: integrados `torii_gate`, `stone_lantern_toro`, `japanese_mailbox_red`, `vending_machine_shiokaze`, `crossing_gate_module` (barra animada + bombillas propias intactas), `convex_mirror_corner`, `furin_chime`, `station_bench_wood`, `jizo_statue_alcove`, `coastal_tetrapod`, `utility_pole_rural` y `shrine_wall_module` en Cap. 2–5.
+- **Métricas en vivo tras integrar los 14 GLB (RTX 4060, 1280×720, `Nodes: 818`):**
+  - Cap. 2: `120 FPS` · **`587` draw calls** (antes `238`).
+  - Cap. 3 (calle): `120 FPS` · **`349` draw calls** (antes `182`).
+  - Cap. 4 (noche, farolillo ON): `120 FPS` · **`401` draw calls** (antes `172`).
+  - Cap. 5: `120 FPS` · **`186` draw calls** (antes `65`).
+- **Checks headless + física:** `214` scripts OK, `5` shaders OK, `0` fallos UI, `0` fallos reglas, `0` fallos `check_crossing_physics.gd` (`FINAL_EXIT=0`).
+- **Próximo paso (Fase 3 continuación → Fase 4 jugabilidad):**
+  1. Unir sub-mallas (`bpy.ops.object.join()`) en `build_modular_kit.py` y añadir `OccluderInstance3D`/visibilidad por capítulo para bajar **<250 draw calls** en Cap. 2–4.
+  2. Añadir casas *kawara*, árboles cedro/pino con ramas *alpha*, bici *mamachari* y cortinas *noren* (`mood_06`, `mood_10`, `mood_14`).
+  3. **Clave contra sensación de juego corto/vacío (Fase 4–5):** expandir cada capítulo con exploración lateral, puzzles reales de contraste **diario vs. entorno**, audio CC0 real (cigarras/olas/tren/pasos) y eventos de ritmo/tensión (tren fantasma cruzando, eco en espejo, reloj de la estación).

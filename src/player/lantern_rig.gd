@@ -3,6 +3,8 @@ extends Node3D
 ## Physical warm paper lantern (~2700K) held in the right hand with secondary spring sway.
 ## Dousing it (F) removes the warm glow and halves anomaly detection distance.
 
+@export var chochin_scene: PackedScene = preload("res://assets/models/modular_kit/chochin_lantern.glb")
+
 @onready var lantern_light: OmniLight3D = $LanternLight
 @onready var paper_mesh: MeshInstance3D = $PaperBody
 
@@ -21,6 +23,16 @@ func _ready() -> void:
 	_paper_mat.emission = Tuning.lantern_color
 	_paper_mat.emission_energy_multiplier = 0.0
 	if paper_mesh:
+		paper_mesh.visible = false
+	if chochin_scene:
+		var inst := chochin_scene.instantiate()
+		inst.name = "ChochinGLB"
+		add_child(inst)
+		var glb_paper := inst.find_child("PaperBody", true, false) as MeshInstance3D
+		if glb_paper:
+			paper_mesh = glb_paper
+			paper_mesh.material_override = _paper_mat
+	elif paper_mesh:
 		paper_mesh.material_override = _paper_mat
 	_apply_lantern_state(GameState.lantern_on)
 	EventBus.lantern_toggled.connect(_apply_lantern_state)
@@ -52,4 +64,4 @@ func _apply_lantern_state(is_on: bool) -> void:
 		lantern_light.omni_attenuation = 1.85
 		lantern_light.visible = is_on
 	if _paper_mat:
-		_paper_mat.emission_energy_multiplier = 2.4 if is_on else 0.0
+		_paper_mat.emission_energy_multiplier = 1.35 if is_on else 0.0

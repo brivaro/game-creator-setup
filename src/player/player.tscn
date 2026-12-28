@@ -41,7 +41,7 @@ collide_with_areas = true
 collide_with_bodies = false
 
 [node name="LanternRig" type="Node3D" parent="CameraRig/Camera3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, -0.26, -0.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, -0.34, -0.50)
 script = ExtResource("3_lr")
 
 [node name="PaperBody" type="MeshInstance3D" parent="CameraRig/Camera3D/LanternRig"]
