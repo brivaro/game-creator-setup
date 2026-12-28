@@ -1,16 +1,16 @@
-# 00 — GDD Resumen (`Proyecto Marea de Verano` / `SummerTide`)
+# 00 — GDD Resumen (`Summer Tide` / *codename:* `SummerTide`)
 
 ## 1. Ficha Ejecutiva
-- **Título provisional:** Proyecto Marea de Verano (*codename:* `SummerTide`) — *título comercial pendiente*.
+- **Título:** **`Summer Tide`** *(en inglés; traducción literal de "Marea de Verano", con soporte de idioma interno ES/EN — editable antes de la ficha de Steam si surge otro nombre).*
 - **Género:** Aventura narrativa / exploración y misterio en 1.ª persona con puzzles ambientales y sigilo puntual.
 - **Estructura y duración:** **Lineal escénica por capítulos** (5 zonas consecutivas sin backtracking de hub abierto), **45–90 minutos**.
 - **Progresión temporal:** **Mediodía luminoso → Tarde cálida / Atardecer → Noche cerrada de suspense → Amanecer**.
-- **Plataformas objetivo:** PC (Steam + itch.io), soporte completo teclado/ratón y mando.
+- **Plataformas objetivo:** PC — **Windows primero (Steam + itch.io)**; Linux / Steam Deck opcional después. Soporte completo teclado/ratón y mando.
 - **Licencias / Motor:** Godot 4.8-stable (MIT, 0 royalties), 0 € de presupuesto en herramientas durante el prototipo.
 
 ## 2. Premisa y Fantasía (*MDA Framework*)
 - **Aesthetics (sensación objetivo):** Nostalgia veraniega intensa y soleada que deriva progresivamente en inquietud liminal, vulnerabilidad y tensión táctil en la oscuridad.
-- **Premisa narrativa:** Recibes una carta urgente de un familiar cercano que desapareció en un pequeño pueblo costero rural japonés. Llegas en un tren de cercanías pegado al mar leyendo su diario y sus viejas postales. El pueblo está casi vacío, pero lleno de huellas recientes de vida. A través de los **monólogos internos del protagonista** (voz ES/EN en fase de producción), notas manuscritas y anomalías ambientales, reconstruyes qué ocurrió antes del último tren de la noche.
+- **Premisa narrativa:** Recibes una carta urgente de un familiar cercano que desapareció en un pequeño pueblo costero rural japonés. Llegas en un tren de cercanías pegado al mar leyendo su diario y sus viejas postales. El pueblo está casi vacío, pero lleno de huellas recientes de vida. A través de los **monólogos internos del protagonista** (v1: **textos y subtítulos ES/EN**; voz grabada o IA local opcional más adelante), notas manuscritas y anomalías ambientales, reconstruyes qué ocurrió antes del último tren de la noche.
 - **Población del mundo:** Pueblo mayormente desierto (huellas cotidianas: ropa tendida, radios, ventiladores, agua corriendo, bicicletas). Sin NPCs interactivos con caras complejas; el protagonismo recae en la voz interior del jugador y la atmósfera.
 
 ## 3. Core Verbs & Core Loop (3 Bucles Anidados)
@@ -26,10 +26,10 @@
 - Sin combate ni armas · Sin crafting, recolección masiva ni inventario RPG · Sin hub abierto gigante con backtracking · Sin multitudes de NPCs ni sincronización labial · Sin multijugador · Sin ray tracing · Sin *jump-scares* estridentes · Sin herramientas ni APIs de pago en el prototipo · Sin marcas/logotipos reales japoneses.
 
 ## 6. Checklist Maestro de Fases
-- [ ] **F0** — Setup local (Godot 4.8 + Git LFS + `uv` + `godot-ai` v4) y moodboard en `game/refs/`.
-- [ ] **F1** — Prototipo Jugable / Graybox Cap. 1–2 (`Arcade`, ≤8 pasadas): Tren + Apeadero + Cruce + Escalera + controlador 3C + diario básico + F3 debug.
-- [ ] **F2** — Vertical Slice (1 puzzle completo + transición día/noche + prueba de farolillo y 1 amenaza puntual en graybox + shader de agua con cáusticas).
-- [ ] **F3** — Kit modular japonés en Blender 5.2 LTS + follaje `MultiMeshInstance3D` + materiales PBR estilizados.
+- [x] **F0** — Setup local (Godot `4.8-stable` + Git LFS + `uv` + `godot-ai v4.6.7` + Blender `5.3.1` + `blender` MCP) y moodboard inicial (20 refs) en `game/refs/`.
+- [ ] **F1** — Prototipo Jugable / Graybox Cap. 1–2 (`Arcade`, ≤8 pasadas): Tren + Apeadero + Cruce + Escalera + controlador 3C + diario básico + F3 debug. *(Base construida y checks headless OK; falta validación visual/manual).*
+- [ ] **F2** — Vertical Slice (1 puzzle completo + transición día/noche + prueba de farolillo y 1 amenaza puntual en graybox + shader de agua con cáusticas). *(Base construida; falta pasada visual + *grayscale check*).*
+- [ ] **F3** — Kit modular japonés en **Blender 5.3.1** + follaje `MultiMeshInstance3D` + materiales PBR estilizados.
 - [ ] **F4** — Construcción completa de los 5 capítulos lineales, todos los puzzles, checkpoints y final.
-- [ ] **F5** — Guion final ES/EN + subtítulos/VO local, 5 buses audio, SFX por superficie, música adaptativa, UI *Anti-AI-Slop* y accesibilidad.
-- [ ] **F6** — QA (10 reinicios, profiling gama media, mando completo, *grayscale check*), `CREDITS.md` + Steam Sección 3, export Windows/Linux (Steam + itch.io).
+- [ ] **F5** — Guion final ES/EN (v1 **textos + subtítulos**; VO opcional después), 5 buses audio, SFX por superficie, música adaptativa, UI *Anti-AI-Slop* (OFL: `Shippori Mincho` + `Noto Sans`) y accesibilidad.
+- [ ] **F6** — QA (10 reinicios, profiling gama media, mando completo, *grayscale check*), `CREDITS.md` (+ Steam Sección 3 si se añade VO IA), export **Windows primero (Steam + itch.io)**.

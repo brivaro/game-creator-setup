@@ -1,12 +1,12 @@
-# Project Rules — Proyecto Marea de Verano (codename: SummerTide)
+# Project Rules — Summer Tide (working title / codename: SummerTide)
 
 For any game-development task, load the `router` skill first and follow the skill it points to.
 Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` (plus the active `game/*.md` doc for your current phase), inspect reference images in `game/refs/` (if present), and consult `docs/04_DICCIONARIO_PULIDO_ESTILOS_Y_OPTIMIZACION.md`.
 
 ## Vision & Scope
 - Genre / Core Verb: Linear scenic first-person narrative mystery & suspense (rural/coastal Japan, midday -> dusk -> night) with occasional stealth/hiding threats. Core verbs: Observe/compare diary pages against reality, interact with everyday Japanese objects, manage warm lantern light, and sneak past isolated anomalies.
-- Engine & Pinned Version: Godot 4.8-stable (Standard / GDScript static typing, MIT, Forward+, Direct3D 12 default on Windows, Jolt Physics built-in). Re-verify exact output with `godot --version` on setup.
-- Target Platform & Perf Budget: PC (Steam / itch.io). Target mid-range GPUs at 1080p 60 FPS stable (<16.6 ms frame time; dev machine RTX 4060 — always profile conservatively); no ray tracing; <250 visible draw calls via MultiMesh, modular kits, and lightmaps.
+- Engine & Pinned Version: Godot 4.8-stable (Standard / GDScript static typing, MIT, Forward+, Direct3D 12 default on Windows, Jolt Physics built-in). Verified on this PC: `4.8.stable.official.6b1d9928d` at `C:\Users\brian\Downloads\GODOT\Godot_v4.8-stable_win64_console.exe`; Blender `5.3.1` at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`.
+- Target Platform & Perf Budget: PC — **Windows first (Steam + itch.io)**; Linux / Steam Deck later. Target mid-range GPUs at 1080p 60 FPS stable (<16.6 ms frame time; dev machine RTX 4060 — always profile conservatively); no ray tracing; <250 visible draw calls via MultiMesh, modular kits, and lightmaps.
 - Visual Style Preset: Dynamic hybrid (no ray tracing): Midday/Afternoon = Stylized PBR + Stylized Foliage (vibrant BotW/Shinkai-inspired palette, grounded urban/coastal textures, AgX tone mapping); Night = Cozy/Warm-vs-Cool atmospheric suspense (~2700K practical lights vs deep indigo night, selective HDR bloom, wet harbor reflections).
 - Riskiest Assumption / Core Fun Hypothesis: Does heavy, grounded first-person walking + everyday diegetic puzzles + transitioning from bright summer heat to tense lantern-off stealth suspense feel compelling in a single linear slice (zero combat, zero cheap jump-scares)?
 - Non-goals (Anti-Scope Creep): No combat/weapons, no crafting or RPG inventory, no open-world hub/backtracking, no multiplayer, no NPC crowds/facial animation rigs, no ray tracing, no paid external APIs/assets during prototype, no real Japanese brand trademarks/logos.
@@ -16,7 +16,7 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - `game/01_ARQUITECTURA_Y_STACK.md`: Pinned Godot 4.8, folder structure, commands, MCPs, and licensing.
 - `game/02_DIRECCION_ARTE_Y_SHADERS.md`: 60-30-10 palettes (Midday/Dusk/Night), caustic water, grass MultiMesh, lighting rules.
 - `game/03_3C_MECANICAS_Y_GAME_FEEL.md`: Heavy/tactical 1P controller, key bindings (no conflicts), lantern stealth, diary UI, tuning.
-- `game/04_ASSETS_ANIMACION_Y_AUDIO.md`: Modular Blender kit, stealth silhouette, VFX, 5 audio buses, ES/EN VO plan.
+- `game/04_ASSETS_ANIMACION_Y_AUDIO.md`: Modular Blender 5.3.1 kit, stealth silhouette, VFX, 5 audio buses, ES/EN text & subtitles plan (optional VO later).
 - `game/05_NIVELES_IA_Y_PROGRESION.md`: 5 linear chapters, spatial metrics, punctual threat AI state machine, checkpoints/save.
 - `game/06_ROADMAP_FASES_Y_QA.md`: Phase plan (`Arcade` <=8 passes for prototype first), Done criteria, and session Journal.
 - `game/refs/`: Moodboard sorted by `01_mediodia/`, `02_atardecer_transicion/`, `03_noche_suspense/`, `04_props_y_arquitectura/`.
@@ -28,7 +28,7 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - Compile all shaders: `godot --headless --path . --script res://src/tests/compile_shaders.gd`
 - Static project integrity: `python3 .agents/skills/godot-nodes-scenes/scripts/check_godot_project.py . --json`
 - UI layout check: `godot --headless --path . --script res://src/tests/test_ui_layout.gd`
-- Playtest / Screenshots: Live editor via `hi-godot/godot-ai` v4 MCP (screenshots + input verification) or `godot --path .`
+- Playtest / Screenshots: Live editor via `hi-godot/godot-ai` v4.6.7 MCP (connected; screenshots + input verification) or `godot --path .`
 - Export / Build: `godot --headless --export-release "Windows Desktop" build/win/SummerTide.exe` (and Linux template later)
 
 ## Architecture & Tuning Rules
@@ -42,7 +42,7 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - Use exact rendering, foliage, lighting, and optimization vocabulary from `docs/01` and `docs/04` (never vague adjectives).
 - Primary actions (footstep, lean, crouch, toggle lantern, open/flip diary, examine, insert coin, pull lever) require anticipation/animation cue, SFX with 3+ variants & ±5–12% pitch/volume variation, visual feedback, and subtle camera/UI response.
 - Audio buses: `Master`, `Music`, `SFX`, `Ambience`, `UI` (dB sliders, trimmed silence transients, sidechain ducking for protagonist VO and key sound clues).
-- UI/UX: Custom display + body fonts in final builds (no default Godot font); safe areas; hover/pressed/focus states for keyboard + full gamepad; pause & settings menus (bus volumes, sensitivity, head-bob 0–100%, screen shake 0–100%, hold-vs-toggle crouch/lean/sprint, invert Y, fullscreen, subtitles).
+- UI/UX: Custom OFL display + body fonts in final builds (`Shippori Mincho` + `Noto Sans`, no default Godot font); safe areas; hover/pressed/focus states for keyboard + full gamepad; pause & settings menus (bus volumes, sensitivity, head-bob 0–100%, screen shake 0–100%, hold-vs-toggle crouch/lean/sprint, invert Y, fullscreen, subtitles). v1 uses ES/EN text & subtitles only; optional VO (recorded or local AI) may be added later.
 - Onboarding, Accessibility & i18n: Teach controls in the first 10–30 s on the moving train via affordances/signifiers (no text walls). Never rely on color alone for clues or stealth danger (pair with silhouette, icon, audio cue, or breathing). Externalize ALL visible strings and subtitles as i18n keys (`ui.*`, `vo.*`, `journal.*`, `clue.*`) in ES + EN with +30% layout headroom.
 
 ## 3D Asset & Safety Discipline

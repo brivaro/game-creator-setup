@@ -1,4 +1,4 @@
-# CREDITS & LEGAL PROVENANCE — Proyecto Marea de Verano (`SummerTide`)
+# CREDITS & LEGAL PROVENANCE — Summer Tide (`SummerTide`)
 
 > Keep this file updated before any public demo, itch.io upload, or Steam build.
 
@@ -9,14 +9,14 @@
 ## Third-Party Assets (CC0 / OFL / MIT)
 | Asset / Pack | Author | License | Source | Used In | Notes |
 |---|---|---|---|---|---|
-| *(Pending Phase 3)* Modular Japanese Kit | Original (Blender 5.2 LTS) | Original | In-house | Ch. 1–5 | Fictional signage, zero real trademarks |
-| *(Pending Phase 5)* Display Font | TBD (OFL-1.1) | SIL OFL 1.1 | Google Fonts / Fontsource | UI / Titles | Verify commercial license |
-| *(Pending Phase 5)* Body / Subtitle Font | TBD (OFL-1.1) | SIL OFL 1.1 | Google Fonts / Fontsource | HUD / Diary | Must support ES accents & EN |
+| *(Pending Phase 3)* Modular Japanese Kit | Original (Blender 5.3.1) | Original | In-house | Ch. 1–5 | Fictional signage, zero real trademarks |
+| *(Pending Phase 5)* Display Font — `Shippori Mincho` | FONTDASU / Fontworks | SIL OFL 1.1 | Google Fonts | UI / Titles / Diary | Verify bundled license file before export |
+| *(Pending Phase 5)* Body / Subtitle Font — `Noto Sans` | Google | SIL OFL 1.1 | Google Fonts | HUD / Subtitles | Full ES accents & EN support |
 | *(Pending Phase 5)* SFX Library | TBD (CC0) | CC0 1.0 | Freesound / Kenney | Footsteps / Ambience | Trim transients & normalize dB |
 
 ## Steamworks Section 3 — AI Content Disclosure
 - **Development-time code/docs assistance:** Internal only (not player-facing; not required for disclosure under Steam rules, documented here for transparency).
-- **Pre-Generated AI Audio (Planned Phase 5):** Protagonist internal monologue VO (ES / EN) — *model, version, and commercial license MUST be verified and recorded here prior to release.*
+- **Pre-Generated AI Audio (Deferred / Optional post-v1):** v1 ships with **text and subtitles only** (no AI audio). If protagonist VO (ES / EN) is later generated with local AI, the exact model, version, and commercial license MUST be verified and recorded here and declared on Steam prior to release.
 - **Live-Generated AI Content:** None. The game makes zero runtime AI/API calls.
 
 ## Fictionalization Policy

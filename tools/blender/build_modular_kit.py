@@ -1,6 +1,6 @@
 """
 Proyecto Marea de Verano (SummerTide) — Phase 3 Modular Kit Generator
-Target: Blender 5.2 LTS (compatible with Blender 4.2+)
+Target: Blender 5.3.1 (compatible with Blender 4.2+)
 Output: Normalized GLBs (1u = 1m, pivot at base/feet, Y-up via glTF export, applied scale).
 
 Usage (headless from project root):

@@ -1,7 +1,7 @@
 # 01 — Arquitectura y Stack Técnico
 
 ## 1. Motor y Entorno Fijado
-- **Motor:** Godot Engine **`4.8-stable`** (edición *Standard*, GDScript tipado estático — licencia MIT).
+- **Motor:** Godot Engine **`4.8-stable`** (`4.8.stable.official.6b1d9928d`, edición *Standard*, GDScript tipado estático — licencia MIT). Binario verificado: `C:\Users\brian\Downloads\GODOT\Godot_v4.8-stable_win64_console.exe`.
 - **Renderizador:** `Forward+` (Direct3D 12 por defecto en Windows 11, Vulkan fallback). **Sin ray tracing**.
 - **Físicas:** **Jolt Physics** (integrado por defecto en Godot 4.6+), `fixed timestep` a **60 Hz** + interpolación física activada.
 - **Hardware de desarrollo:** Windows 11 + GPU **NVIDIA RTX 4060**.
@@ -9,11 +9,12 @@
 
 ## 2. Herramientas Locales y MCPs (Presupuesto 0 €)
 - **Control de versiones:** Git + Git LFS (`*.glb`, `*.blend`, `*.wav`, `*.ogg`, `*.png`, `*.tga`, `*.exr`).
-- **MCP Editor Godot:** **`hi-godot/godot-ai` v4** (MIT, requiere `uv` y Godot 4.7+; incluye fix de seguridad en Windows `GHSA-57gf-8755-xc98`).
-- **Docs vivas API:** `@upstash/context7-mcp` (evita alucinaciones de APIs Godot anteriores a 4.8).
-- **3D & Modular Kit:** **Blender 5.2 LTS** + **un solo** servidor MCP (`Blender Lab MCP` oficial o `ahujasid/mcp-for-blender` con `BLENDER_MCP_SAFE_MODE=1`). *Backup en Git siempre antes de ejecutar scripts `bpy`.*
+- **MCP Editor Godot:** **`hi-godot/godot-ai` v4.6.7** (MIT, protocolo `2`, `uv 0.14.0`, ya conectado y verificado con **47/47** herramientas).
+- **Docs vivas API:** `@upstash/context7-mcp` (opcional; evita alucinaciones de APIs Godot anteriores a 4.8).
+- **3D & Modular Kit:** **Blender 5.3.1** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) + `ahujasid/mcp-for-blender` (`addon 2.11`, protocolo `23`, ya conectado y verificado; `telemetry_consent: false`). *Backup en Git siempre antes de ejecutar scripts `bpy`.*
 - **2D / Texturas / Diario:** Krita o GIMP (open-source).
-- **Audio / Edición:** Audacity (recorte de transitorios, normalización dB y *loop seams*). SFX inicialmente de librerías **CC0** verificadas; opción de `sfx-gen-mcp` local **solo** tras confirmar licencia comercial para Steam. Voces IA locales en Fase 5 (verificando licencia comercial).
+- **Tipografía OFL (Fase 5):** `Shippori Mincho` (display / títulos / diario) + `Noto Sans` (cuerpo / HUD / subtítulos, soporte completo de tildes ES + EN).
+- **Audio / Edición:** Audacity (recorte de transitorios, normalización dB y *loop seams*). SFX inicialmente de librerías **CC0** verificadas; opción de `sfx-gen-mcp` local **solo** tras confirmar licencia comercial para Steam. **v1 = solo textos y subtítulos ES/EN**; voces opcionales después (grabadas o IA local verificando licencia comercial).
 - **Skills locales (`.agents/skills/` + `skills-lock.json`):** colección Godot/diseño base + `router` (limpiar entrada huérfana `ebitengine-game` si proviene de la plantilla). Nunca instalar con `-g` ni `-y`.
 
 ## 3. Estructura de Carpetas (`res://`)
@@ -50,4 +51,4 @@ res://
 
 ## 6. Cumplimiento Legal y Steamworks (Sección 3)
 - **Propiedad intelectual:** Nombres de trenes, estaciones, carteles y bebidas son **100% ficticios** (inspirados estéticamente en Japón costero, nunca clones de logos reales).
-- **Steamworks Sección 3:** Los asistentes de código internos **no** requieren declaración; **las voces IA del protagonista (y cualquier audio/arte IA visible al jugador)** SÍ deben declararse como **Pre-Generated AI Content** con registro exacto en `CREDITS.md` (modelo, versión y licencia comercial).
+- **Steamworks Sección 3:** Los asistentes de código internos **no** requieren declaración. La v1 sale **solo con textos y subtítulos ES/EN** (sin audio IA); si más adelante se añaden **voces IA del protagonista** (o cualquier audio/arte IA visible al jugador), SÍ deben declararse como **Pre-Generated AI Content** con registro exacto en `CREDITS.md` (modelo, versión y licencia comercial).

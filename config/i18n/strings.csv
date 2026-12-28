@@ -1,5 +1,5 @@
 keys,es,en
-ui.title,Proyecto Marea de Verano,Summer Tide
+ui.title,Summer Tide,Summer Tide
 ui.subtitle,Un misterio costero antes del último tren,A coastal mystery before the last train
 ui.menu.play,Nueva partida,New Game
 ui.menu.continue,Continuar,Continue
@@ -50,7 +50,7 @@ ui.diary.next,Siguiente,Next
 ui.diary.close,Cerrar [Tab],Close [Tab]
 ui.diary.page_counter,Página {cur} / {total},Page {cur} / {total}
 ui.finale.title,Amanecer en Umishima,Dawn at Umishima
-ui.finale.body,Gracias por jugar el vertical slice de Proyecto Marea de Verano.,Thank you for playing the Summer Tide vertical slice.
+ui.finale.body,Gracias por jugar el vertical slice de Summer Tide.,Thank you for playing the Summer Tide vertical slice.
 ui.finale.replay,Jugar de nuevo,Play Again
 speaker.protagonist,Protagonista,Protagonist
 speaker.diary,Nota del Diario,Diary Note

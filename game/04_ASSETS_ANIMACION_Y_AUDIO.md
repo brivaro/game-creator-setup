@@ -1,6 +1,6 @@
 # 04 — Assets 3D, Animación, VFX y Audio
 
-## 1. Kit Modular Japonés (Blender 5.2 LTS → GLB normalizado)
+## 1. Kit Modular Japonés (Blender 5.3.1 → GLB normalizado)
 *Regla obligatoria de exportación:* `1u = 1m`, escala aplicada `(1,1,1)`, pivote en base/pies, `-Z` forward / `Y-up`, colisiones simples (cajas/cápsulas/convex), nombres *case-exact*. Todo diseño de carteles/trenes/productos es **ficticio** (inspirado estéticamente en Japón costero).
 
 - **Infraestructura modular:** tramos rectos/curvos de carretera costera, paso a nivel con barreras amarillas/negras y luces rojas, raíles en tierra + viaducto + tramo sumergido en mar, puente largo blanco modular sobre agua, escaleras de piedra (2 m / 4 m) + barandillas metálicas rojas/oxidadas.
@@ -29,9 +29,9 @@
 - **Sidechain ducking:** reduce ligeramente `Ambience` y `Music` cuando entra el **monólogo del protagonista (VO)** o un *audio cue* de puzzle/amenaza.
 
 ## 5. Plan de Guion y Voces ES / EN (0 € en prototipo)
-- **Fase 1–4:** Textos y subtítulos con etiqueta de hablante (`Protagonista` / `Nota del Diario` / `Altavoz estación`) cargados desde `res://config/i18n/strings.csv`.
-- **Hoja de grabación / TTS exportable:** ejecutar `python3 tools/export_vo_script.py` → actualiza `game/GUION_VO_ES_EN.md` con las 14 líneas ES/EN, tono, duración y ruta `assets/audio/vo/{lang}/{id}.ogg`.
-- **Fase 5:** Generación de voces del protagonista en **ES y EN** con IA local (o modelo gratuito con **licencia comercial verificada**). **Registrar exactamente en `CREDITS.md` y declarar en Steam Sección 3 (*Pre-Generated AI Content*).**
+- **v1 (Fases 1–6):** Solo **textos y subtítulos** con etiqueta de hablante (`Protagonista` / `Nota del Diario` / `Altavoz estación`) cargados desde `res://config/i18n/strings.csv`.
+- **Hoja de grabación / TTS exportable (opcional post-v1):** ejecutar `python3 tools/export_vo_script.py` → actualiza `game/GUION_VO_ES_EN.md` con las 14 líneas ES/EN, tono, duración y ruta `assets/audio/vo/{lang}/{id}.ogg`.
+- **Opcional post-v1 / Fase 5+:** Añadir voces del protagonista en **ES y EN** (grabadas o con IA local de **licencia comercial verificada**). **Si se usa voz IA, registrar exactamente en `CREDITS.md` y declarar en Steam Sección 3 (*Pre-Generated AI Content*).**
 
 ## 6. Lista Concreta de Audio CC0 y Fuentes OFL (Fase 5)
 *Formato objetivo:* `OGG Vorbis` 48 kHz (`SFX`/`VO` mono, `Ambience`/`Music` estéreo), silencios recortados (<40 ms).
