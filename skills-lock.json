@@ -37,12 +37,6 @@
       "skillPath": "skills/disciplines/dialogue-systems/SKILL.md",
       "computedHash": "796a86e2feb2400c6ccdf61a3c9288645926f6aa6ca85aae2a43b38979bdc25f"
     },
-    "ebitengine-game": {
-      "source": "gamedev-skills/awesome-gamedev-agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/ebitengine/ebitengine-game/SKILL.md",
-      "computedHash": "c2331796a28a897a12ceb9a9ba883dec28ec79163c0f0ac7fce79c7f3d0623ce"
-    },
     "find-skills": {
       "source": "vercel-labs/skills",
       "sourceType": "github",
