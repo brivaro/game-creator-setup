@@ -43,6 +43,12 @@
       "skillPath": "skills/ebitengine/ebitengine-game/SKILL.md",
       "computedHash": "c2331796a28a897a12ceb9a9ba883dec28ec79163c0f0ac7fce79c7f3d0623ce"
     },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "785fe71ce30164eed4a3e0d5a5067ef32b0f24e523ad47baa3c7aff36a9aa3b0"
+    },
     "fps-shooter": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github",
@@ -264,6 +270,12 @@
       "sourceType": "github",
       "skillPath": "skills/genres/roguelike/SKILL.md",
       "computedHash": "b047cb82f374a627d1ac10d67bb9bec5d8d43848dc8b9fff8331e6b5d9c6fc6c"
+    },
+    "router": {
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github",
+      "skillPath": "router/SKILL.md",
+      "computedHash": "2452c816fd8e9942a6eef41d9020209d63f5567c9a872db0fa4eb2968ad3b030"
     },
     "rpg": {
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
