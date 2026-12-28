@@ -10,6 +10,7 @@ Este repositorio es tu **kit maestro reutilizable** para crear videojuegos pulid
   - `03_STACKS_POR_TIPO_DE_JUEGO.md`: Qué motor y stack elegir según el género y alcance.
   - `04_DICCIONARIO_PULIDO_ESTILOS_Y_OPTIMIZACION.md`: 10 presets visuales, 3C y *game feel*, animación, optimización/profiling, UI/UX *Anti-AI-Slop*, tabla de anti-patrones e importación 3D.
   - `05_PLANTILLAS_PARA_OTRA_IA.md`: Plantilla base de reglas (`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`) para copiar en la raíz de cada proyecto nuevo.
+  - `06_SKILLS_Y_SEGURIDAD.md`: Qué skills están instaladas localmente en esta base, cuáles añadir según el Paso 0 y checklist de seguridad antes de instalar skills nuevas.
 - **`skills/`**: Carpeta de skills cargables bajo demanda (ver reglas de higiene abajo).
 - **`game/`** *(se genera por proyecto tras el Paso 0)*: Planificación modular específica de ese videojuego + `game/refs/`.
 
@@ -25,7 +26,7 @@ Este repositorio es tu **kit maestro reutilizable** para crear videojuegos pulid
      git lfs install
      git lfs track "*.glb" "*.gltf" "*.fbx" "*.blend" "*.psd" "*.png" "*.tga" "*.wav" "*.ogg" "*.efkef" "*.mp4"
      ```
-3. **Mantén `skills/` limpia y sin saturar el contexto:** guarda las skills en la ruta que lea tu agente (p. ej. `.agents/skills/` o `.claude/skills/`) y activa únicamente el **`router`** para que cargue bajo demanda las 2–3 skills necesarias en cada tarea. Revisa siempre `SKILL.md` y sus scripts antes de instalar nada externo.
+3. **Skills locales y auditadas (`docs/06_SKILLS_Y_SEGURIDAD.md`):** instala siempre en ámbito de **proyecto** (`.agents/skills/` + `skills-lock.json`), nunca en global (`-g`) salvo necesidad expresa. Revisa seguridad antes de añadir skills externas y activa el `router` para cargar solo las 2–3 necesarias en cada tarea.
 4. **Crea `game/refs/` (muy recomendado):** guarda **2–4 capturas de referencia visual** (moodboard, paleta, tipo de iluminación, siluetas o UI). Un agente con visión obtiene resultados mucho más fieles comparando sus capturas contra imágenes reales que solo leyendo texto.
 
 ---
@@ -95,7 +96,7 @@ En lugar de un documento gigante donde la IA pierde el foco, dividimos la planif
 ```text
 mi-nuevo-juego/
 ├── AGENTS.md / CLAUDE.md / GEMINI.md   <- Reglas permanentes (<200 líneas)
-├── docs/                               <- Teoría fija (01 a 05)
+├── docs/                               <- Teoría fija (01 a 0X)
 ├── README.md                           <- Esta guía operativa
 ├── skills/                             <- Skills bajo demanda (router primero)
 └── game/                               <- Planificación específica de ESTE juego
