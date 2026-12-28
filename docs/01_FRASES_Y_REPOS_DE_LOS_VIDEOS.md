@@ -82,10 +82,11 @@ Claves de ingeniería para shooters/acción 3D rápidos (tanto web como nativos)
 3. **Bots navegando sobre *navmesh*** que ejecutan objetivos y anuncian posiciones (imprescindible para probar balance en solitario).
 4. **Multijugador desacoplado:** WebSockets / WebRTC para salas ligeras.
 5. **Interruptores de test para la IA (*Agent Test Switches*):** un modo bot/autoplay capaz de jugar en tu lugar y un avance **fotograma a fotograma (*frame-step*)** para tomar capturas deterministas y verificarse automáticamente.
+6. **Three.js r188+ (diciembre 2026):** usa `WebGPURenderer` + **TSL** + **`PostProcessing` / `RenderPipeline`** (`GTAONode`, `SSAONode`, `SSRNode`, `Water2Mesh`), `LOD.transition` + `lodDither()` y `GPUTimer` (los pases heredados `GTAOPass`, `SSAOPass`, `SAOPass`, `SSRPass` y `Water2` fueron eliminados en r188).
 
 ---
 
-### 1.6. Repositorios open-source y frameworks clave
+### 1.6. Repositorios open-source, estándares y frameworks clave
 
 | Repo / Proyecto | Qué resuelve y estado práctico | Cómo pedirlo / instalarlo |
 |---|---|---|
@@ -94,5 +95,22 @@ Claves de ingeniería para shooters/acción 3D rápidos (tanto web como nativos)
 | **`Zylann/godot_voxel`** *(MIT)* | Módulo/GDExtension para mundos voxel procedurales o excavables/destructibles con LOD (Transvoxel). | *"Set up `Zylann/godot_voxel` with streamed chunks around the player and async collider updates so right-click carves a smooth tunnel."* |
 | **`TokisanGames/Terrain3D`** *(MIT)* | Terreno clipmap de alto rendimiento en C++ GDExtension para Godot 4 (LODs, capas PBR, instanciado de follaje). | *"Configure `Terrain3D` with layered PBR textures, biome grass mask, and LOD distance tuning."* |
 | **`nexu-io/opengame`** *(Apache-2.0)* | Framework open-source con plantillas jugables para **One-Click Remix / Re-style** (en lugar de partir siempre de cero), playtesting headless y exportación a portales/web/anuncios jugables 9:16. | `npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame` (o `--skill openmotion-game`). |
-| **`gamedev-skills/awesome-gamedev-agent-skills`** *(Apache-2.0)* | Colección multi-motor (82 skills en 12 motores) + **`router`** automático + **`game-loop`** (diario reanudable) + **`game-docs`** (GDD modular y validador) + publicación (`steam-publish`, `itch-publish`). | `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` + añadir la línea del `router` en `AGENTS.md`/`CLAUDE.md`. |
-| **`vercel-labs/skills` → `find-skills`** | Meta-skill buscador del directorio abierto **`skills.sh`**. Permite descubrir skills verificando instalaciones, autor, estrellas y seguridad antes de instalar. | `npx skills add vercel-labs/skills --skill find-skills` → luego `npx skills find [tema]`. |
+| **`gamedev-skills/awesome-gamedev-agent-skills`** *(Apache-2.0)* | Colección multi-motor (82–83 skills en 12 motores; baselines actualizados a **Godot 4.8** y **Unity 6.7 LTS / 6.3 LTS**) + **`router`** automático + **`game-loop`** (diario reanudable) + **`game-docs`** (GDD modular y validador) + publicación (`steam-publish`, `itch-publish`). | Instalar en local (revisando antes `docs/06_SKILLS_Y_SEGURIDAD.md`): `npx skills add gamedev-skills/awesome-gamedev-agent-skills` + añadir la línea del `router` en `AGENTS.md`/`CLAUDE.md`. |
+| **`vercel-labs/skills` → `find-skills`** | Meta-skill buscador del directorio abierto **`skills.sh`**. Permite descubrir skills verificando repo real, autor y seguridad antes de instalar (sin `-g` ni `-y`). | `npx skills add vercel-labs/skills --skill find-skills` → luego `npx skills find [tema]`. |
+| **`JimCline/sfx-gen-mcp`** *(open-source)* | Servidor MCP **local y offline** basado en *Stable Audio Open* para generar `.wav` sin API keys ni coste por generación. | Ideal cuando quieras SFX propios sin depender de planes en la nube (requiere GPU local adecuada). |
+| **`KHR_gaussian_splatting`** *(estándar Khronos glTF)* | Extensión oficial glTF que permite empaquetar **Gaussian Splats** dentro de un `.glb` estándar (+Y up, `COLOR_0` fallback) junto a mallas y colisiones. | En entornos generados (p. ej. **World Labs Marble**), empareja splats visuales (`.spz`/`.ply`/GLB) con el **collider mesh GLB** (100k–200k tris). |
+
+---
+
+### 1.7. Vocabulario rápido de composición espacial y legibilidad 3D
+Para complementar las recetas de shaders de 1.1–1.4 y guiar el ojo del jugador sin texto:
+
+| Término exacto (EN) | Qué resuelve en escena |
+|---|---|
+| `leading lines` / `sightlines` | Líneas arquitectónicas, cables, caminos o luces que apuntan al objetivo en los primeros 3 segundos. |
+| `weenie` (landmark focal) | Hito vertical/iluminado reconocible desde cualquier punto del mapa para orientar al jugador. |
+| `grayscale value check` | Prueba de la captura en blanco y negro: si el jugador no destaca por **valor** (luz/sombra), fallará la legibilidad incluso en color. |
+| `texel density` | Densidad uniforme de píxeles por metro entre props/paredes; evita mezclar texturas nítidas con borrosas en la misma sala. |
+| `modular kit` / `grid snapping` | Piezas arquitectónicas encajables en múltiplos exactos (p. ej. `2m`, `4m`) con pivote en esquina/base. |
+| `lighting ratio` | Relación key-light vs fill-light (baja en cozy/aventura, alta/chiaroscuro en horror/noir). |
+| `diegetic lighting` | Luces que también informan reglas de juego (verde = salida/seguro, ámbar = interactuable, rojo = peligro). |

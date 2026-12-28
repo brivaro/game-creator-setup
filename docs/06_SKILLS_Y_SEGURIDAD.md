@@ -18,7 +18,8 @@ Esta plantilla usa el **gestor abierto de skills vía npm (`npx skills`)** y las
 
 **Qué NO se ha incluido a propósito en esta base:**
 - No se han descargado otros entornos (Unity, Unreal Engine, Bevy, Roblox, Defold, LÖVE, pygame, etc.) ni packs masivos de «estudio completo» para mantener el proyecto ligero y evitar conflictos entre skills.
-- Si se instaló `ebitengine-game` por error y no se usa Go/Ebitengine, eliminar con `npx skills remove ebitengine-game`.
+- **En este repo concreto:** `.agents/skills/` contiene **56 carpetas** (las 54 base + `router` + `find-skills`), pero `skills-lock.json` todavía conserva una entrada huérfana para `ebitengine-game` (57 entradas en total). Cuando limpies el lock local, ejecuta `npx skills remove ebitengine-game` (o elimínala del lock) para mantener ambos sincronizados.
+- **Baselines actuales de `awesome-gamedev-agent-skills` (dic 2026):** 82–83 skills en 12 motores, actualizadas a **Godot 4.8 / GDScript 2.0** y **Unity 6.7 LTS / 6.3 LTS**.
 
 **Compatibilidad de rutas por agente:**
 - `.agents/skills/` es la ruta universal que leen **Antigravity, Codex, Cursor, Gemini CLI, GitHub Copilot, Cline, OpenCode, Warp, Zed**, etc.
@@ -59,7 +60,8 @@ Al instalar o consultar en `skills.sh` verás tres análisis automáticos:
 
 **Importante:**
 - **Por qué los 3 no siempre coinciden:** miden cosas distintas y usan reglas diferentes. Por ejemplo, **`find-skills`** suele aparecer como `Safe` en Gen, `0 alerts` en Socket y `Medium` o `Critical Risk` en Snyk porque su `SKILL.md` pide instalar con **`-g -y`** (global y sin confirmación humana) y confía en la popularidad para recomendar skills — no porque incluya malware.
-- **Un «Safe / 0 alerts» tampoco garantiza seguridad al 100 %:** se han documentado campañas masivas de skills maliciosas que inflaron contadores de descargas y lograron esquivar escáneres automáticos escondiendo código ofuscado o paquetes en `node_modules/`.
+- **Un «Safe / 0 alerts» tampoco garantiza seguridad al 100 %:** en **diciembre de 2026**, el incidente **`LeaderboardCoup`** (investigado por JFrog Security Research) reveló ~10.000 skills falsas/maliciosas que inundaron `skills.sh` manipulando los rankings *Hot/Trending* para distribuir un *infostealer* en dos fases (robo de credenciales, cookies, carteras y tokens).
+- **Por qué fallaron los escáneres automáticos (brecha asíncrona):** las auditorías suelen ejecutarse *después* del primer despliegue o instalación, permitiendo subir código limpio y cambiarlo después, o alojar scripts fuera de GitHub. Aunque el índice se haya limpiado, **un badge `Safe` puede estar desactualizado**: fija siempre hashes en `skills-lock.json` y audita manualmente antes de instalar.
 
 #### Checklist obligatorio de 6 comprobaciones antes de instalar CUALQUIER skill nueva
 1. **¿Fuente oficial o autor verificable?** Entra al repositorio real de GitHub. Desconfía de cuentas nuevas con un solo repo, nombres que imitan a librerías famosas o clones con más descargas que el repo original.

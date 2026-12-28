@@ -14,6 +14,7 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - Engine & Pinned Version: [versión real instalada y verificada]
 - Target Platform & Perf Budget: [completado tras entrevista]
 - Visual Style Preset: [preset exacto de docs/04]
+- Riskiest Assumption / Core Fun Hypothesis: [qué 1 hipótesis se valida primero en graybox antes de añadir contenido]
 - Non-goals (Anti-Scope Creep): [lista estricta de qué NO entra]
 
 ## Planning Source of Truth (`game/`)
@@ -44,12 +45,14 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - Every primary player action MUST have: anticipation/animation cue, SFX with pitch/volume variation (±5–12%), visual particle/trail/decal response, and subtle camera/UI feedback.
 - Audio buses: Master, Music, SFX, Ambience, UI (dB sliders, trimmed silence transients, sidechain ducking where needed).
 - UI/UX: no default engine font in final builds; keep safe areas, clear hierarchy, hover/pressed/focus states for keyboard/gamepad, pause & settings menus, and accessibility sliders (screen shake 0–100%, volume per bus).
+- Game Thinking, Accessibility & i18n: teach the core verb in the first 10–30 s via affordances/signifiers (no text walls); run a grayscale value check for figure-ground clarity; never rely on color alone for threats/goals (add shape, icon or sound); externalize visible strings as i18n keys (`ui.menu.play`) with +30% layout headroom.
 
 ## 3D Asset & Safety Discipline
 - Normalize imported 3D assets: real scale (`1u = 1m`), pivot at base/feet, consistent forward axis for the active engine, and simple primitive/convex colliders on dynamic bodies (never heavy trimesh).
-- Never guess APIs from old engine versions; check the pinned installed version docs (`context7` or loaded skills) first.
-- In Unity, never move/delete assets without their `.meta` files, and never mix deprecated in-editor `com.unity.ai.assistant` MCP with community `unity-mcp`. In Godot, preserve `res://` paths and `.uid` files.
-- Keep all file/asset paths case-exact for Linux/Web exports.
+- Never guess APIs from old engine versions; check the pinned installed version docs (`context7` or loaded skills) first (e.g., Three.js r188+ removed `GTAOPass`/`SSAOPass`/`SSRPass`/`Water2` in favor of node equivalents inside `PostProcessing`/`RenderPipeline`).
+- In Unity, never move/delete assets without their `.meta` files, and never mix deprecated in-editor `com.unity.ai.assistant` MCP with community `unity-mcp` (prefer **Unity CLI**). In Godot, preserve `res://` paths and `.uid` files.
+- Never install external skills automatically with `-g` or `-y`; install only local project skills (`.agents/skills/` + `skills-lock.json`) after human review (`docs/06_SKILLS_Y_SEGURIDAD.md`).
+- Keep all file/asset paths case-exact for Linux/Web exports. Track licenses/attributions in `CREDITS.md` and note whether player-facing AI assets are pre-generated or live-generated (for Steam Section 3 disclosure).
 - Commit working milestones in Git before big refactors, asset replacements, or MCP batch edits.
 - Work in clean phases (1 phase = 1 session / updated Journal). Stop and ask before installing external plugins/packages, spending paid asset credits, or exceeding the pass/time budget.
 ```
