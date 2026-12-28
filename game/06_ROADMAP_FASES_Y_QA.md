@@ -116,3 +116,16 @@
     - **Cap. 4 (`SanctuaryFloor`):** ajustada a `z=-75.5, len=33.0` (sin *z-fighting* con `ChimeStreetFloor` en `z=-59.0`) + guardia trasera `Ch4_GuardSouth`.
     - **Cap. 5 (`PierRamp` y océano):** pendiente recalculada exacta (`4.20 → -0.15`, `z=[-92.0, -108.0]`), guardias invisibles de borde (`Ch5_Guard*`) y `CoastalOcean`/`Seabed` ampliados (`320×280 m`) eliminando el corte recto en el lado izquierdo.
   - `src/world/crossing_gate.gd`: corregido signo de rotación de la barrera (`target_deg: 0.0` cerrada, `-78.0` abierta hacia arriba; antes `+74.0` se clavaba en el suelo). Inicializada a `-78.0` en `_ready()` y `BarPivot.y = 1.20`.
+- **Auditoría física y de progresión (Cap. 1–5 — barrera real, rampas a ras, anti-bypass y UI):**
+  - `src/world/crossing_gate.gd` + `chapter_builder.gd`: añadida barra de ancho completo (`6.8 m`) con poste izquierdo (`LeftPost`), vallas laterales fijas (`CrossingFenceW/E` 1:1 con los bordes), **`BlockerBody/BlockerShape`** (`6.8×2.3×0.32 m`, bloquea tanto de pie como agachado sin atrapar al jugador si ya cruza la línea `±0.55 m`), y **bombillas rojas emisivas propias (`RedBulbA/B`)** independientes de `practical_lights_scale` (antes invisibles al mediodía).
+  - `src/world/chapter_builder.gd`:
+    - `StairRamp` (Cap. 3) recalculada con trigonometría exacta entre `(z=-25.6, y=0.0)` y `(z=-37.0, y=4.2)` — eliminado el escalón invisible de `26.6 cm` en lo alto de la escalera.
+    - `PierRamp` (Cap. 5) recalculada a ras entre `(z=-92.0, y=4.20)` y `(z=-108.0, y=-0.15)`.
+    - Añadidos muros de flanqueo en `Gate_Ch2_To_Ch3` (`Ch2_GateFlankW/E`), `Gate_Ch3_To_Ch4` (`Ch3_GateFlankW/E` + perímetro calle `Ch3_StreetGuardW/E`, `Ch3_StreetSouthW/E`) y `Gate_Ch4_To_Ch5` (`Ch4_GateFlankW/E`) para impedir saltar los 3 puzzles rodeando las puertas.
+    - Añadidos postes `EndCanopyPostA/B` bajo la marquesina flotante de Cap. 5 y reducida la intensidad del fluorescente (`2.4 → 2.0`).
+  - `src/player/player_controller.gd`: `teleport_to()` ahora resetea también `camera_rig._pitch_rad` / `camera.rotation.x` y `reset_physics_interpolation()`.
+  - `src/stealth/anomaly_ai.gd`: `reset_to_patrol()` llama `reset_physics_interpolation()`.
+  - `src/world/main.gd`: `_on_chapter_teleport()` limpia `GameState.is_hidden = false`.
+  - `src/world/train_rig.gd`: balanceo movido a `_physics_process` solo en X (`±0.008 m`) para evitar micro-jitter vertical del colisionador.
+  - `src/ui/settings_menu.gd`: `_refresh_labels()` ahora retraduce también etiquetas de sliders y checkboxes al cambiar ES/EN en caliente.
+  - **Verificación física (`check_crossing_physics.gd` + en vivo):** barrera cerrada bloquea en `z=-4.136`, abierta deja cruzar a `z=-9.178`, los 3 flanqueos de puzzles bloquean (`0 failed`), escalera Cap. 3 sube sin enganches a `(y=4.20, z=-38.93)` y rampa Cap. 5 baja a `(y=-0.15, z=-110.43)`.
