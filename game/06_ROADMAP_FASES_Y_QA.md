@@ -63,3 +63,8 @@
   4. `godot --headless --path . --script res://src/tests/test_ui_layout.gd`
   5. `godot --headless --path . --script res://src/tests/test_gameplay_rules.gd`
   6. Playtest visual con `F3` (capturas Cap. 1–5, *grayscale check*, calibrar 3C, *head-bob*, agua y farolillo) antes de lanzar `blender --background --python tools/blender/build_modular_kit.py`.
+- **Adelanto extra (2026-12-28 — refs completas + kit 12 GLB + guion VO):**
+  - `game/refs/`: añadidas `env_01`–`env_06` (POV mediodía/atardecer/noche/amanecer), `mood_13_ui_diary_direction.jpg` y `mood_14_foliage_and_sky.jpg` (**20 referencias locales** catalogadas en `REFERENCIAS.md`).
+  - `tools/blender/build_modular_kit.py`: ampliado de 4 a **12 módulos GLB** normalizados con filtro `--only`.
+  - `tools/export_vo_script.py` + `game/GUION_VO_ES_EN.md`: hoja exportada de 14 líneas ES/EN (~63.8 s/idioma), lista CC0 de audio y candidatas OFL en `game/04`.
+  - `config/i18n/strings.csv`: corregida expresión en `vo.ch2.vending_solved` (`«Subir por la escalera hacia las campanas»`) y entrecomilladas 5 filas con comas (`vo.ch3.mirror_anomaly`, `vo.ch4.night_warning`, `journal.p1.body`, `journal.p3.body`, `journal.p4.body`) que Godot habría truncado; `test_gameplay_rules.gd` ahora exige `row.size() == 3`.

@@ -1,12 +1,13 @@
 """
 Proyecto Marea de Verano (SummerTide) — Phase 3 Modular Kit Generator
-Target: Blender 5.2 LTS (works with Blender 4.2+ as well)
-Output: Normalized GLBs (1u = 1m, pivot at base/feet, -Z forward, Y-up, applied scale).
+Target: Blender 5.2 LTS (compatible with Blender 4.2+)
+Output: Normalized GLBs (1u = 1m, pivot at base/feet, Y-up via glTF export, applied scale).
 
 Usage (headless from project root):
     blender --background --python tools/blender/build_modular_kit.py -- assets/models/modular_kit
+    blender --background --python tools/blender/build_modular_kit.py -- assets/models/modular_kit --only crossing_gate_module,furin_chime
 
-Safety: Generates clean original stylized-PBR geometry with zero real trademarks.
+Safety: Generates clean original stylized-PBR geometry with zero real trademarks or kanji.
 Run inside a committed Git milestone before replacing graybox nodes.
 """
 
@@ -20,7 +21,15 @@ def clear_scene():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
-def make_material(name, color, roughness=0.72, metallic=0.0, emission=None, emission_strength=0.0):
+def make_material(
+    name,
+    color,
+    roughness=0.72,
+    metallic=0.0,
+    emission=None,
+    emission_strength=0.0,
+    alpha=1.0,
+):
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
@@ -31,17 +40,21 @@ def make_material(name, color, roughness=0.72, metallic=0.0, emission=None, emis
         if emission and "Emission Color" in bsdf.inputs:
             bsdf.inputs["Emission Color"].default_value = (*emission, 1.0)
             bsdf.inputs["Emission Strength"].default_value = emission_strength
+        if alpha < 1.0 and "Alpha" in bsdf.inputs:
+            bsdf.inputs["Alpha"].default_value = alpha
+            if hasattr(mat, "blend_method"):
+                mat.blend_method = "BLEND"
     return mat
 
 
-def add_box(name, size, loc, mat, bevel=0.025):
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc)
+def add_box(name, size, loc, mat, bevel=0.025, rot=(0.0, 0.0, 0.0)):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc, rotation=rot)
     obj = bpy.context.active_object
     obj.name = name
     obj.scale = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     if bevel > 0.0:
-        mod = obj.modifiers.new(name="Bevel", type='BEVEL')
+        mod = obj.modifiers.new(name="Bevel", type="BEVEL")
         mod.width = bevel
         mod.segments = 2
         bpy.ops.object.modifier_apply(modifier=mod.name)
@@ -49,10 +62,39 @@ def add_box(name, size, loc, mat, bevel=0.025):
     return obj
 
 
-def add_cyl(name, radius, depth, loc, mat, verts=16):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=radius, depth=depth, location=loc)
+def add_cyl(name, radius, depth, loc, mat, verts=16, rot=(0.0, 0.0, 0.0)):
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=verts, radius=radius, depth=depth, location=loc, rotation=rot
+    )
     obj = bpy.context.active_object
     obj.name = name
+    obj.data.materials.append(mat)
+    return obj
+
+
+def add_cone(name, radius1, radius2, depth, loc, mat, verts=16, rot=(0.0, 0.0, 0.0)):
+    bpy.ops.mesh.primitive_cone_add(
+        vertices=verts,
+        radius1=radius1,
+        radius2=radius2,
+        depth=depth,
+        location=loc,
+        rotation=rot,
+    )
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.data.materials.append(mat)
+    return obj
+
+
+def add_sphere(name, radius, loc, mat, scale=(1.0, 1.0, 1.0), segments=20, rings=12):
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=segments, ring_count=rings, radius=radius, location=loc
+    )
+    obj = bpy.context.active_object
+    obj.name = name
+    obj.scale = scale
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     obj.data.materials.append(mat)
     return obj
 
@@ -62,7 +104,7 @@ def export_selected_glb(out_dir, filename):
     filepath = os.path.join(out_dir, filename)
     bpy.ops.export_scene.gltf(
         filepath=filepath,
-        export_format='GLB',
+        export_format="GLB",
         use_selection=True,
         export_yup=True,
         export_apply=True,
@@ -74,30 +116,34 @@ def build_torii(out_dir):
     clear_scene()
     vermilion = make_material("Mat_Torii_Vermilion", (0.76, 0.14, 0.10), roughness=0.48)
     stone = make_material("Mat_Torii_Base", (0.24, 0.24, 0.26), roughness=0.88)
-    parts = [
-        add_cyl("PillarBaseL", 0.24, 0.35, (-2.0, 0.0, 0.175), stone),
-        add_cyl("PillarBaseR", 0.24, 0.35, (2.0, 0.0, 0.175), stone),
-        add_cyl("PillarL", 0.18, 4.1, (-2.0, 0.0, 2.2), vermilion),
-        add_cyl("PillarR", 0.18, 4.1, (2.0, 0.0, 2.2), vermilion),
-        add_box("KasagiTop", (5.9, 0.52, 0.30), (0.0, 0.0, 4.35), vermilion, bevel=0.04),
-        add_box("NukiMid", (4.8, 0.26, 0.24), (0.0, 0.0, 3.45), vermilion, bevel=0.025),
-        add_box("GakuzukaTablet", (0.48, 0.32, 0.65), (0.0, 0.0, 3.90), stone, bevel=0.02),
-    ]
-    bpy.ops.object.select_all(action='SELECT')
+    add_cyl("PillarBaseL", 0.24, 0.35, (-2.0, 0.0, 0.175), stone)
+    add_cyl("PillarBaseR", 0.24, 0.35, (2.0, 0.0, 0.175), stone)
+    add_cyl("PillarL", 0.18, 4.1, (-2.0, 0.0, 2.2), vermilion)
+    add_cyl("PillarR", 0.18, 4.1, (2.0, 0.0, 2.2), vermilion)
+    add_box("KasagiTop", (5.9, 0.52, 0.30), (0.0, 0.0, 4.35), vermilion, bevel=0.04)
+    add_box("NukiMid", (4.8, 0.26, 0.24), (0.0, 0.0, 3.45), vermilion, bevel=0.025)
+    add_box("GakuzukaTablet", (0.48, 0.32, 0.65), (0.0, 0.0, 3.90), stone, bevel=0.02)
+    bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "torii_gate.glb")
 
 
 def build_stone_lantern(out_dir):
     clear_scene()
     stone = make_material("Mat_Toro_Stone", (0.46, 0.45, 0.42), roughness=0.90)
-    glow = make_material("Mat_Toro_Paper", (1.0, 0.84, 0.58), roughness=0.6, emission=(1.0, 0.72, 0.34), emission_strength=2.0)
+    glow = make_material(
+        "Mat_Toro_Paper",
+        (1.0, 0.84, 0.58),
+        roughness=0.6,
+        emission=(1.0, 0.72, 0.34),
+        emission_strength=2.0,
+    )
     add_box("Plinth", (0.68, 0.68, 0.18), (0.0, 0.0, 0.09), stone, bevel=0.03)
     add_cyl("Shaft", 0.17, 0.72, (0.0, 0.0, 0.54), stone, verts=8)
     add_box("Platform", (0.56, 0.56, 0.14), (0.0, 0.0, 0.96), stone, bevel=0.02)
     add_box("Firebox", (0.36, 0.36, 0.34), (0.0, 0.0, 1.20), glow, bevel=0.015)
     add_box("Roof", (0.82, 0.82, 0.18), (0.0, 0.0, 1.46), stone, bevel=0.04)
     add_cyl("Finial", 0.10, 0.18, (0.0, 0.0, 1.62), stone, verts=10)
-    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "stone_lantern_toro.glb")
 
 
@@ -107,10 +153,9 @@ def build_red_mailbox(out_dir):
     dark = make_material("Mat_Mailbox_Slot", (0.06, 0.06, 0.07), roughness=0.6)
     add_cyl("Base", 0.27, 0.12, (0.0, 0.0, 0.06), dark)
     add_cyl("Body", 0.22, 1.05, (0.0, 0.0, 0.64), red, verts=20)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.22, location=(0.0, 0.0, 1.16))
-    bpy.context.active_object.data.materials.append(red)
+    add_sphere("DomeCap", 0.22, (0.0, 0.0, 1.16), red)
     add_box("SlotFrame", (0.24, 0.08, 0.08), (0.0, -0.20, 0.96), dark, bevel=0.01)
-    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "japanese_mailbox_red.glb")
 
 
@@ -118,27 +163,235 @@ def build_vending_machine(out_dir):
     clear_scene()
     cream = make_material("Mat_Vending_Cream", (0.90, 0.89, 0.84), roughness=0.36, metallic=0.15)
     accent = make_material("Mat_Vending_Teal", (0.14, 0.56, 0.62), roughness=0.32, metallic=0.2)
-    panel = make_material("Mat_Vending_Glow", (0.96, 0.98, 1.0), roughness=0.25, emission=(0.88, 0.95, 1.0), emission_strength=1.4)
+    panel = make_material(
+        "Mat_Vending_Glow",
+        (0.96, 0.98, 1.0),
+        roughness=0.25,
+        emission=(0.88, 0.95, 1.0),
+        emission_strength=1.4,
+    )
     dark = make_material("Mat_Vending_Tray", (0.08, 0.09, 0.10), roughness=0.55)
     add_box("Cabinet", (1.20, 0.82, 1.98), (0.0, 0.0, 0.99), cream, bevel=0.03)
     add_box("TopStripe", (1.22, 0.84, 0.22), (0.0, 0.0, 1.88), accent, bevel=0.015)
     add_box("DisplayWindow", (1.02, 0.06, 0.72), (0.0, -0.40, 1.32), panel, bevel=0.01)
     add_box("PickupBin", (0.96, 0.10, 0.28), (0.0, -0.39, 0.36), dark, bevel=0.01)
-    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "vending_machine_shiokaze.glb")
+
+
+def build_crossing_gate(out_dir):
+    clear_scene()
+    yellow = make_material("Mat_Crossing_Yellow", (0.92, 0.72, 0.12), roughness=0.45, metallic=0.2)
+    black = make_material("Mat_Crossing_Black", (0.09, 0.09, 0.10), roughness=0.55, metallic=0.3)
+    steel = make_material("Mat_Crossing_Steel", (0.42, 0.44, 0.46), roughness=0.42, metallic=0.7)
+    red_lamp = make_material(
+        "Mat_Crossing_Lamp",
+        (0.95, 0.14, 0.12),
+        roughness=0.25,
+        emission=(1.0, 0.16, 0.12),
+        emission_strength=2.5,
+    )
+    add_box("BasePlinth", (0.48, 0.48, 0.22), (0.0, 0.0, 0.11), steel, bevel=0.02)
+    # Striped mast segments (alternating yellow / black)
+    for i in range(8):
+        z = 0.22 + (i + 0.5) * 0.38
+        mat = yellow if i % 2 == 0 else black
+        add_cyl(f"MastSeg_{i}", 0.07, 0.38, (0.0, 0.0, z), mat, verts=12)
+    # Crossbuck X blades
+    add_box("CrossBladeA", (1.28, 0.04, 0.14), (0.0, -0.09, 2.86), yellow, bevel=0.008, rot=(0.0, math.radians(38), 0.0))
+    add_box("CrossBladeB", (1.28, 0.04, 0.14), (0.0, -0.10, 2.86), black, bevel=0.008, rot=(0.0, math.radians(-38), 0.0))
+    # Twin warning lamp hoods & glowing lenses
+    for sx in (-0.28, 0.28):
+        add_cyl(f"LampRim_{sx}", 0.14, 0.12, (sx, -0.11, 2.15), black, verts=16, rot=(math.pi / 2.0, 0.0, 0.0))
+        add_cyl(f"LampLens_{sx}", 0.10, 0.04, (sx, -0.16, 2.15), red_lamp, verts=16, rot=(math.pi / 2.0, 0.0, 0.0))
+    add_box("LampBar", (0.64, 0.06, 0.08), (0.0, -0.08, 2.15), black, bevel=0.01)
+    # Motor housing + segmented striped barrier arm extending +X
+    add_box("MotorBox", (0.34, 0.26, 0.42), (0.0, 0.0, 1.05), yellow, bevel=0.02)
+    for i in range(6):
+        x = 0.28 + (i + 0.5) * 0.56
+        mat = yellow if i % 2 == 0 else black
+        add_box(f"BoomSeg_{i}", (0.56, 0.07, 0.09), (x, -0.16, 1.05), mat, bevel=0.008)
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "crossing_gate_module.glb")
+
+
+def build_convex_mirror(out_dir):
+    clear_scene()
+    pole = make_material("Mat_Mirror_Pole", (0.52, 0.54, 0.56), roughness=0.45, metallic=0.75)
+    orange = make_material("Mat_Mirror_Rim", (0.90, 0.34, 0.08), roughness=0.40, metallic=0.15)
+    glass = make_material("Mat_Mirror_Glass", (0.86, 0.91, 0.94), roughness=0.06, metallic=0.96)
+    add_cyl("Pole", 0.055, 2.65, (0.0, 0.0, 1.325), pole, verts=14)
+    add_box("Bracket", (0.08, 0.22, 0.14), (0.0, -0.10, 2.38), pole, bevel=0.01)
+    add_cyl("Housing", 0.42, 0.10, (0.0, -0.22, 2.40), orange, verts=28, rot=(math.pi / 2.0, 0.0, 0.0))
+    add_sphere("ConvexFace", 0.37, (0.0, -0.23, 2.40), glass, scale=(1.0, 0.28, 1.0), segments=28, rings=14)
+    add_box("TopVisor", (0.56, 0.24, 0.04), (0.0, -0.28, 2.81), orange, bevel=0.008, rot=(math.radians(10), 0.0, 0.0))
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "convex_mirror_corner.glb")
+
+
+def build_furin_chime(out_dir):
+    clear_scene()
+    wood = make_material("Mat_Furin_Wood", (0.34, 0.22, 0.14), roughness=0.78)
+    glass = make_material("Mat_Furin_Glass", (0.52, 0.84, 0.96), roughness=0.12, metallic=0.05, alpha=0.55)
+    string_mat = make_material("Mat_Furin_String", (0.82, 0.22, 0.18), roughness=0.85)
+    paper = make_material("Mat_Furin_Paper", (0.95, 0.93, 0.86), roughness=0.90)
+    # Pivot rests at base of the vertical wooden hanger stand (optional modular prop)
+    add_box("TopBeam", (0.36, 0.04, 0.04), (0.0, 0.0, 0.72), wood, bevel=0.005)
+    add_cyl("UpperCord", 0.004, 0.12, (0.0, 0.0, 0.64), string_mat, verts=8)
+    add_sphere("GlassDome", 0.068, (0.0, 0.0, 0.54), glass, scale=(1.0, 1.0, 0.92), segments=20, rings=12)
+    add_cyl("LowerCord", 0.003, 0.18, (0.0, 0.0, 0.40), string_mat, verts=8)
+    add_box("TanzakuSlip", (0.065, 0.005, 0.28), (0.0, 0.0, 0.17), paper, bevel=0.0)
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "furin_chime.glb")
+
+
+def build_station_bench(out_dir):
+    clear_scene()
+    wood = make_material("Mat_Bench_Wood", (0.48, 0.34, 0.22), roughness=0.82)
+    iron = make_material("Mat_Bench_Iron", (0.18, 0.20, 0.22), roughness=0.48, metallic=0.72)
+    # Iron side & center frames
+    for x in (-0.82, 0.0, 0.82):
+        add_box(f"LegFront_{x}", (0.05, 0.05, 0.44), (x, -0.22, 0.22), iron, bevel=0.006)
+        add_box(f"LegBack_{x}", (0.05, 0.05, 0.82), (x, 0.22, 0.41), iron, bevel=0.006)
+        add_box(f"SeatRail_{x}", (0.05, 0.52, 0.05), (x, 0.0, 0.42), iron, bevel=0.006)
+    for x in (-0.82, 0.82):
+        add_box(f"Armrest_{x}", (0.06, 0.48, 0.04), (x, 0.0, 0.62), iron, bevel=0.008)
+    # Wooden seat slats
+    for i, y in enumerate((-0.18, -0.06, 0.06, 0.18)):
+        add_box(f"SeatSlat_{i}", (1.84, 0.095, 0.036), (0.0, y, 0.455), wood, bevel=0.006)
+    # Wooden backrest slats
+    for i, z in enumerate((0.64, 0.78)):
+        add_box(f"BackSlat_{i}", (1.84, 0.036, 0.105), (0.0, 0.185, z), wood, bevel=0.006)
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "station_bench_wood.glb")
+
+
+def build_jizo_statue(out_dir):
+    clear_scene()
+    stone = make_material("Mat_Jizo_Stone", (0.44, 0.45, 0.41), roughness=0.92)
+    moss_base = make_material("Mat_Jizo_MossBase", (0.28, 0.34, 0.24), roughness=0.95)
+    bib_red = make_material("Mat_Jizo_Bib", (0.72, 0.12, 0.10), roughness=0.88)
+    add_box("StonePlinth", (0.52, 0.46, 0.18), (0.0, 0.0, 0.09), moss_base, bevel=0.03)
+    add_cyl("RobeBody", 0.14, 0.42, (0.0, 0.0, 0.39), stone, verts=14)
+    add_sphere("Head", 0.115, (0.0, 0.0, 0.68), stone, scale=(0.95, 0.95, 1.05), segments=18, rings=12)
+    # Plain vermilion cloth bib draped across the front
+    add_cone("RedBib", 0.15, 0.09, 0.18, (0.0, -0.05, 0.49), bib_red, verts=12, rot=(math.radians(14), 0.0, 0.0))
+    add_box("BibCap", (0.20, 0.06, 0.05), (0.0, -0.06, 0.58), bib_red, bevel=0.015)
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "jizo_statue_alcove.glb")
+
+
+def build_coastal_tetrapod(out_dir):
+    clear_scene()
+    concrete = make_material("Mat_Tetrapod_Concrete", (0.52, 0.52, 0.50), roughness=0.92)
+    # Central hub elevated so 3 tripod legs touch z ~ 0.0
+    hub_z = 0.72
+    add_sphere("CenterHub", 0.38, (0.0, 0.0, hub_z), concrete, segments=16, rings=10)
+    # Vertical top leg
+    add_cone("LegTop", 0.34, 0.22, 0.96, (0.0, 0.0, hub_z + 0.54), concrete, verts=12)
+    # Three splayed base legs at 120 deg intervals
+    tilt = math.radians(112)
+    for i in range(3):
+        ang = i * (2.0 * math.pi / 3.0)
+        dx = math.sin(ang) * 0.48
+        dy = math.cos(ang) * 0.48
+        dz = hub_z - 0.22
+        add_cone(
+            f"LegBase_{i}",
+            0.34,
+            0.22,
+            0.98,
+            (dx, dy, dz),
+            concrete,
+            verts=12,
+            rot=(math.cos(ang) * tilt, -math.sin(ang) * tilt, 0.0),
+        )
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "coastal_tetrapod.glb")
+
+
+def build_utility_pole(out_dir):
+    clear_scene()
+    concrete = make_material("Mat_Pole_Concrete", (0.54, 0.53, 0.50), roughness=0.88)
+    steel = make_material("Mat_Pole_Steel", (0.28, 0.30, 0.32), roughness=0.50, metallic=0.65)
+    ceramic = make_material("Mat_Pole_Ceramic", (0.86, 0.87, 0.84), roughness=0.22)
+    speaker = make_material("Mat_Pole_Speaker", (0.76, 0.77, 0.74), roughness=0.44, metallic=0.25)
+    add_cone("MainPole", 0.16, 0.095, 7.2, (0.0, 0.0, 3.6), concrete, verts=14)
+    # Upper & lower steel crossarms
+    for z, w in ((6.65, 1.95), (5.85, 1.65)):
+        add_box(f"CrossArm_{z}", (w, 0.08, 0.08), (0.0, -0.06, z), steel, bevel=0.008)
+        for ix in (-w * 0.42, 0.0, w * 0.42):
+            add_cyl(f"Insulator_{z}_{ix}", 0.045, 0.14, (ix, -0.06, z + 0.11), ceramic, verts=10)
+    # Cylindrical transformer drum
+    add_cyl("Transformer", 0.22, 0.68, (0.28, 0.08, 4.95), steel, verts=16)
+    # Municipal speaker horns (Bosai Musen)
+    for sx, rot_z in ((-0.26, math.radians(-28)), (0.26, math.radians(28))):
+        add_cone(
+            f"SpeakerHorn_{sx}",
+            0.05,
+            0.18,
+            0.34,
+            (sx, -0.18, 4.25),
+            speaker,
+            verts=14,
+            rot=(math.pi / 2.0, 0.0, rot_z),
+        )
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "utility_pole_rural.glb")
+
+
+def build_shrine_wall(out_dir):
+    clear_scene()
+    stone = make_material("Mat_Wall_Stone", (0.38, 0.39, 0.35), roughness=0.94)
+    stucco = make_material("Mat_Wall_Stucco", (0.82, 0.79, 0.72), roughness=0.88)
+    tile = make_material("Mat_Wall_Kawara", (0.19, 0.21, 0.24), roughness=0.58, metallic=0.1)
+    add_box("StoneBase", (2.0, 0.44, 0.56), (0.0, 0.0, 0.28), stone, bevel=0.025)
+    add_box("StuccoBody", (2.0, 0.34, 0.92), (0.0, 0.0, 1.02), stucco, bevel=0.015)
+    add_box("TileCapL", (2.08, 0.32, 0.10), (0.0, -0.12, 1.54), tile, bevel=0.015, rot=(math.radians(20), 0.0, 0.0))
+    add_box("TileCapR", (2.08, 0.32, 0.10), (0.0, 0.12, 1.54), tile, bevel=0.015, rot=(math.radians(-20), 0.0, 0.0))
+    add_cyl("RidgeTile", 0.075, 2.08, (0.0, 0.0, 1.62), tile, verts=12, rot=(0.0, math.pi / 2.0, 0.0))
+    bpy.ops.object.select_all(action="SELECT")
+    export_selected_glb(out_dir, "shrine_wall_module.glb")
+
+
+BUILDERS = {
+    "torii_gate": build_torii,
+    "stone_lantern_toro": build_stone_lantern,
+    "japanese_mailbox_red": build_red_mailbox,
+    "vending_machine_shiokaze": build_vending_machine,
+    "crossing_gate_module": build_crossing_gate,
+    "convex_mirror_corner": build_convex_mirror,
+    "furin_chime": build_furin_chime,
+    "station_bench_wood": build_station_bench,
+    "jizo_statue_alcove": build_jizo_statue,
+    "coastal_tetrapod": build_coastal_tetrapod,
+    "utility_pole_rural": build_utility_pole,
+    "shrine_wall_module": build_shrine_wall,
+}
 
 
 def main():
     argv = sys.argv
     out_dir = "assets/models/modular_kit"
+    only_names = None
     if "--" in argv:
-        idx = argv.index("--")
-        if idx + 1 < len(argv):
-            out_dir = argv[idx + 1]
-    build_torii(out_dir)
-    build_stone_lantern(out_dir)
-    build_red_mailbox(out_dir)
-    build_vending_machine(out_dir)
+        args = argv[argv.index("--") + 1 :]
+        if args and not args[0].startswith("--"):
+            out_dir = args[0]
+            args = args[1:]
+        i = 0
+        while i < len(args):
+            if args[i] == "--only" and i + 1 < len(args):
+                only_names = {n.strip() for n in args[i + 1].split(",") if n.strip()}
+                i += 2
+            else:
+                i += 1
+
+    targets = [k for k in BUILDERS if only_names is None or k in only_names]
+    print(f"[SummerTide] Building {len(targets)} modular kit GLBs -> {out_dir}")
+    for name in targets:
+        BUILDERS[name](out_dir)
+    print("[SummerTide] Modular kit generation complete.")
 
 
 if __name__ == "__main__":

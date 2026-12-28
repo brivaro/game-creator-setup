@@ -39,7 +39,7 @@ func _test_localization_parity() -> void:
 		var row: PackedStringArray = file.get_csv_line()
 		if row.size() >= 1 and not row[0].strip_edges().is_empty():
 			row_count += 1
-			_assert_true(row.size() >= 3 and not row[1].is_empty() and not row[2].is_empty(), "Row %s has ES & EN values" % row[0])
+			_assert_true(row.size() == 3 and not row[1].is_empty() and not row[2].is_empty(), "Row %s has exact 3 cols (keys,es,en)" % row[0])
 	file.close()
 	_assert_true(row_count >= 50, "At least 50 localization rows present")
 

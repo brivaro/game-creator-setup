@@ -30,4 +30,19 @@
 
 ## 5. Plan de Guion y Voces ES / EN (0 € en prototipo)
 - **Fase 1–4:** Textos y subtítulos con etiqueta de hablante (`Protagonista` / `Nota del Diario` / `Altavoz estación`) cargados desde `res://config/i18n/strings.csv`.
+- **Hoja de grabación / TTS exportable:** ejecutar `python3 tools/export_vo_script.py` → actualiza `game/GUION_VO_ES_EN.md` con las 14 líneas ES/EN, tono, duración y ruta `assets/audio/vo/{lang}/{id}.ogg`.
 - **Fase 5:** Generación de voces del protagonista en **ES y EN** con IA local (o modelo gratuito con **licencia comercial verificada**). **Registrar exactamente en `CREDITS.md` y declarar en Steam Sección 3 (*Pre-Generated AI Content*).**
+
+## 6. Lista Concreta de Audio CC0 y Fuentes OFL (Fase 5)
+*Formato objetivo:* `OGG Vorbis` 48 kHz (`SFX`/`VO` mono, `Ambience`/`Music` estéreo), silencios recortados (<40 ms).
+- **Pasos (`assets/audio/sfx/steps/` — 3+ variantes por superficie):** `wood_01..03`, `gravel_01..03`, `stone_01..03`, `concrete_01..03`, `shallow_water_01..03`, `tatami_or_floor_01..03`.
+- **Interacciones y entorno (`assets/audio/sfx/`):** `train_clatter_loop.ogg`, `crossing_bell_loop.ogg`, `coin_insert.ogg`, `vending_drop.ogg`, `key_pickup.ogg`, `furin_chime_01..03.ogg`, `diary_open.ogg`, `diary_flip_01..02.ogg`, `lantern_toggle.ogg`, `stone_lantern_ignite.ogg`, `heartbeat_loop.ogg`, `anomaly_telegraph.ogg`.
+- **Ambientes (`assets/audio/ambience/`):** `midday_cicadas_waves.ogg`, `dusk_wind_harbor.ogg`, `night_cedar_silence.ogg`, `fluorescent_hum_loop.ogg`, `dawn_shoreline_calm.ogg`.
+- **Música (`assets/audio/music/`):** `theme_coastal_piano.ogg` (intro/cierre), `tension_drone_low.ogg` (Cap. 4, muy sutil).
+- **Fuentes SIL OFL 1.1 sugeridas (soporte completo ES/tildes + EN):**
+  - **Títulos / Display:** *Shippori Mincho* o *Cormorant Garamond* (elegancia editorial nostálgica).
+  - **HUD / Subtítulos:** *Noto Sans* o *DM Sans* (lectura nítida en alto contraste).
+  - **Diario de campo:** *Klee One* o *Newsreader* (trazo humano / cuaderno impreso).
+
+## 7. Estado del Generador Headless Blender (`tools/blender/build_modular_kit.py`)
+Actualmente genera **12 GLB normalizados** (`--only nombre1,nombre2` disponible): `torii_gate`, `stone_lantern_toro`, `japanese_mailbox_red`, `vending_machine_shiokaze`, `crossing_gate_module`, `convex_mirror_corner`, `furin_chime`, `station_bench_wood`, `jizo_statue_alcove`, `coastal_tetrapod`, `utility_pole_rural` y `shrine_wall_module`.
