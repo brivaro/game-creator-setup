@@ -3,6 +3,7 @@
 /android/
 export_presets.cfg
 override.cfg
+addons/godot_ai/*
 
 # Builds
 build/
