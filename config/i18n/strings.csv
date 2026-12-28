@@ -1,0 +1,91 @@
+keys,es,en
+ui.title,Proyecto Marea de Verano,Summer Tide
+ui.subtitle,Un misterio costero antes del último tren,A coastal mystery before the last train
+ui.menu.play,Nueva partida,New Game
+ui.menu.continue,Continuar,Continue
+ui.menu.settings,Ajustes,Settings
+ui.menu.quit,Salir,Quit
+ui.pause.title,Pausa,Paused
+ui.pause.resume,Reanudar,Resume
+ui.pause.restart_cp,Reiniciar checkpoint,Restart Checkpoint
+ui.pause.settings,Ajustes,Settings
+ui.pause.main_menu,Menú principal,Main Menu
+ui.settings.title,Ajustes,Settings
+ui.settings.back,Volver,Back
+ui.settings.language,Idioma,Language
+ui.settings.master,Maestro,Master
+ui.settings.music,Música,Music
+ui.settings.sfx,SFX,SFX
+ui.settings.ambience,Ambiente,Ambience
+ui.settings.ui,UI,UI
+ui.settings.sensitivity,Sensibilidad,Sensitivity
+ui.settings.head_bob,Balanceo de cabeza,Head-bob
+ui.settings.screen_shake,Sacudida de cámara,Screen Shake
+ui.settings.invert_y,Invertir eje Y,Invert Y Axis
+ui.settings.hold_crouch,Agacharse (Mantener),Crouch (Hold Mode)
+ui.settings.hold_lean,Asomarse (Mantener),Lean (Hold Mode)
+ui.settings.hold_sprint,Trote (Mantener),Sprint (Hold Mode)
+ui.settings.fullscreen,Pantalla completa,Fullscreen
+ui.settings.subtitles,Subtítulos,Subtitles
+ui.settings.high_contrast,Alto contraste (Accesib.),High Contrast Hints
+ui.settings.diary_slowmo,Ralentizar al leer diario,Slow Time in Diary
+ui.prompt.interact,[Clic Izq. / A] {action},[LMB / A] {action}
+ui.action.examine,Examinar,Examine
+ui.action.use_vending,Insertar ficha,Insert Token
+ui.action.take_coin,Tomar ficha del horario,Take Timetable Token
+ui.action.ring_furin,Tocar campana furin,Ring Furin Chime
+ui.action.light_lantern,Encender farol de piedra,Light Stone Lantern
+ui.action.board_pier,Entrar a las vías sumergidas,Enter Submerged Tracks
+ui.action.open_gate,Avanzar al siguiente capítulo,Advance to Next Chapter
+ui.hud.lantern_on,FAROLILLO: ENCENDIDO [F],LANTERN: ON [F]
+ui.hud.lantern_off,FAROLILLO: APAGADO [F],LANTERN: OFF [F]
+ui.hud.hidden,OCULTO,HIDDEN
+ui.hud.crouched,SIGILO,STEALTH
+ui.hud.diary_hint,[Tab] Diario,[Tab] Diary
+ui.hud.chapter_prefix,Capítulo {n},Chapter {n}
+ui.hud.stealth_alert,¡Presencia cercana!,Presence nearby!
+ui.diary.title,Diario de campo,Field Diary
+ui.diary.prev,Anterior,Previous
+ui.diary.next,Siguiente,Next
+ui.diary.close,Cerrar [Tab],Close [Tab]
+ui.diary.page_counter,Página {cur} / {total},Page {cur} / {total}
+ui.finale.title,Amanecer en Umishima,Dawn at Umishima
+ui.finale.body,Gracias por jugar el vertical slice de Proyecto Marea de Verano.,Thank you for playing the Summer Tide vertical slice.
+ui.finale.replay,Jugar de nuevo,Play Again
+speaker.protagonist,Protagonista,Protagonist
+speaker.diary,Nota del Diario,Diary Note
+speaker.station,Altavoz Estación,Station Speaker
+chapter.1.title,El Tren Costero,The Coastal Train
+chapter.2.title,El Apeadero y el Puente,The Station & the Bridge
+chapter.3.title,La Escalera y las Campanas,The Stairs & the Chimes
+chapter.4.title,El Santuario de los Cedros,The Cedar Sanctuary
+chapter.5.title,Vías Sumergidas,Submerged Tracks
+vo.ch1.intro,El mar sigue igual de azul que en la postal... pero nadie baja en Umishima.,The sea is still just as blue as on the postcard... yet no one gets off at Umishima.
+vo.ch1.ftue_diary,Traigo su diario. Quizá debería abrirlo y comparar lo que recuerdo.,I brought their diary. Maybe I should open it and compare what I remember.
+vo.ch2.arrive,Qué silencio. Solo cigarras y las olas contra el puente blanco.,So quiet. Just cicadas and the waves against the white bridge.
+vo.ch2.vending_hint,La expendedora pide una ficha antigua de la estación. En el diario hablaba de un horario junto al cruce.,The vending machine asks for an old station token. The diary mentioned a timetable by the crossing.
+vo.ch2.vending_solved,Al fondo cayó una llave con una etiqueta roja: «Ladear hacia las campanas».,A key dropped out with a red tag: "Take the stairs toward the chimes."
+vo.ch3.dusk_shift,El sol cae rápido. Esta calle antes olía a hielo raspado y a sal.,The sun drops fast. This street used to smell like shaved ice and salt.
+vo.ch3.mirror_anomaly,¿Qué fue eso en el espejo...? Cuando me giro no hay nadie.,What was that in the mirror...? When I turn around, nobody's there.
+vo.ch3.furin_solved,Tres notas limpias. La verja del santuario cedió.,Three clear chimes. The sanctuary gate gave way.
+vo.ch4.night_warning,Oscureció del todo. Con el farolillo encendido me ven desde lejos... mejor apagarlo al cruzar.,It's completely dark. With the lantern lit, they can see me from afar... better turn it off when crossing.
+vo.ch4.lantern_lit,Uno encendido. La silueta reacciona al brillo cálido.,One lit. The silhouette reacts to the warm glow.
+vo.ch4.lanterns_done,Los tres faroles de piedra marcan el sendero hacia el mar.,All three stone lanterns mark the path down to the sea.
+vo.ch5.tracks,Las vías se pierden bajo el agua. Escucha... viene el último tren.,The tracks disappear beneath the water. Listen... the last train is coming.
+vo.ch5.dawn,Al fin entiendo la última página. No pedía que la buscara... solo que viera el amanecer aquí.,I finally understand the last page. They didn't ask me to search... only to see the dawn here.
+vo.caught,Me encontró... vuelvo al último resguardo.,It found me... back to the last safe spot.
+clue.coin_found,Ficha ferroviaria recogida (Línea Shiokaze).,Railway token collected (Shiokaze Line).
+clue.vending_opened,Expendedora desbloqueada: tienes la llave de la escalera.,Vending machine unlocked: obtained the staircase key.
+clue.furin_progress,Campanas furin resonando ({cur}/3).,Furin chimes resonating ({cur}/3).
+clue.sanctuary_lantern,Farol de piedra encendido ({cur}/3).,Stone lantern lit ({cur}/3).
+clue.anomaly_mirror,Anomalía observada en el espejo convexo.,Anomaly spotted in the convex mirror.
+journal.p1.title,Carta urgente,Urgent Letter
+journal.p1.body,Si recibes esto antes del último tren de la Línea Shiokaze, baja en Umishima. No te fíes del horario de la estación; mira primero el puente blanco.,If you receive this before the last train on the Shiokaze Line, get off at Umishima. Do not trust the station timetable; look at the white bridge first.
+journal.p2.title,Postal del cruce,Crossing Postcard
+journal.p2.body,En el cruce amarillo dejé una ficha de latón dentro del tablón de horarios. La vieja expendedora aún guarda la llave de la escalera roja.,By the yellow crossing I tucked a brass token inside the timetable board. The old vending machine still holds the key to the red stairs.
+journal.p3.title,Calle de las campanas,Chime Street
+journal.p3.body,Las campanas furin responden en orden: primero la que mira al mar, luego la del buzón rojo, y al final la cercana al espejo de la esquina.,The furin chimes answer in order: first the one facing the sea, then the one by the red mailbox, and last the one near the corner mirror.
+journal.p4.title,Cedros de noche,Cedars at Night
+journal.p4.body,Cuando caiga la noche, enciende los tres faroles de piedra alrededor del santuario. Apaga tu farolillo [F] si la sombra gira hacia ti y agáchate [C] en los huecos.,When night falls, light the three stone lanterns around the sanctuary. Douse your paper lantern [F] if the shadow turns toward you, and crouch [C] in the alcoves.
+journal.p5.title,Última hoja,Final Page
+journal.p5.body,Las vías que entran al mar nunca estuvieron abandonadas. Quédate en el apeadero cuando se oiga la barrera... y espera el primer sol.,The tracks entering the sea were never abandoned. Stay on the platform when the crossing rings... and wait for the first sun.

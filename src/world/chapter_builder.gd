@@ -1,0 +1,512 @@
+class_name ChapterBuilder
+extends Node3D
+## Modular graybox builder for Proyecto Marea de Verano (Chapters 1 -> 5, 1u = 1m).
+## Uses exact spatial metrics (1.72m player, >=2.4m corridors, smooth stair ramps, 2.3m train ceiling).
+## In Phase 3, replace each graybox prop call with normalized Blender 5.2 LTS GLBs.
+
+const WATER_SHADER: Shader = preload("res://assets/shaders/water_caustics.gdshader")
+const ANOMALY_SCENE: PackedScene = preload("res://src/stealth/anomaly.tscn")
+
+var water_material: ShaderMaterial
+var practical_lights_root: Node3D
+var chapter_spawns: Dictionary = {}
+var anomaly_ch4: AnomalyAI
+var ambient_vfx: AmbientVFX
+
+var _mat_asphalt: StandardMaterial3D
+var _mat_cobble: StandardMaterial3D
+var _mat_gravel: StandardMaterial3D
+var _mat_wood: StandardMaterial3D
+var _mat_metal: StandardMaterial3D
+var _mat_stucco: StandardMaterial3D
+var _mat_vermilion: StandardMaterial3D
+var _mat_yellow: StandardMaterial3D
+var _mat_dark_wood: StandardMaterial3D
+var _mat_white_bridge: StandardMaterial3D
+var _mat_cedar_bark: StandardMaterial3D
+var _mat_cedar_leaf: StandardMaterial3D
+var _mat_sand: StandardMaterial3D
+var _mat_glass: StandardMaterial3D
+
+func build_world() -> void:
+	_init_materials()
+	practical_lights_root = Node3D.new()
+	practical_lights_root.name = "PracticalLights"
+	add_child(practical_lights_root)
+
+	ambient_vfx = AmbientVFX.new()
+	ambient_vfx.name = "AmbientVFX"
+	add_child(ambient_vfx)
+
+	var train_scenery := TrainScenery.new()
+	train_scenery.name = "Ch1_TrainScenery"
+	train_scenery.position = Vector3(0.0, 0.0, 17.5)
+	add_child(train_scenery)
+
+	_build_ocean_and_seabed()
+	_build_ch1_train()
+	_build_ch2_station_crossing_bridge()
+	_build_ch3_stairs_and_chime_street()
+	_build_ch4_cedar_sanctuary()
+	_build_ch5_submerged_tracks()
+
+func _init_materials() -> void:
+	_mat_asphalt = _make_mat(Color(0.28, 0.30, 0.33), 0.86, 0.0)
+	_mat_cobble = _make_mat(Color(0.42, 0.41, 0.39), 0.78, 0.0)
+	_mat_gravel = _make_mat(Color(0.38, 0.35, 0.30), 0.94, 0.0)
+	_mat_wood = _make_mat(Color(0.46, 0.31, 0.19), 0.72, 0.0)
+	_mat_dark_wood = _make_mat(Color(0.18, 0.13, 0.10), 0.82, 0.0)
+	_mat_metal = _make_mat(Color(0.56, 0.60, 0.64), 0.42, 0.72)
+	_mat_stucco = _make_mat(Color(0.86, 0.83, 0.76), 0.88, 0.0)
+	_mat_vermilion = _make_mat(Color(0.82, 0.19, 0.14), 0.48, 0.05)
+	_mat_yellow = _make_mat(Color(0.94, 0.78, 0.16), 0.46, 0.15)
+	_mat_white_bridge = _make_mat(Color(0.91, 0.92, 0.93), 0.52, 0.10)
+	_mat_cedar_bark = _make_mat(Color(0.16, 0.12, 0.09), 0.92, 0.0)
+	_mat_cedar_leaf = _make_mat(Color(0.08, 0.18, 0.11), 0.86, 0.0)
+	_mat_sand = _make_mat(Color(0.76, 0.71, 0.56), 0.92, 0.0)
+	_mat_glass = _make_mat(Color(0.72, 0.88, 0.96, 0.28), 0.12, 0.1)
+	_mat_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+func _make_mat(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = roughness
+	m.metallic = metallic
+	return m
+
+func _build_ocean_and_seabed() -> void:
+	# Shallow sloped seabed so depth absorption & animated caustics shine clearly along the coast
+	var bed := _add_box(self, "Seabed", Vector3(110.0, -3.2, -55.0), Vector3(190.0, 0.6, 220.0), _mat_sand, false)
+	bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	water_material = ShaderMaterial.new()
+	water_material.shader = WATER_SHADER
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(210.0, 240.0)
+	plane.subdivide_width = 64
+	plane.subdivide_depth = 64
+	var water := MeshInstance3D.new()
+	water.name = "CoastalOcean"
+	water.mesh = plane
+	water.material_override = water_material
+	water.position = Vector3(106.0, -0.75, -55.0)
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
+
+func _build_ch1_train() -> void:
+	chapter_spawns[1] = {"pos": Vector3(0.0, 0.25, 22.0), "yaw": 0.0, "tod": "midday", "title": "chapter.1.title"}
+
+	var train := TrainRig.new()
+	train.name = "Ch1_CoastalTrain"
+	train.position = Vector3(0.0, 0.0, 17.5)
+	add_child(train)
+
+	# Carriage interior: 3.0m wide x 11.0m long x 2.35m tall
+	_add_box(train, "TrainFloor", Vector3(0.0, -0.15, 0.0), Vector3(3.0, 0.3, 11.0), _mat_wood, true)
+	_add_surface_zone(train, "TrainSurface", Vector3(0.0, 0.1, 0.0), Vector3(2.8, 0.4, 10.6), "madera_hueca", false)
+	_add_box(train, "TrainCeiling", Vector3(0.0, 2.45, 0.0), Vector3(3.1, 0.2, 11.0), _mat_stucco, true)
+	# Rear wall
+	_add_box(train, "TrainBack", Vector3(0.0, 1.2, 5.4), Vector3(3.0, 2.5, 0.2), _mat_stucco, true)
+	# Left wall (landward)
+	_add_box(train, "TrainWallLeftLow", Vector3(-1.45, 0.55, 0.0), Vector3(0.15, 1.1, 11.0), _mat_dark_wood, true)
+	_add_box(train, "TrainWallLeftTop", Vector3(-1.45, 2.15, 0.0), Vector3(0.15, 0.55, 11.0), _mat_stucco, true)
+	# Right wall (panoramic sea window)
+	_add_box(train, "TrainWallRightLow", Vector3(1.45, 0.55, 0.0), Vector3(0.15, 1.1, 11.0), _mat_dark_wood, true)
+	_add_box(train, "TrainWallRightGlass", Vector3(1.45, 1.45, 0.0), Vector3(0.04, 1.0, 10.4), _mat_glass, false)
+	_add_box(train, "TrainWallRightTop", Vector3(1.45, 2.15, 0.0), Vector3(0.15, 0.55, 11.0), _mat_stucco, true)
+	# Green commuter bench accents (subtle low contrast seats)
+	var seat_mat := _make_mat(Color(0.22, 0.42, 0.28), 0.85, 0.0)
+	_add_box(train, "SeatLeft", Vector3(-1.05, 0.28, 1.0), Vector3(0.55, 0.42, 6.2), seat_mat, true)
+	_add_box(train, "SeatRight", Vector3(1.05, 0.28, 1.0), Vector3(0.55, 0.42, 6.2), seat_mat, true)
+
+	# Door frame & Chapter 1 -> 2 transition gate at front of train
+	var gate_mesh := _add_box(train, "DoorFrame", Vector3(0.0, 1.05, -5.3), Vector3(1.25, 2.1, 0.16), _mat_vermilion, false)
+	var gate := ChapterGate.new()
+	gate.name = "Gate_Ch1_To_Ch2"
+	gate.position = Vector3(0.0, 1.05, -5.15)
+	gate.target_chapter = 2
+	gate.target_spawn_id = "ch2_station"
+	gate.target_title_key = "chapter.2.title"
+	gate.target_time_of_day = "midday"
+	gate.vo_on_enter_key = "vo.ch2.arrive"
+	gate.locked = false
+	gate.barrier_mesh = gate_mesh
+	gate.highlight_mesh = gate_mesh
+	_add_area_box(gate, Vector3(1.4, 2.1, 0.8))
+	train.add_child(gate)
+
+func _build_ch2_station_crossing_bridge() -> void:
+	chapter_spawns[2] = {"pos": Vector3(0.0, 0.25, 9.2), "yaw": 0.0, "tod": "midday", "title": "chapter.2.title"}
+
+	var root := Node3D.new()
+	root.name = "Ch2_StationCrossingBridge"
+	add_child(root)
+
+	# Platform floor (metal_estacion) -> Coastal asphalt road (asfalto)
+	_add_box(root, "Platform", Vector3(0.0, -0.25, 4.0), Vector3(11.0, 0.5, 13.0), _mat_metal, true)
+	_add_surface_zone(root, "PlatformSurface", Vector3(0.0, 0.1, 4.0), Vector3(10.8, 0.4, 12.8), "metal_estacion", false)
+	_add_box(root, "StationCanopy", Vector3(-3.2, 3.3, 4.5), Vector3(4.0, 0.2, 9.5), _mat_white_bridge, true)
+	_add_box(root, "CanopyPostA", Vector3(-4.5, 1.6, 1.2), Vector3(0.22, 3.2, 0.22), _mat_vermilion, true)
+	_add_box(root, "CanopyPostB", Vector3(-4.5, 1.6, 7.8), Vector3(0.22, 3.2, 0.22), _mat_vermilion, true)
+	# Coastal street leading north (-Z)
+	_add_box(root, "CoastalRoad", Vector3(0.0, -0.25, -13.0), Vector3(14.0, 0.5, 22.0), _mat_asphalt, true)
+	_add_surface_zone(root, "RoadSurface", Vector3(0.0, 0.1, -13.0), Vector3(13.8, 0.4, 21.8), "asfalto", false)
+	# Rail bed crossing
+	_add_box(root, "RailBed", Vector3(0.0, -0.22, -6.5), Vector3(24.0, 0.48, 3.2), _mat_gravel, true)
+	_add_surface_zone(root, "RailSurface", Vector3(0.0, 0.12, -6.5), Vector3(22.0, 0.4, 3.0), "grava_via", false)
+	_add_box(root, "RailA", Vector3(0.0, 0.04, -5.8), Vector3(24.0, 0.08, 0.14), _mat_metal, false)
+	_add_box(root, "RailB", Vector3(0.0, 0.04, -7.2), Vector3(24.0, 0.08, 0.14), _mat_metal, false)
+
+	# Stylized MultiMesh rice/grass field on the landward side (-X)
+	var rice_ground := _add_box(root, "RiceGround", Vector3(-18.5, -0.35, -10.0), Vector3(24.0, 0.5, 32.0), _make_mat(Color(0.20, 0.34, 0.14), 0.92, 0.0), true)
+	rice_ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var grass := GrassField.new()
+	grass.name = "RicePaddy_MultiMesh"
+	grass.position = Vector3(-18.5, -0.08, -10.0)
+	grass.area_size = Vector2(22.0, 28.0)
+	grass.blade_count = 1600
+	root.add_child(grass)
+
+	# Iconic white coastal bridge weenie stretching out over caustic sea (+X)
+	_add_box(root, "WhiteBridgeDeck", Vector3(32.0, 0.15, -14.0), Vector3(52.0, 0.55, 5.2), _mat_white_bridge, true)
+	_add_box(root, "BridgeRailNorth", Vector3(32.0, 0.95, -16.4), Vector3(52.0, 0.9, 0.18), _mat_vermilion, true)
+	_add_box(root, "BridgeRailSouth", Vector3(32.0, 0.95, -11.6), Vector3(52.0, 0.9, 0.18), _mat_vermilion, true)
+	for i in 5:
+		_add_box(root, "BridgePier_%d" % i, Vector3(12.0 + float(i) * 11.0, -1.7, -14.0), Vector3(1.1, 3.6, 4.4), _mat_white_bridge, true)
+
+	# Animated Crossing Gate (yellow/black bars + pulsing red lights)
+	var xgate := CrossingGate.new()
+	xgate.name = "CrossingGate"
+	xgate.position = Vector3(3.4, 0.0, -4.6)
+	_add_box(xgate, "Post", Vector3(0.0, 1.35, 0.0), Vector3(0.24, 2.7, 0.24), _mat_yellow, true)
+	var pivot := Node3D.new()
+	pivot.name = "BarPivot"
+	pivot.position = Vector3(0.0, 1.15, 0.0)
+	_add_box(pivot, "Bar", Vector3(-2.6, 0.0, 0.0), Vector3(5.2, 0.14, 0.12), _mat_yellow, false)
+	xgate.add_child(pivot)
+	xgate.bar_pivot = pivot
+	var rla := _add_practical_light(Vector3(3.4, 2.2, -4.4), Color(1.0, 0.15, 0.12), 2.4, 5.0)
+	var rlb := _add_practical_light(Vector3(3.4, 2.2, -4.8), Color(1.0, 0.15, 0.12), 2.4, 5.0)
+	xgate.red_light_a = rla
+	xgate.red_light_b = rlb
+	root.add_child(xgate)
+
+	# Practical warm station lamp
+	_add_lamp_post(root, Vector3(-3.8, 0.0, -1.5), Color(1.0, 0.78, 0.48), 2.2, 9.5)
+
+	# Puzzle 1 Gate (locked until VendingMachine gives Stair Key)
+	var stair_barrier := _add_box(root, "StairGateBarrier", Vector3(0.0, 1.1, -23.6), Vector3(3.2, 2.2, 0.22), _mat_vermilion, true)
+	var stair_gate := ChapterGate.new()
+	stair_gate.name = "Gate_Ch2_To_Ch3"
+	stair_gate.position = Vector3(0.0, 1.1, -23.2)
+	stair_gate.target_chapter = 3
+	stair_gate.target_spawn_id = "ch3_stairs"
+	stair_gate.target_title_key = "chapter.3.title"
+	stair_gate.target_time_of_day = "dusk"
+	stair_gate.vo_on_enter_key = "vo.ch3.dusk_shift"
+	stair_gate.locked = true
+	stair_gate.barrier_mesh = stair_barrier
+	stair_gate.highlight_mesh = stair_barrier
+	_add_area_box(stair_gate, Vector3(3.4, 2.2, 1.0))
+	root.add_child(stair_gate)
+
+	# Timetable Board + Brass Token Pickup
+	_add_box(root, "TimetableBoard", Vector3(-3.2, 1.15, -9.2), Vector3(1.2, 2.3, 0.2), _mat_dark_wood, true)
+	var token_mesh := _add_box(root, "TokenMesh", Vector3(-3.2, 1.35, -9.05), Vector3(0.24, 0.24, 0.08), _mat_yellow, false)
+	var token := TokenPickup.new()
+	token.name = "StationToken"
+	token.position = Vector3(-3.2, 1.35, -8.95)
+	token.highlight_mesh = token_mesh
+	_add_area_box(token, Vector3(0.9, 1.1, 0.9))
+	root.add_child(token)
+
+	# Vending Machine (fictional Shiokaze beverages)
+	var vend_mesh := _add_box(root, "VendingMachineMesh", Vector3(3.4, 1.05, -18.5), Vector3(1.25, 2.1, 0.85), _mat_white_bridge, true)
+	var vend := VendingMachine.new()
+	vend.name = "VendingMachine"
+	vend.position = Vector3(3.4, 1.05, -18.1)
+	vend.gate_to_unlock = stair_gate
+	vend.highlight_mesh = vend_mesh
+	_add_area_box(vend, Vector3(1.6, 2.2, 1.3))
+	root.add_child(vend)
+	_add_practical_light(Vector3(3.4, 1.3, -17.6), Color(0.88, 0.96, 1.0), 1.8, 7.0)
+
+func _build_ch3_stairs_and_chime_street() -> void:
+	chapter_spawns[3] = {"pos": Vector3(0.0, 0.25, -24.8), "yaw": 0.0, "tod": "dusk", "title": "chapter.3.title"}
+
+	var root := Node3D.new()
+	root.name = "Ch3_StairsAndChimeStreet"
+	add_child(root)
+
+	# Steep staircase ramp (smooth collider avoids step snagging) + vermilion handrails
+	var ramp_len: float = 12.6
+	var ramp_height: float = 4.2
+	var ramp_slope: float = atan2(ramp_height, ramp_len)
+	var ramp := _add_box(root, "StairRamp", Vector3(0.0, ramp_height * 0.5 - 0.15, -31.5), Vector3(4.0, 0.35, sqrt(ramp_len * ramp_len + ramp_height * ramp_height)), _mat_cobble, true)
+	ramp.rotation.x = ramp_slope
+	_add_surface_zone(root, "StairSurface", Vector3(0.0, ramp_height * 0.5 + 0.5, -31.5), Vector3(3.8, 3.0, 12.6), "adoquin", true)
+
+	# Vermilion handrails flanking the stairs (Suga Shrine reference)
+	var rail_l := _add_box(root, "StairRailL", Vector3(-1.95, ramp_height * 0.5 + 0.85, -31.5), Vector3(0.12, 0.12, 13.4), _mat_vermilion, true)
+	rail_l.rotation.x = ramp_slope
+	var rail_r := _add_box(root, "StairRailR", Vector3(1.95, ramp_height * 0.5 + 0.85, -31.5), Vector3(0.12, 0.12, 13.4), _mat_vermilion, true)
+	rail_r.rotation.x = ramp_slope
+
+	# Upper chime street (Onomichi style, y = 4.2)
+	_add_box(root, "ChimeStreetFloor", Vector3(0.0, 3.95, -48.0), Vector3(10.0, 0.5, 22.0), _mat_cobble, true)
+	_add_surface_zone(root, "ChimeStreetSurface", Vector3(0.0, 4.3, -48.0), Vector3(9.8, 0.4, 21.8), "adoquin", false)
+	# Traditional wooden facades lining the street
+	_add_box(root, "HouseLeft", Vector3(-4.2, 6.2, -46.5), Vector3(2.4, 4.5, 14.0), _mat_dark_wood, true)
+	_add_box(root, "HouseRight", Vector3(4.2, 6.2, -46.5), Vector3(2.4, 4.5, 14.0), _mat_stucco, true)
+	# Red cylindrical mailbox landmark
+	var mailbox := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.24
+	cyl.bottom_radius = 0.26
+	cyl.height = 1.25
+	mailbox.mesh = cyl
+	mailbox.material_override = _mat_vermilion
+	mailbox.position = Vector3(-2.4, 4.82, -46.0)
+	root.add_child(mailbox)
+
+	# Practical warm street lanterns for dusk transition
+	_add_lamp_post(root, Vector3(2.4, 4.2, -40.5), Color(1.0, 0.72, 0.36), 2.5, 10.0)
+	_add_lamp_post(root, Vector3(-2.4, 4.2, -52.5), Color(1.0, 0.72, 0.36), 2.5, 10.0)
+
+	# Gate Ch.3 -> Ch.4 (Torii Sanctuary entrance)
+	_build_torii(root, Vector3(0.0, 4.2, -57.8))
+	var ch4_barrier := _add_box(root, "SanctuaryBarrier", Vector3(0.0, 5.3, -57.8), Vector3(3.4, 2.2, 0.22), _mat_vermilion, true)
+	var ch4_gate := ChapterGate.new()
+	ch4_gate.name = "Gate_Ch3_To_Ch4"
+	ch4_gate.position = Vector3(0.0, 5.3, -57.4)
+	ch4_gate.target_chapter = 4
+	ch4_gate.target_spawn_id = "ch4_sanctuary"
+	ch4_gate.target_title_key = "chapter.4.title"
+	ch4_gate.target_time_of_day = "night"
+	ch4_gate.vo_on_enter_key = "vo.ch4.night_warning"
+	ch4_gate.locked = true
+	ch4_gate.barrier_mesh = ch4_barrier
+	ch4_gate.highlight_mesh = ch4_barrier
+	_add_area_box(ch4_gate, Vector3(3.4, 2.2, 1.0))
+	root.add_child(ch4_gate)
+
+	# Puzzle 2: 3 Furin Chimes (ordered: sea=+X first, mailbox=-X second, mirror=far third)
+	_spawn_furin(root, "Furin_Sea", Vector3(2.6, 5.75, -40.2), 0, 1.0, ch4_gate)
+	_spawn_furin(root, "Furin_Mailbox", Vector3(-2.2, 5.75, -46.8), 1, 1.19, ch4_gate)
+	_spawn_furin(root, "Furin_Mirror", Vector3(2.4, 5.75, -53.2), 2, 1.38, ch4_gate)
+
+	# Convex Mirror Suspense Seed (non-jump-scare flicker)
+	var mirror_mesh := _add_box(root, "ConvexMirror", Vector3(2.8, 5.85, -54.4), Vector3(0.85, 0.85, 0.14), _mat_metal, false)
+	var ghost := _add_box(root, "MirrorGhost", Vector3(-1.4, 5.35, -54.8), Vector3(0.55, 2.05, 0.35), _make_mat(Color(0.04, 0.06, 0.08), 0.9, 0.0), false)
+	var mseed := MirrorSeed.new()
+	mseed.name = "ConvexMirrorTrigger"
+	mseed.position = Vector3(2.6, 5.6, -54.0)
+	mseed.highlight_mesh = mirror_mesh
+	mseed.ghost_silhouette = ghost
+	_add_area_box(mseed, Vector3(1.5, 1.8, 1.4))
+	root.add_child(mseed)
+
+func _build_ch4_cedar_sanctuary() -> void:
+	chapter_spawns[4] = {"pos": Vector3(0.0, 4.45, -59.5), "yaw": 0.0, "tod": "night", "title": "chapter.4.title"}
+
+	var root := Node3D.new()
+	root.name = "Ch4_CedarSanctuary"
+	add_child(root)
+
+	# Wide stealth courtyard (16m x 34m) with gravel floor + cedar trunks + stone cover alcoves
+	_add_box(root, "SanctuaryFloor", Vector3(0.0, 3.95, -75.0), Vector3(18.0, 0.5, 34.0), _mat_gravel, true)
+	_add_surface_zone(root, "SanctuarySurface", Vector3(0.0, 4.3, -75.0), Vector3(17.6, 0.4, 33.6), "grava_via", false)
+	# Outer stone boundary walls
+	_add_box(root, "WallWest", Vector3(-8.8, 5.6, -75.0), Vector3(0.8, 3.2, 34.0), _mat_cobble, true)
+	_add_box(root, "WallEast", Vector3(8.8, 5.6, -75.0), Vector3(0.8, 3.2, 34.0), _mat_cobble, true)
+
+	# Cover walls + natural HideSpots
+	_build_cover_alcove(root, "CoverA", Vector3(-3.6, 4.2, -67.5))
+	_build_cover_alcove(root, "CoverB", Vector3(3.6, 4.2, -74.5))
+	_build_cover_alcove(root, "CoverC", Vector3(-3.6, 4.2, -82.0))
+
+	# Giant cedar tree silhouettes framing the sanctuary (Koyasan mood)
+	for side in [-1.0, 1.0]:
+		for i in 5:
+			var z: float = -62.0 - float(i) * 6.5
+			var x: float = side * 7.1
+			_add_box(root, "CedarTrunk_%d_%d" % [int(side), i], Vector3(x, 8.2, z), Vector3(0.95, 8.5, 0.95), _mat_cedar_bark, true)
+			_add_box(root, "CedarCrown_%d_%d" % [int(side), i], Vector3(x, 12.2, z), Vector3(4.2, 3.6, 4.2), _mat_cedar_leaf, false)
+
+	# Gate Ch.4 -> Ch.5 (unlocked after lighting 3 stone lanterns)
+	var ch5_barrier := _add_box(root, "PierGateBarrier", Vector3(0.0, 5.3, -91.5), Vector3(3.4, 2.2, 0.22), _mat_vermilion, true)
+	var ch5_gate := ChapterGate.new()
+	ch5_gate.name = "Gate_Ch4_To_Ch5"
+	ch5_gate.position = Vector3(0.0, 5.3, -91.0)
+	ch5_gate.target_chapter = 5
+	ch5_gate.target_spawn_id = "ch5_tracks"
+	ch5_gate.target_title_key = "chapter.5.title"
+	ch5_gate.target_time_of_day = "night"
+	ch5_gate.vo_on_enter_key = "vo.ch5.tracks"
+	ch5_gate.locked = true
+	ch5_gate.barrier_mesh = ch5_barrier
+	ch5_gate.highlight_mesh = ch5_barrier
+	_add_area_box(ch5_gate, Vector3(3.4, 2.2, 1.0))
+	root.add_child(ch5_gate)
+
+	# 3 Stone Lantern objectives
+	_spawn_stone_lantern(root, "StoneLantern_1", Vector3(-6.2, 4.2, -66.0), ch5_gate)
+	_spawn_stone_lantern(root, "StoneLantern_2", Vector3(6.2, 4.2, -75.0), ch5_gate)
+	_spawn_stone_lantern(root, "StoneLantern_3", Vector3(-5.8, 4.2, -85.5), ch5_gate)
+
+	# Punctual AnomalyAI patrolling center sanctuary
+	anomaly_ch4 = ANOMALY_SCENE.instantiate() as AnomalyAI
+	anomaly_ch4.name = "Anomaly_Sanctuary"
+	anomaly_ch4.position = Vector3(0.0, 4.2, -72.0)
+	anomaly_ch4.patrol_points = [
+		Vector3(0.0, 4.2, -66.0),
+		Vector3(2.2, 4.2, -75.0),
+		Vector3(-1.8, 4.2, -84.0),
+		Vector3(1.8, 4.2, -75.0),
+	]
+	anomaly_ch4.set_active(false)
+	root.add_child(anomaly_ch4)
+
+func _build_ch5_submerged_tracks() -> void:
+	chapter_spawns[5] = {"pos": Vector3(0.0, 4.45, -93.2), "yaw": 0.0, "tod": "night", "title": "chapter.5.title"}
+
+	var root := Node3D.new()
+	root.name = "Ch5_SubmergedTracks"
+	add_child(root)
+
+	# Gentle descent from sanctuary (y=4.2) to seaside submerged tracks (y=-0.65)
+	var slope_len: float = 16.5
+	var slope_drop: float = 4.6
+	var pitch: float = -atan2(slope_drop, slope_len)
+	var ramp := _add_box(root, "PierRamp", Vector3(0.0, 1.9, -100.0), Vector3(6.5, 0.4, sqrt(slope_len * slope_len + slope_drop * slope_drop)), _mat_asphalt, true)
+	ramp.rotation.x = pitch
+
+	# Shimonada-style lonely platform by the dark sea
+	_add_box(root, "EndPlatform", Vector3(0.0, -0.4, -116.0), Vector3(8.5, 0.5, 16.0), _mat_asphalt, true)
+	_add_surface_zone(root, "ShallowTrackSurface", Vector3(0.0, -0.1, -118.0), Vector3(8.2, 0.4, 14.0), "agua_somera", false)
+	# Solitary cool fluorescent canopy light
+	_add_box(root, "EndCanopy", Vector3(-2.6, 2.8, -113.0), Vector3(3.0, 0.16, 6.2), _mat_white_bridge, true)
+	var fluo := _add_practical_light(Vector3(-2.4, 2.5, -113.0), Color(0.68, 0.92, 1.0), 2.4, 12.0)
+	if ambient_vfx:
+		ambient_vfx.bind_fluorescent_light(fluo)
+
+	# Submerged rails slipping straight into the coastal water
+	_add_box(root, "SubmergedRailA", Vector3(-0.7, -0.12, -121.0), Vector3(0.14, 0.12, 22.0), _mat_metal, false)
+	_add_box(root, "SubmergedRailB", Vector3(0.7, -0.12, -121.0), Vector3(0.14, 0.12, 22.0), _mat_metal, false)
+
+	# Final Dawn Interaction Gate at water's edge
+	var dawn_marker := _add_box(root, "DawnMarker", Vector3(0.0, 0.95, -122.8), Vector3(2.2, 1.9, 0.2), _mat_yellow, false)
+	var finale_gate := ChapterGate.new()
+	finale_gate.name = "Gate_Finale_Dawn"
+	finale_gate.position = Vector3(0.0, 0.95, -122.2)
+	finale_gate.target_chapter = 5
+	finale_gate.target_spawn_id = "ch5_tracks"
+	finale_gate.target_title_key = "chapter.5.title"
+	finale_gate.locked = false
+	finale_gate.triggers_finale = true
+	finale_gate.barrier_mesh = dawn_marker
+	finale_gate.highlight_mesh = dawn_marker
+	_add_area_box(finale_gate, Vector3(2.8, 2.4, 1.6))
+	root.add_child(finale_gate)
+
+func _build_cover_alcove(parent: Node3D, node_name: String, pos: Vector3) -> void:
+	_add_box(parent, node_name + "_Wall", pos + Vector3(0.0, 1.15, 0.0), Vector3(2.8, 2.3, 0.55), _mat_cobble, true)
+	var hide := HideSpot.new()
+	hide.name = node_name + "_HideSpot"
+	hide.position = pos + Vector3(0.0, 1.0, 1.05)
+	_add_area_box(hide, Vector3(2.4, 2.0, 1.4))
+	parent.add_child(hide)
+
+func _spawn_furin(parent: Node3D, node_name: String, pos: Vector3, order: int, pitch: float, gate: Node3D) -> void:
+	var bell := _add_box(parent, node_name + "_Mesh", pos, Vector3(0.24, 0.36, 0.24), _mat_glass, false)
+	var furin := FurinChime.new()
+	furin.name = node_name
+	furin.position = pos
+	furin.required_order = order
+	furin.pitch_mult = pitch
+	furin.gate_to_unlock = gate
+	furin.highlight_mesh = bell
+	_add_area_box(furin, Vector3(0.9, 1.4, 0.9))
+	parent.add_child(furin)
+
+func _spawn_stone_lantern(parent: Node3D, node_name: String, pos: Vector3, gate: Node3D) -> void:
+	_add_box(parent, node_name + "_Base", pos + Vector3(0.0, 0.65, 0.0), Vector3(0.65, 1.3, 0.65), _mat_cobble, true)
+	var flame := _add_box(parent, node_name + "_Flame", pos + Vector3(0.0, 1.45, 0.0), Vector3(0.38, 0.38, 0.38), _mat_stucco, false)
+	var light := OmniLight3D.new()
+	light.position = pos + Vector3(0.0, 1.55, 0.0)
+	light.light_color = Color(1.0, 0.72, 0.34)
+	light.light_energy = 0.0
+	light.omni_range = 9.0
+	light.visible = false
+	parent.add_child(light)
+
+	var sl := StoneLantern.new()
+	sl.name = node_name
+	sl.position = pos + Vector3(0.0, 1.25, 0.0)
+	sl.flame_light = light
+	sl.flame_mesh = flame
+	sl.gate_to_unlock = gate
+	sl.highlight_mesh = flame
+	_add_area_box(sl, Vector3(1.4, 2.0, 1.4))
+	parent.add_child(sl)
+
+func _build_torii(parent: Node3D, pos: Vector3) -> void:
+	_add_box(parent, "ToriiPillarL", pos + Vector3(-2.0, 2.1, 0.0), Vector3(0.36, 4.2, 0.36), _mat_vermilion, true)
+	_add_box(parent, "ToriiPillarR", pos + Vector3(2.0, 2.1, 0.0), Vector3(0.36, 4.2, 0.36), _mat_vermilion, true)
+	_add_box(parent, "ToriiBeamTop", pos + Vector3(0.0, 4.15, 0.0), Vector3(5.6, 0.34, 0.45), _mat_vermilion, false)
+	_add_box(parent, "ToriiBeamMid", pos + Vector3(0.0, 3.35, 0.0), Vector3(4.6, 0.24, 0.28), _mat_vermilion, false)
+
+func _add_lamp_post(parent: Node3D, pos: Vector3, color: Color, energy: float, rng: float) -> void:
+	_add_box(parent, "LampPost", pos + Vector3(0.0, 1.85, 0.0), Vector3(0.14, 3.7, 0.14), _mat_dark_wood, true)
+	var bulb := _add_box(parent, "LampBulb", pos + Vector3(0.0, 3.75, 0.0), Vector3(0.32, 0.32, 0.32), _make_mat(color, 0.4, 0.0), false)
+	bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add_practical_light(pos + Vector3(0.0, 3.55, 0.0), color, energy, rng)
+
+func _add_practical_light(pos: Vector3, color: Color, energy: float, rng: float) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = rng
+	light.omni_attenuation = 1.65
+	light.set_meta("base_energy", energy)
+	practical_lights_root.add_child(light)
+	return light
+
+func _add_box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, mat: Material, with_collision: bool) -> MeshInstance3D:
+	var mesh_inst := MeshInstance3D.new()
+	mesh_inst.name = node_name
+	var box := BoxMesh.new()
+	box.size = size
+	mesh_inst.mesh = box
+	mesh_inst.material_override = mat
+	mesh_inst.position = pos
+	parent.add_child(mesh_inst)
+
+	if with_collision:
+		var body := StaticBody3D.new()
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		col.shape = shape
+		body.add_child(col)
+		mesh_inst.add_child(body)
+	return mesh_inst
+
+func _add_surface_zone(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, surface_name: String, stairs: bool) -> void:
+	var tag := SurfaceTag.new()
+	tag.name = node_name
+	tag.position = pos
+	tag.surface_name = surface_name
+	tag.is_stairs = stairs
+	_add_area_box(tag, size)
+	parent.add_child(tag)
+
+func _add_area_box(area: Area3D, size: Vector3) -> void:
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	area.add_child(col)

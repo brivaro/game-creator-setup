@@ -1,0 +1,55 @@
+class_name LanternRig
+extends Node3D
+## Physical warm paper lantern (~2700K) held in the right hand with secondary spring sway.
+## Dousing it (F) removes the warm glow and halves anomaly detection distance.
+
+@onready var lantern_light: OmniLight3D = $LanternLight
+@onready var paper_mesh: MeshInstance3D = $PaperBody
+
+var _is_on: bool = false
+var _base_pos: Vector3
+var _sway_offset: Vector3 = Vector3.ZERO
+var _bob_phase: float = 0.0
+var _paper_mat: StandardMaterial3D
+
+func _ready() -> void:
+	_base_pos = position
+	_paper_mat = StandardMaterial3D.new()
+	_paper_mat.albedo_color = Color(0.96, 0.88, 0.72, 1.0)
+	_paper_mat.roughness = 0.65
+	_paper_mat.emission_enabled = true
+	_paper_mat.emission = Tuning.lantern_color
+	_paper_mat.emission_energy_multiplier = 0.0
+	if paper_mesh:
+		paper_mesh.material_override = _paper_mat
+	_apply_lantern_state(GameState.lantern_on)
+	EventBus.lantern_toggled.connect(_apply_lantern_state)
+
+func toggle() -> void:
+	GameState.lantern_on = not GameState.lantern_on
+	EventBus.lantern_toggled.emit(GameState.lantern_on)
+
+func update_sway(delta: float, horiz_speed: float, look_delta: Vector2) -> void:
+	_bob_phase += delta * (1.8 + horiz_speed * 2.2)
+	var target_sway := Vector3(
+		clampf(-look_delta.x * 0.012, -Tuning.lantern_sway_amount, Tuning.lantern_sway_amount),
+		sin(_bob_phase) * 0.018 * clampf(horiz_speed / 2.6, 0.15, 1.4),
+		clampf(-look_delta.y * 0.01, -Tuning.lantern_sway_amount, Tuning.lantern_sway_amount)
+	)
+	_sway_offset = _sway_offset.lerp(target_sway, minf(delta * Tuning.lantern_sway_smooth, 1.0))
+	position = _base_pos + _sway_offset
+	if _is_on and lantern_light:
+		var flicker: float = 1.0 + 0.045 * sin(Time.get_ticks_msec() * 0.008) + 0.025 * sin(Time.get_ticks_msec() * 0.019)
+		lantern_light.light_energy = Tuning.lantern_energy * flicker
+		lantern_light.omni_range = Tuning.lantern_range_m
+
+func _apply_lantern_state(is_on: bool) -> void:
+	_is_on = is_on
+	if lantern_light:
+		lantern_light.light_color = Tuning.lantern_color
+		lantern_light.light_energy = Tuning.lantern_energy if is_on else 0.0
+		lantern_light.omni_range = Tuning.lantern_range_m
+		lantern_light.omni_attenuation = 1.85
+		lantern_light.visible = is_on
+	if _paper_mat:
+		_paper_mat.emission_energy_multiplier = 2.4 if is_on else 0.0

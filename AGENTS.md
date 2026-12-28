@@ -1,51 +1,55 @@
-# Project Rules — [NOMBRE DEL JUEGO]
+# Project Rules — Proyecto Marea de Verano (codename: SummerTide)
 
 For any game-development task, load the `router` skill first and follow the skill it points to.
 Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` (plus the active `game/*.md` doc for your current phase), inspect reference images in `game/refs/` (if present), and consult `docs/04_DICCIONARIO_PULIDO_ESTILOS_Y_OPTIMIZACION.md`.
 
 ## Vision & Scope
-- Genre / Core Verb: [ej. FPS parkour de 1 mecánica: gancho + impulso | Cozy diorama puzzle]
-- Engine & Pinned Version: [fijar versión real instalada del proyecto, ej. Godot 4.x / Unity 6 LTS / UE 5.x / Three.js WebGPU]
-- Target Platform & Perf Budget: [ej. PC 1080p 60 FPS estable; <16.6ms frame time; <150 draw calls | Web <35 MB inicial]
-- Visual Style Preset: [pegar preset exacto de docs/04_DICCIONARIO_PULIDO_ESTILOS_Y_OPTIMIZACION.md]
-- Riskiest Assumption / Core Fun Hypothesis: [qué 1 hipótesis se valida primero en graybox antes de añadir contenido]
-- Non-goals (Anti-Scope Creep): [ej. Sin crafting, sin mundo abierto, sin multijugador hasta validar el core loop]
+- Genre / Core Verb: Linear scenic first-person narrative mystery & suspense (rural/coastal Japan, midday -> dusk -> night) with occasional stealth/hiding threats. Core verbs: Observe/compare diary pages against reality, interact with everyday Japanese objects, manage warm lantern light, and sneak past isolated anomalies.
+- Engine & Pinned Version: Godot 4.8-stable (Standard / GDScript static typing, MIT, Forward+, Direct3D 12 default on Windows, Jolt Physics built-in). Re-verify exact output with `godot --version` on setup.
+- Target Platform & Perf Budget: PC (Steam / itch.io). Target mid-range GPUs at 1080p 60 FPS stable (<16.6 ms frame time; dev machine RTX 4060 — always profile conservatively); no ray tracing; <250 visible draw calls via MultiMesh, modular kits, and lightmaps.
+- Visual Style Preset: Dynamic hybrid (no ray tracing): Midday/Afternoon = Stylized PBR + Stylized Foliage (vibrant BotW/Shinkai-inspired palette, grounded urban/coastal textures, AgX tone mapping); Night = Cozy/Warm-vs-Cool atmospheric suspense (~2700K practical lights vs deep indigo night, selective HDR bloom, wet harbor reflections).
+- Riskiest Assumption / Core Fun Hypothesis: Does heavy, grounded first-person walking + everyday diegetic puzzles + transitioning from bright summer heat to tense lantern-off stealth suspense feel compelling in a single linear slice (zero combat, zero cheap jump-scares)?
+- Non-goals (Anti-Scope Creep): No combat/weapons, no crafting or RPG inventory, no open-world hub/backtracking, no multiplayer, no NPC crowds/facial animation rigs, no ray tracing, no paid external APIs/assets during prototype, no real Japanese brand trademarks/logos.
 
 ## Planning Source of Truth (`game/`)
-- `game/00_GDD_RESUMEN.md`: Visión, core loop, non-goals y checklist maestro de fases.
-- `game/01_ARQUITECTURA_Y_STACK.md`: Motor fijado, estructura, comandos de test/build y MCPs activos.
-- `game/02_DIRECCION_ARTE_Y_SHADERS.md`: Paleta 60-30-10, iluminación y reglas visuales exactas.
-- `game/03_3C_MECANICAS_Y_GAME_FEEL.md`: Cámara, personaje, controles, valores de tuning y juice.
-- `game/04_ASSETS_ANIMACION_Y_AUDIO.md`: Inventario de modelos/sprites, animación, VFX y audio.
-- `game/05_NIVELES_IA_Y_PROGRESION.md`: Métricas espaciales, enemigos/bots, niveles y guardado.
-- `game/06_ROADMAP_FASES_Y_QA.md`: Plan por fases, criterios "Done" y Journal para retomar sesiones.
-- `game/refs/`: Capturas e imágenes de referencia visual (moodboard, paleta, siluetas, UI).
+- `game/00_GDD_RESUMEN.md`: Vision, core loop, non-goals, and master phase checklist.
+- `game/01_ARQUITECTURA_Y_STACK.md`: Pinned Godot 4.8, folder structure, commands, MCPs, and licensing.
+- `game/02_DIRECCION_ARTE_Y_SHADERS.md`: 60-30-10 palettes (Midday/Dusk/Night), caustic water, grass MultiMesh, lighting rules.
+- `game/03_3C_MECANICAS_Y_GAME_FEEL.md`: Heavy/tactical 1P controller, key bindings (no conflicts), lantern stealth, diary UI, tuning.
+- `game/04_ASSETS_ANIMACION_Y_AUDIO.md`: Modular Blender kit, stealth silhouette, VFX, 5 audio buses, ES/EN VO plan.
+- `game/05_NIVELES_IA_Y_PROGRESION.md`: 5 linear chapters, spatial metrics, punctual threat AI state machine, checkpoints/save.
+- `game/06_ROADMAP_FASES_Y_QA.md`: Phase plan (`Arcade` <=8 passes for prototype first), Done criteria, and session Journal.
+- `game/refs/`: Moodboard sorted by `01_mediodia/`, `02_atardecer_transicion/`, `03_noche_suspense/`, `04_props_y_arquitectura/`.
 - Keep `game/*.md` updated at the end of every phase or milestone.
 
 ## Exact Commands (Run to Verify Before Claiming "Done")
-- Run / Syntax / Headless tests: `[comando exacto]`
-- Playtest / Screenshots: `[comando exacto]`
-- Export / Build: `[comando exacto]`
+- Import & quit smoke check: `godot --headless --path . --import` then `godot --headless --path . --quit`
+- Compile all scripts (with autoloads): `godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_scripts_compile.gd`
+- Compile all shaders: `godot --headless --path . --script res://src/tests/compile_shaders.gd`
+- Static project integrity: `python3 .agents/skills/godot-nodes-scenes/scripts/check_godot_project.py . --json`
+- UI layout check: `godot --headless --path . --script res://src/tests/test_ui_layout.gd`
+- Playtest / Screenshots: Live editor via `hi-godot/godot-ai` v4 MCP (screenshots + input verification) or `godot --path .`
+- Export / Build: `godot --headless --export-release "Windows Desktop" build/win/SummerTide.exe` (and Linux template later)
 
 ## Architecture & Tuning Rules
-- Keep ALL gameplay tuning numbers (speed, gravity, coyote time, jump buffer, recoil, FOV, damage, camera shake) centralized in `config/` (`config/tuning.*` for small games, or split files like `config/player.*`, `config/combat.*`, `config/camera.*` if it grows) — never scattered magic numbers.
-- Keep `src/` decoupled: Input -> Simulation (fixed timestep 60Hz + physics interpolation) -> Presentation (VFX/SFX/UI via signals/events).
-- Include a debug toggle (`?debug=1` or F3) exposing FPS, draw calls, entity count, and tuning sliders, plus deterministic agent test switches (autoplay bot + frame-stepping + instant reset) so visual and gameplay changes can be screenshot-verified.
-- Pool bullets, VFX, floating damage text, and frequent enemies (zero per-frame heap allocations in hot loops).
+- Centralize ALL gameplay tuning numbers (walk/crouch/sprint speed, inertia, stair cadence, lean angle, FOV, lantern radius, stealth detection rates, head-bob, fog transitions) in `res://config/` (`tuning.gd` + `*.tres` presets) — never magic numbers.
+- Keep `src/` decoupled: Input -> Simulation (fixed 60 Hz physics + physics interpolation) -> Presentation (VFX/SFX/subtitles/UI via signals).
+- Include a debug toggle (`F3`) exposing FPS, draw calls, node count, chapter jump, time-of-day preview (Midday/Dusk/Night), stealth-AI visibility cone toggle, and tuning sliders, plus deterministic test switches (waypoint teleport + frame-step/scripted walk + instant checkpoint reset).
+- Pool frequent VFX/particles and avoid per-frame heap allocations inside `_process` / `_physics_process`.
 
-## Visual, Audio & UI Quality Gate (Never Ship Raw Defaults)
-- Follow the 60-30-10 color rule and strong figure-ground silhouette separation.
-- Use exact rendering, lighting, foliage, and optimization terms from `docs/01` and `docs/04` instead of vague adjectives ("realistic", "cozy", "nice").
-- Every primary player action MUST have: anticipation/animation cue, SFX with pitch/volume variation (±5–12%), visual particle/trail/decal response, and subtle camera/UI feedback.
-- Audio buses: Master, Music, SFX, Ambience, UI (dB sliders, trimmed silence transients, sidechain ducking where needed).
-- UI/UX: no default engine font in final builds; keep safe areas, clear hierarchy, hover/pressed/focus states for keyboard/gamepad, pause & settings menus, and accessibility sliders (screen shake 0–100%, volume per bus).
-- Game Thinking, Accessibility & i18n: teach the core verb in the first 10–30 s via affordances/signifiers (no text walls); run a grayscale value check for figure-ground clarity; never rely on color alone for threats/goals (add shape, icon or sound); externalize visible strings as i18n keys (`ui.menu.play`) with +30% layout headroom.
+## Visual, Audio & UI Quality Gate
+- Follow 60-30-10 color balance per time of day + run a grayscale value check for doorway, puzzle, and threat legibility.
+- Use exact rendering, foliage, lighting, and optimization vocabulary from `docs/01` and `docs/04` (never vague adjectives).
+- Primary actions (footstep, lean, crouch, toggle lantern, open/flip diary, examine, insert coin, pull lever) require anticipation/animation cue, SFX with 3+ variants & ±5–12% pitch/volume variation, visual feedback, and subtle camera/UI response.
+- Audio buses: `Master`, `Music`, `SFX`, `Ambience`, `UI` (dB sliders, trimmed silence transients, sidechain ducking for protagonist VO and key sound clues).
+- UI/UX: Custom display + body fonts in final builds (no default Godot font); safe areas; hover/pressed/focus states for keyboard + full gamepad; pause & settings menus (bus volumes, sensitivity, head-bob 0–100%, screen shake 0–100%, hold-vs-toggle crouch/lean/sprint, invert Y, fullscreen, subtitles).
+- Onboarding, Accessibility & i18n: Teach controls in the first 10–30 s on the moving train via affordances/signifiers (no text walls). Never rely on color alone for clues or stealth danger (pair with silhouette, icon, audio cue, or breathing). Externalize ALL visible strings and subtitles as i18n keys (`ui.*`, `vo.*`, `journal.*`, `clue.*`) in ES + EN with +30% layout headroom.
 
 ## 3D Asset & Safety Discipline
-- Normalize imported 3D assets: real scale (`1u = 1m`), pivot at base/feet, consistent forward axis for the active engine, and simple primitive/convex colliders on dynamic bodies (never heavy trimesh).
-- Never guess APIs from old engine versions; check the pinned installed version docs (`context7` or loaded skills) first (e.g., Three.js r188+ removed `GTAOPass`/`SSAOPass`/`SSRPass`/`Water2` in favor of node equivalents inside `PostProcessing`/`RenderPipeline`).
-- In Unity, never move/delete assets without their `.meta` files, and never mix deprecated in-editor `com.unity.ai.assistant` MCP with community `unity-mcp` (prefer **Unity CLI**). In Godot, preserve `res://` paths and `.uid` files.
-- Never install external skills automatically with `-g` or `-y`; install only local project skills (`.agents/skills/` + `skills-lock.json`) after human review (`docs/06_SKILLS_Y_SEGURIDAD.md`).
-- Keep all file/asset paths case-exact for Linux/Web exports. Track licenses/attributions in `CREDITS.md` and note whether player-facing AI assets are pre-generated or live-generated (for Steam Section 3 disclosure).
-- Commit working milestones in Git before big refactors, asset replacements, or MCP batch edits.
-- Work in clean phases (1 phase = 1 session / updated Journal). Stop and ask before installing external plugins/packages, spending paid asset credits, or exceeding the pass/time budget.
+- Normalize imported GLB assets: `1u = 1m`, pivot at base/feet, `-Z` forward / `Y-up`, simple primitive/convex colliders (never heavy moving trimesh), case-exact filenames, preserve `res://` paths and `.uid` files.
+- Verify Godot 4.8 APIs via `context7` or loaded skills before coding version-specific nodes (`AreaLight3D`, `Trail3D`, contact shadows).
+- Fictionalize all real Japanese train lines, stations, signage, and product labels (no real trademarks/logos).
+- Local project skills only (`.agents/skills/` + `skills-lock.json`); never install with `-g` or `-y`.
+- Track licenses and AI provenance (`Pre-Generated` VO/audio if applicable) in `CREDITS.md` for Steamworks Section 3 disclosure.
+- Commit working milestones in Git (+ Git LFS) before big refactors, asset replacements, or MCP batch edits.
+- Work in clean phases (1 phase = 1 session / updated Journal). Stop and ask before installing external plugins, spending money, or exceeding the pass budget.

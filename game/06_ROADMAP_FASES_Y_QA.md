@@ -41,3 +41,25 @@
 - [ ] Prueba completa teclado+ratón y mando; *grayscale check* final de todos los capítulos.
 - [ ] `CREDITS.md` completo + declaración Steamworks Sección 3 (*Pre-Generated AI Audio* si usas voces IA).
 - [ ] Export Windows (+ Linux si procede) limpio y prueba en carpeta aislada.
+
+## Journal de Sesiones
+### Sesión 2026-12-28 — Bootstrap Godot 4.8 + Vertical Slice Graybox (F0–F2 base)
+- **Hecho y validado estáticamente (sin binario Godot en contenedor cloud):**
+  - `AGENTS.md`, `project.godot` (Godot 4.8 Forward+, Jolt Physics, 60 Hz + interpolación física, D3D12 en Windows, `multi_bounce_occlusion`, capas 3D con nombre, InputMap KB+mando sin conflictos), `default_bus_layout.tres` (5 buses + limiter + LPF en `Ambience`), `.gitignore`, `.gitattributes` (Git LFS), `CREDITS.md` y carpetas `game/refs/`.
+  - `config/`: `tuning.gd` centralizado, `lighting_preset.gd` + 4 presets (`midday`, `dusk`, `night`, `dawn`), `i18n/strings.csv` (90 claves ES/EN).
+  - `assets/shaders/`: `water_caustics.gdshader`, `grass_blades.gdshader`, `sky_stylized.gdshader`, `outline_subtle.gdshader`.
+  - `src/`: autoloads (`EventBus`, `Localization`, `GameState`, `SaveSystem`, `AudioManager` con SFX procedurales placeholder + *ducking*, `SceneFlow`), `TimeOfDayController`, `PlayerController` + `CameraRig` + `LanternRig` + `FootstepDetector`, `Interactable` + `SurfaceTag` + puzzles (`TokenPickup`, `VendingMachine`, `FurinChime`, `StoneLantern`, `MirrorSeed`, `ChapterGate`), `AnomalyAI` (4 estados + cono F3) + `HideSpot`, `GrassField` (`MultiMeshInstance3D`), `ChapterBuilder` (Cap. 1–5 en graybox con métricas `1u=1m`), UI completa (`MainMenu`, `HUD`/diario/subtítulos, `PauseMenu`, `SettingsPanel`, `DebugOverlay` F3) y tests (`compile_shaders.gd`, `test_ui_layout.gd`, `agent_test_hooks.gd`).
+- **Adelanto adicional listo para PC local:**
+  - `assets/shaders/grayscale_check.gdshader` integrado en el overlay `F3` (+ botón `Reset Run (Ch1)`).
+  - `src/world/ambient_vfx.gd` (polvo/polen de día, luciérnagas de noche y parpadeo del tubo fluorescente del Cap. 5).
+  - `src/world/train_scenery.gd` (postes costeros en paralaje junto a la ventana del tren del Cap. 1).
+  - `config/narrative/chapter_beats.gd` (manifiesto ES/EN de 14 líneas VO para Fase 5 + Steam Sección 3).
+  - `tools/blender/build_modular_kit.py` (generador Blender 5.2 LTS headless de `torii`, `stone_lantern_toro`, `japanese_mailbox_red` y `vending_machine_shiokaze` normalizados en GLB).
+  - `src/tests/test_gameplay_rules.gd` (tests de `Tuning`, paridad CSV ES/EN, `ChapterBeats`, 10 reinicios y `save_v1`).
+- **Pendiente de verificar en Windows 11 con Godot 4.8-stable + `hi-godot/godot-ai` v4 MCP:**
+  1. `godot --headless --path . --import` y `godot --headless --path . --quit`
+  2. `godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_scripts_compile.gd`
+  3. `godot --headless --path . --script res://src/tests/compile_shaders.gd`
+  4. `godot --headless --path . --script res://src/tests/test_ui_layout.gd`
+  5. `godot --headless --path . --script res://src/tests/test_gameplay_rules.gd`
+  6. Playtest visual con `F3` (capturas Cap. 1–5, *grayscale check*, calibrar 3C, *head-bob*, agua y farolillo) antes de lanzar `blender --background --python tools/blender/build_modular_kit.py`.

@@ -1,0 +1,63 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/player/player_controller.gd" id="1_pc"]
+[ext_resource type="Script" path="res://src/player/camera_rig.gd" id="2_cr"]
+[ext_resource type="Script" path="res://src/player/lantern_rig.gd" id="3_lr"]
+[ext_resource type="Script" path="res://src/player/footstep_detector.gd" id="4_fd"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.3
+height = 1.72
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lantern"]
+top_radius = 0.08
+bottom_radius = 0.08
+height = 0.22
+radial_segments = 10
+
+[node name="Player" type="CharacterBody3D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_pc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="CameraRig" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
+script = ExtResource("2_cr")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 70.0
+near = 0.08
+far = 420.0
+
+[node name="InteractRay" type="RayCast3D" parent="CameraRig/Camera3D"]
+target_position = Vector3(0, 0, -2.6)
+collision_mask = 4
+collide_with_areas = true
+collide_with_bodies = false
+
+[node name="LanternRig" type="Node3D" parent="CameraRig/Camera3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, -0.26, -0.52)
+script = ExtResource("3_lr")
+
+[node name="PaperBody" type="MeshInstance3D" parent="CameraRig/Camera3D/LanternRig"]
+mesh = SubResource("CylinderMesh_lantern")
+
+[node name="LanternLight" type="OmniLight3D" parent="CameraRig/Camera3D/LanternRig"]
+visible = false
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 1.6
+shadow_enabled = true
+omni_range = 6.5
+omni_attenuation = 1.85
+
+[node name="FootstepDetector" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+target_position = Vector3(0, -1.35, 0)
+collision_mask = 9
+collide_with_areas = true
+script = ExtResource("4_fd")
