@@ -84,6 +84,8 @@ func _apply_state(p: LightingPreset) -> void:
 
 	if world_env and world_env.environment:
 		var env: Environment = world_env.environment
+		if _sky_mat == null and env.sky:
+			_sky_mat = env.sky.sky_material as ShaderMaterial
 		env.tonemap_mode = Environment.TONE_MAPPER_AGX
 		env.tonemap_exposure = p.tonemap_exposure
 		env.ambient_light_color = p.ambient_color
@@ -91,9 +93,11 @@ func _apply_state(p: LightingPreset) -> void:
 		env.fog_enabled = p.fog_enabled
 		env.fog_light_color = p.fog_color
 		env.fog_density = p.fog_density
+		env.fog_sky_affect = 0.08
 		env.volumetric_fog_enabled = p.volumetric_fog_enabled
 		env.volumetric_fog_density = p.volumetric_fog_density
 		env.volumetric_fog_albedo = p.volumetric_fog_albedo
+		env.volumetric_fog_sky_affect = 0.12
 		env.glow_enabled = true
 		env.glow_intensity = p.glow_intensity
 		env.glow_bloom = p.glow_bloom

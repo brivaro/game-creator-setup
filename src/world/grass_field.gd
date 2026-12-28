@@ -24,7 +24,7 @@ func _build_field() -> void:
 	var blade_mesh := _create_curved_blade_mesh()
 	var mat := ShaderMaterial.new()
 	mat.shader = GRASS_SHADER
-	blade_mesh.material = mat
+	blade_mesh.surface_set_material(0, mat)
 
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D

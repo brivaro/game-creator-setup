@@ -82,3 +82,37 @@
   - `tools/blender/build_modular_kit.py`: ampliado de 4 a **12 módulos GLB** normalizados con filtro `--only`.
   - `tools/export_vo_script.py` + `game/GUION_VO_ES_EN.md`: hoja exportada de 14 líneas ES/EN (~63.8 s/idioma), lista CC0 de audio y candidatas OFL en `game/04`.
   - `config/i18n/strings.csv`: corregida expresión en `vo.ch2.vending_solved` (`«Subir por la escalera hacia las campanas»`) y entrecomilladas 5 filas con comas (`vo.ch3.mirror_anomaly`, `vo.ch4.night_warning`, `journal.p1.body`, `journal.p3.body`, `journal.p4.body`) que Godot habría truncado; `test_gameplay_rules.gd` ahora exige `row.size() == 3`.
+
+### Sesión 2026-12-28 (PC Windows) — Auditoría visual en vivo (Cap. 1–5 + F3 Grayscale) y fixes mínimos F1–F2
+- **Métricas en vivo reales (RTX 4060, 1280×720 ventana / 1920×1080 viewport, Forward+ D3D12, `Nodes: 454 → 457`):**
+  - **Main Menu:** ~120 FPS (fondo plano azul oscuro provisional; pendiente integrar vista costera + fuentes OFL en Fase 5).
+  - **Cap. 1 (El Tren Costero · Mediodía):** `120 FPS` · `87–90` draw calls (lateral) / **`258–272`** draw calls (mirando al frente por la puerta porque Cap. 2–5 están en el frustum sin `OccluderInstance3D`).
+  - **Cap. 2 (Apeadero/Cruce/Puente · Mediodía):** `120–121 FPS` · `223–238` draw calls.
+  - **Cap. 3 (Escalera y Campanas · Atardecer):** `120 FPS` · `190` draw calls *(antes `47` porque el jugador caía al vacío a `y=-14297` en `z=-24.8`)*.
+  - **Cap. 4 (Santuario de Cedros · Noche):** `120 FPS` · `151–153` draw calls (farolillo OFF) / `172` (ON).
+  - **Cap. 5 (Vías Sumergidas · Noche/Amanecer):** `120 FPS` · `66–78` draw calls.
+- **Fallos críticos detectados en vivo (no capturados por checks headless) y corregidos mínimamente:**
+  - `src/world/grass_field.gd`: crash en runtime `Invalid assignment of property 'material' on ArrayMesh` → `surface_set_material(0, mat)`.
+  - `src/world/chapter_builder.gd`: hueco de `1.2 m` entre `CoastalRoad` (`z=-24.0`) y `StairRamp` (`z=-25.2`) bajo el spawn de Cap. 3 (`z=-24.8`, jugador caía a `y=-14297`) → añadido `StairLanding` (`6.5×0.5×3.0 m`).
+  - `assets/shaders/grass_blades.gdshader`: explosión de bloom blanco + píxeles NaN negros en el arrozal (`pow(0.0, 0.85)` en D3D12 + `BACKLIGHT` excesivo) → `clamp(v_height, 0.001, 1.0)` y `BACKLIGHT` moderado (`0.18 + 0.34 * h_safe`).
+  - `assets/shaders/water_caustics.gdshader`: cuadrícula visible en el mar por `value_noise` alineado a ejes + `hash21` débil → campo de olas rotado + hash 3-vec sin artefactos + `pow()` seguro.
+  - `assets/shaders/sky_stylized.gdshader`: estrellas formando líneas rectangulares convergentes por proyección planar `floor(dir.xz/(dir.y+0.25)*140)` y nubes cuadradas → hash 3D esférico `hash31(floor(dir*190.0))` con puntos suaves + rotación de octavas en `fbm` + `pow()` seguro.
+  - `src/core/time_of_day.gd`: `_sky_mat` quedaba `null` por orden de `_ready()` (no actualizaba cielo/estrellas/nubes) y `fog_sky_affect`/`volumetric_fog_sky_affect` por defecto (`1.0`) tapaban el cielo entero en Dawn/Dusk/Night → enlace perezoso de `_sky_mat`, `fog_sky_affect = 0.08`, `volumetric_fog_sky_affect = 0.12`.
+  - `config/lighting_presets/{midday,dusk,night,dawn}.tres`: menos niebla opaca (`midday: 0.0018`, `dusk: 0.0034`, `night: 0.009`, `dawn: 0.0024`), más ambiente/luna en noche (`ambient_energy: 0.24 → 0.44`, `sun_energy: 0.32 → 0.52`) para que muros de cobertura y los 3 faroles apagados se lean en *grayscale check* sin aplastarse a `#000000`.
+  - `config/tuning.gd`: `lantern_energy: 1.6 → 2.1`, `lantern_range_m: 6.5 → 8.0` para mejor lectura de suelo y faroles en Cap. 4 manteniendo riesgo-recompensa.
+- **Pendientes conocidos antes/durante Fase 3 (Blender 5.3.1: `tools/blender/build_modular_kit.py` + `blender` MCP):**
+  - `LanternRig` (`src/player/player.tscn`): cilindro liso demasiado grande/alto en la esquina inferior derecha y emisión `2.4` muy agresiva (se sustituirá por `chochin_lantern` GLB en Fase 3; bajar emisión a ~`1.1–1.4`).
+  - `Anomaly` (`src/stealth/anomaly.tscn`): hoy es una cápsula cian brillante; en `mood_08`/`env_05` debe ser silueta oscura esbelta con halo/rim cian sutil.
+  - `CoastalOcean` (`chapter_builder.gd`): borde recto visible a la izquierda (`x=1`) en Cap. 5; ensanchar/desplazar hacia `-X` para envolver completamente las vías sumergidas.
+  - `Draw calls` Cap. 1 frontal (`258–272`, >250): añadir `OccluderInstance3D` o toggling de visibilidad por capítulo al pasar a Fase 3/4.
+  - `Main Menu`: hoy usa `ColorRect` oscuro en lugar de vista 3D/ilustración costera soleada (`mood_13`); fuentes OFL (`Shippori Mincho` + `Noto Sans`) en Fase 5.
+  - `project.godot`: solapamiento menor de Flecha Izq/Der entre `move_left_alt`/`move_right_alt` y `diary_prev`/`diary_next` (ignorado cuando el diario está abierto, pero conviene limpiar).
+  - **Checks headless post-fixes:** re-ejecutados al cierre de la sesión *(ver resultado en salida de verificación).*
+- **Repaso de costuras, colisiones y barrera ferroviaria (Cap. 1–5):**
+  - `src/world/chapter_builder.gd`:
+    - **Cap. 1 (tren):** `DoorFrame` y `TrainWallRightGlass` ahora tienen colisión (`true`) + añadido mamparo frontal (`TrainFrontWallL/R/Top`) → caminar recto detiene al jugador en `z=12.58` frente al prompt `[Clic Izq. / A]` sin caer jamás al vacío.
+    - **Cap. 2 (costuras y límites):** `Platform` ajustada a `z=4.25, len=12.5` (sin *z-fighting* con `CoastalRoad` en `z=-2.0`) + muros invisibles de borde (`Ch2_Guard*`).
+    - **Cap. 2→3 (`StairLanding`):** reducida de `3.0` a `1.6 m` (`z=[-24.0, -25.6]`) eliminando el *z-fighting* triangular frente a `StairGateBarrier`; `StairRamp` ajustada `-0.015 m` + muros invisibles laterales y trasero.
+    - **Cap. 4 (`SanctuaryFloor`):** ajustada a `z=-75.5, len=33.0` (sin *z-fighting* con `ChimeStreetFloor` en `z=-59.0`) + guardia trasera `Ch4_GuardSouth`.
+    - **Cap. 5 (`PierRamp` y océano):** pendiente recalculada exacta (`4.20 → -0.15`, `z=[-92.0, -108.0]`), guardias invisibles de borde (`Ch5_Guard*`) y `CoastalOcean`/`Seabed` ampliados (`320×280 m`) eliminando el corte recto en el lado izquierdo.
+  - `src/world/crossing_gate.gd`: corregido signo de rotación de la barrera (`target_deg: 0.0` cerrada, `-78.0` abierta hacia arriba; antes `+74.0` se clavaba en el suelo). Inicializada a `-78.0` en `_ready()` y `BarPivot.y = 1.20`.

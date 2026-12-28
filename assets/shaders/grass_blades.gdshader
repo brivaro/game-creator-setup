@@ -34,10 +34,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 col = mix(base_color.rgb, tip_color.rgb, pow(v_height, 0.85));
-	col *= mix(0.84, 1.12, v_clump);
+	float h_safe = clamp(v_height, 0.001, 1.0);
+	vec3 col = mix(base_color.rgb, tip_color.rgb, pow(h_safe, 0.85));
+	col *= mix(0.84, 1.12, clamp(v_clump, 0.0, 1.0));
 	ALBEDO = col;
-	ROUGHNESS = mix(0.75, 0.48, v_height);
+	ROUGHNESS = mix(0.75, 0.50, h_safe);
 	SPECULAR = 0.2;
-	BACKLIGHT = backlight_color.rgb * (0.35 + 0.65 * v_height);
+	BACKLIGHT = backlight_color.rgb * (0.18 + 0.34 * h_safe);
 }

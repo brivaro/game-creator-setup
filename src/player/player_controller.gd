@@ -45,6 +45,9 @@ func teleport_to(pos: Vector3, yaw_deg: float = 0.0) -> void:
 	_pitch = 0.0
 	rotation.y = _yaw
 	velocity = Vector3.ZERO
+	if camera_rig:
+		camera_rig.apply_look(_yaw, 0.0, Vector2.ZERO)
+		camera_rig.reset_physics_interpolation()
 	reset_physics_interpolation()
 
 func _unhandled_input(event: InputEvent) -> void:

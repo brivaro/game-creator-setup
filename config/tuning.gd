@@ -51,8 +51,8 @@ static var pitch_limit_deg: float = 82.0
 static var interact_ray_m: float = 2.6
 
 # --- Warm Paper Lantern (F) & Stealth ---
-static var lantern_energy: float = 1.6
-static var lantern_range_m: float = 6.5
+static var lantern_energy: float = 2.1
+static var lantern_range_m: float = 8.0
 static var lantern_color: Color = Color(1.0, 0.72, 0.38, 1.0)
 static var lantern_stealth_mult: float = 2.1
 static var lantern_sway_amount: float = 0.045
@@ -101,7 +101,7 @@ static func reset_defaults() -> void:
 	lean_angle_deg = 15.0
 	lean_offset_m = 0.35
 	head_bob_amplitude = 0.035
-	lantern_energy = 1.6
-	lantern_range_m = 6.5
+	lantern_energy = 2.1
+	lantern_range_m = 8.0
 	lantern_stealth_mult = 2.1
 	screen_shake_max = 0.04

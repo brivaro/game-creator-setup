@@ -75,21 +75,21 @@ func _make_mat(color: Color, roughness: float, metallic: float) -> StandardMater
 	return m
 
 func _build_ocean_and_seabed() -> void:
-	# Shallow sloped seabed so depth absorption & animated caustics shine clearly along the coast
-	var bed := _add_box(self, "Seabed", Vector3(110.0, -3.2, -55.0), Vector3(190.0, 0.6, 220.0), _mat_sand, false)
+	# Shallow sloped seabed extending well past both sides of Ch5 submerged tracks
+	var bed := _add_box(self, "Seabed", Vector3(110.0, -3.2, -60.0), Vector3(300.0, 0.6, 260.0), _mat_sand, false)
 	bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	water_material = ShaderMaterial.new()
 	water_material.shader = WATER_SHADER
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(210.0, 240.0)
+	plane.size = Vector2(320.0, 280.0)
 	plane.subdivide_width = 64
 	plane.subdivide_depth = 64
 	var water := MeshInstance3D.new()
 	water.name = "CoastalOcean"
 	water.mesh = plane
 	water.material_override = water_material
-	water.position = Vector3(106.0, -0.75, -55.0)
+	water.position = Vector3(110.0, -0.75, -60.0)
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
 
@@ -110,20 +110,24 @@ func _build_ch1_train() -> void:
 	# Left wall (landward)
 	_add_box(train, "TrainWallLeftLow", Vector3(-1.45, 0.55, 0.0), Vector3(0.15, 1.1, 11.0), _mat_dark_wood, true)
 	_add_box(train, "TrainWallLeftTop", Vector3(-1.45, 2.15, 0.0), Vector3(0.15, 0.55, 11.0), _mat_stucco, true)
-	# Right wall (panoramic sea window)
+	# Right wall (panoramic sea window — solid glass collision prevents falling into sea)
 	_add_box(train, "TrainWallRightLow", Vector3(1.45, 0.55, 0.0), Vector3(0.15, 1.1, 11.0), _mat_dark_wood, true)
-	_add_box(train, "TrainWallRightGlass", Vector3(1.45, 1.45, 0.0), Vector3(0.04, 1.0, 10.4), _mat_glass, false)
+	_add_box(train, "TrainWallRightGlass", Vector3(1.45, 1.45, 0.0), Vector3(0.04, 1.0, 10.4), _mat_glass, true)
 	_add_box(train, "TrainWallRightTop", Vector3(1.45, 2.15, 0.0), Vector3(0.15, 0.55, 11.0), _mat_stucco, true)
+	# Front bulkhead framing the exit door so player cannot walk off the train nose
+	_add_box(train, "TrainFrontWallL", Vector3(-1.05, 1.2, -5.3), Vector3(0.85, 2.4, 0.2), _mat_stucco, true)
+	_add_box(train, "TrainFrontWallR", Vector3(1.05, 1.2, -5.3), Vector3(0.85, 2.4, 0.2), _mat_stucco, true)
+	_add_box(train, "TrainFrontWallTop", Vector3(0.0, 2.25, -5.3), Vector3(1.3, 0.35, 0.2), _mat_stucco, true)
 	# Green commuter bench accents (subtle low contrast seats)
 	var seat_mat := _make_mat(Color(0.22, 0.42, 0.28), 0.85, 0.0)
 	_add_box(train, "SeatLeft", Vector3(-1.05, 0.28, 1.0), Vector3(0.55, 0.42, 6.2), seat_mat, true)
 	_add_box(train, "SeatRight", Vector3(1.05, 0.28, 1.0), Vector3(0.55, 0.42, 6.2), seat_mat, true)
 
-	# Door frame & Chapter 1 -> 2 transition gate at front of train
-	var gate_mesh := _add_box(train, "DoorFrame", Vector3(0.0, 1.05, -5.3), Vector3(1.25, 2.1, 0.16), _mat_vermilion, false)
+	# Door frame & Chapter 1 -> 2 transition gate at front of train (solid collider stops fall-through)
+	var gate_mesh := _add_box(train, "DoorFrame", Vector3(0.0, 1.05, -5.3), Vector3(1.25, 2.1, 0.16), _mat_vermilion, true)
 	var gate := ChapterGate.new()
 	gate.name = "Gate_Ch1_To_Ch2"
-	gate.position = Vector3(0.0, 1.05, -5.15)
+	gate.position = Vector3(0.0, 1.05, -5.12)
 	gate.target_chapter = 2
 	gate.target_spawn_id = "ch2_station"
 	gate.target_title_key = "chapter.2.title"
@@ -132,7 +136,7 @@ func _build_ch1_train() -> void:
 	gate.locked = false
 	gate.barrier_mesh = gate_mesh
 	gate.highlight_mesh = gate_mesh
-	_add_area_box(gate, Vector3(1.4, 2.1, 0.8))
+	_add_area_box(gate, Vector3(1.4, 2.1, 0.9))
 	train.add_child(gate)
 
 func _build_ch2_station_crossing_bridge() -> void:
@@ -142,9 +146,14 @@ func _build_ch2_station_crossing_bridge() -> void:
 	root.name = "Ch2_StationCrossingBridge"
 	add_child(root)
 
-	# Platform floor (metal_estacion) -> Coastal asphalt road (asfalto)
-	_add_box(root, "Platform", Vector3(0.0, -0.25, 4.0), Vector3(11.0, 0.5, 13.0), _mat_metal, true)
-	_add_surface_zone(root, "PlatformSurface", Vector3(0.0, 0.1, 4.0), Vector3(10.8, 0.4, 12.8), "metal_estacion", false)
+	# Platform floor (metal_estacion, flush butt-joint with CoastalRoad at z=-2.0)
+	_add_box(root, "Platform", Vector3(0.0, -0.25, 4.25), Vector3(11.0, 0.5, 12.5), _mat_metal, true)
+	_add_surface_zone(root, "PlatformSurface", Vector3(0.0, 0.1, 4.25), Vector3(10.8, 0.4, 12.3), "metal_estacion", false)
+	_add_invisible_wall(root, "Ch2_GuardSouth", Vector3(0.0, 1.2, 10.6), Vector3(11.4, 2.6, 0.4))
+	_add_invisible_wall(root, "Ch2_GuardPlatWest", Vector3(-5.6, 1.2, 4.25), Vector3(0.4, 2.6, 12.8))
+	_add_invisible_wall(root, "Ch2_GuardPlatEast", Vector3(5.6, 1.2, 4.25), Vector3(0.4, 2.6, 12.8))
+	_add_invisible_wall(root, "Ch2_GuardRoadWest", Vector3(-7.1, 1.2, -13.0), Vector3(0.4, 2.6, 22.4))
+	_add_invisible_wall(root, "Ch2_GuardRoadEast", Vector3(7.1, 1.2, -13.0), Vector3(0.4, 2.6, 22.4))
 	_add_box(root, "StationCanopy", Vector3(-3.2, 3.3, 4.5), Vector3(4.0, 0.2, 9.5), _mat_white_bridge, true)
 	_add_box(root, "CanopyPostA", Vector3(-4.5, 1.6, 1.2), Vector3(0.22, 3.2, 0.22), _mat_vermilion, true)
 	_add_box(root, "CanopyPostB", Vector3(-4.5, 1.6, 7.8), Vector3(0.22, 3.2, 0.22), _mat_vermilion, true)
@@ -174,28 +183,80 @@ func _build_ch2_station_crossing_bridge() -> void:
 	for i in 5:
 		_add_box(root, "BridgePier_%d" % i, Vector3(12.0 + float(i) * 11.0, -1.7, -14.0), Vector3(1.1, 3.6, 4.4), _mat_white_bridge, true)
 
-	# Animated Crossing Gate (yellow/black bars + pulsing red lights)
+	# Animated Crossing Gate (full-lane bar + shoulder fences + physical blocker + visible warning bulbs)
 	var xgate := CrossingGate.new()
 	xgate.name = "CrossingGate"
 	xgate.position = Vector3(3.4, 0.0, -4.6)
 	_add_box(xgate, "Post", Vector3(0.0, 1.35, 0.0), Vector3(0.24, 2.7, 0.24), _mat_yellow, true)
+	_add_box(xgate, "LeftPost", Vector3(-6.8, 1.05, 0.0), Vector3(0.20, 2.1, 0.20), _mat_yellow, true)
+	# Fixed shoulder fences matching the outer road edges so visual & physical bounds align 1:1
+	_add_box(root, "CrossingFenceW", Vector3(-5.2, 0.65, -4.6), Vector3(3.6, 1.3, 0.16), _mat_metal, true)
+	_add_box(root, "CrossingFenceE", Vector3(5.2, 0.65, -4.6), Vector3(3.6, 1.3, 0.16), _mat_metal, true)
 	var pivot := Node3D.new()
 	pivot.name = "BarPivot"
-	pivot.position = Vector3(0.0, 1.15, 0.0)
-	_add_box(pivot, "Bar", Vector3(-2.6, 0.0, 0.0), Vector3(5.2, 0.14, 0.12), _mat_yellow, false)
+	pivot.position = Vector3(0.0, 1.20, 0.0)
+	_add_box(pivot, "Bar", Vector3(-3.4, 0.0, 0.0), Vector3(6.8, 0.16, 0.12), _mat_yellow, false)
+	pivot.rotation_degrees.z = -78.0
 	xgate.add_child(pivot)
 	xgate.bar_pivot = pivot
-	var rla := _add_practical_light(Vector3(3.4, 2.2, -4.4), Color(1.0, 0.15, 0.12), 2.4, 5.0)
-	var rlb := _add_practical_light(Vector3(3.4, 2.2, -4.8), Color(1.0, 0.15, 0.12), 2.4, 5.0)
+
+	# Dynamic full-height blocker across the active bar span (stops both standing & crouched players)
+	var blocker_body := StaticBody3D.new()
+	blocker_body.name = "BlockerBody"
+	blocker_body.position = Vector3(-3.4, 1.15, 0.0)
+	blocker_body.collision_layer = 1
+	blocker_body.collision_mask = 0
+	var blocker_col := CollisionShape3D.new()
+	blocker_col.name = "BlockerShape"
+	var blocker_box := BoxShape3D.new()
+	blocker_box.size = Vector3(6.8, 2.3, 0.32)
+	blocker_col.shape = blocker_box
+	blocker_col.disabled = true
+	blocker_body.add_child(blocker_col)
+	xgate.add_child(blocker_body)
+	xgate.blocker_shape = blocker_col
+
+	# Red warning lights owned directly by CrossingGate (so they flash even at midday)
+	var bulb_mesh := SphereMesh.new()
+	bulb_mesh.radius = 0.13
+	bulb_mesh.height = 0.26
+	var bulb_a := MeshInstance3D.new()
+	bulb_a.name = "RedBulbA"
+	bulb_a.mesh = bulb_mesh
+	bulb_a.position = Vector3(-0.22, 2.15, 0.14)
+	xgate.add_child(bulb_a)
+	var bulb_b := MeshInstance3D.new()
+	bulb_b.name = "RedBulbB"
+	bulb_b.mesh = bulb_mesh
+	bulb_b.position = Vector3(0.22, 2.15, 0.14)
+	xgate.add_child(bulb_b)
+	var rla := OmniLight3D.new()
+	rla.position = Vector3(-0.22, 2.15, 0.32)
+	rla.light_color = Color(1.0, 0.15, 0.12)
+	rla.omni_range = 5.0
+	rla.light_energy = 0.0
+	rla.visible = false
+	xgate.add_child(rla)
+	var rlb := OmniLight3D.new()
+	rlb.position = Vector3(0.22, 2.15, 0.32)
+	rlb.light_color = Color(1.0, 0.15, 0.12)
+	rlb.omni_range = 5.0
+	rlb.light_energy = 0.0
+	rlb.visible = false
+	xgate.add_child(rlb)
 	xgate.red_light_a = rla
 	xgate.red_light_b = rlb
+	xgate.red_bulb_a = bulb_a
+	xgate.red_bulb_b = bulb_b
 	root.add_child(xgate)
 
 	# Practical warm station lamp
 	_add_lamp_post(root, Vector3(-3.8, 0.0, -1.5), Color(1.0, 0.78, 0.48), 2.2, 9.5)
 
-	# Puzzle 1 Gate (locked until VendingMachine gives Stair Key)
+	# Puzzle 1 Gate (locked until VendingMachine gives Stair Key) + flanking walls preventing bypass
 	var stair_barrier := _add_box(root, "StairGateBarrier", Vector3(0.0, 1.1, -23.6), Vector3(3.2, 2.2, 0.22), _mat_vermilion, true)
+	_add_invisible_wall(root, "Ch2_GateFlankW", Vector3(-4.3, 1.3, -23.6), Vector3(5.4, 2.6, 0.4))
+	_add_invisible_wall(root, "Ch2_GateFlankE", Vector3(4.3, 1.3, -23.6), Vector3(5.4, 2.6, 0.4))
 	var stair_gate := ChapterGate.new()
 	stair_gate.name = "Gate_Ch2_To_Ch3"
 	stair_gate.position = Vector3(0.0, 1.1, -23.2)
@@ -238,23 +299,42 @@ func _build_ch3_stairs_and_chime_street() -> void:
 	root.name = "Ch3_StairsAndChimeStreet"
 	add_child(root)
 
-	# Steep staircase ramp (smooth collider avoids step snagging) + vermilion handrails
-	var ramp_len: float = 12.6
-	var ramp_height: float = 4.2
-	var ramp_slope: float = atan2(ramp_height, ramp_len)
-	var ramp := _add_box(root, "StairRamp", Vector3(0.0, ramp_height * 0.5 - 0.15, -31.5), Vector3(4.0, 0.35, sqrt(ramp_len * ramp_len + ramp_height * ramp_height)), _mat_cobble, true)
+	# Landing slab flush butt-joined to Ch2 CoastalRoad at z=-24.0 (zero coplanar overlap)
+	_add_box(root, "StairLanding", Vector3(0.0, -0.25, -24.8), Vector3(6.5, 0.5, 1.6), _mat_cobble, true)
+	_add_invisible_wall(root, "Ch3_GuardLandingL", Vector3(-3.3, 1.2, -24.8), Vector3(0.4, 2.6, 2.0))
+	_add_invisible_wall(root, "Ch3_GuardLandingR", Vector3(3.3, 1.2, -24.8), Vector3(0.4, 2.6, 2.0))
+	_add_invisible_wall(root, "Ch3_GuardLandingBack", Vector3(0.0, 1.2, -23.9), Vector3(6.8, 2.6, 0.3))
+	# Steep staircase ramp: exact flush math from (z=-25.6, y=0.0) to (z=-37.0, y=4.2)
+	var stair_z0: float = -25.6
+	var stair_z1: float = -37.0
+	var stair_y0: float = 0.0
+	var stair_y1: float = 4.2
+	var stair_run: float = absf(stair_z1 - stair_z0)
+	var stair_rise: float = stair_y1 - stair_y0
+	var stair_len: float = sqrt(stair_run * stair_run + stair_rise * stair_rise)
+	var stair_thick: float = 0.35
+	var ramp_slope: float = atan2(stair_rise, stair_run)
+	var stair_mid := Vector3(0.0, (stair_y0 + stair_y1) * 0.5, (stair_z0 + stair_z1) * 0.5)
+	var stair_center := stair_mid - Vector3(0.0, cos(ramp_slope), sin(ramp_slope)) * (stair_thick * 0.5)
+	var ramp := _add_box(root, "StairRamp", stair_center, Vector3(4.0, stair_thick, stair_len + 0.16), _mat_cobble, true)
 	ramp.rotation.x = ramp_slope
-	_add_surface_zone(root, "StairSurface", Vector3(0.0, ramp_height * 0.5 + 0.5, -31.5), Vector3(3.8, 3.0, 12.6), "adoquin", true)
+	_add_surface_zone(root, "StairSurface", stair_mid + Vector3(0.0, 0.5, 0.0), Vector3(3.8, 3.0, stair_run), "adoquin", true)
 
-	# Vermilion handrails flanking the stairs (Suga Shrine reference)
-	var rail_l := _add_box(root, "StairRailL", Vector3(-1.95, ramp_height * 0.5 + 0.85, -31.5), Vector3(0.12, 0.12, 13.4), _mat_vermilion, true)
+	# Vermilion handrails flanking the stairs (Suga Shrine reference) + invisible side walls
+	var rail_l := _add_box(root, "StairRailL", stair_mid + Vector3(-1.95, 0.90, 0.0), Vector3(0.12, 0.12, stair_len + 0.4), _mat_vermilion, true)
 	rail_l.rotation.x = ramp_slope
-	var rail_r := _add_box(root, "StairRailR", Vector3(1.95, ramp_height * 0.5 + 0.85, -31.5), Vector3(0.12, 0.12, 13.4), _mat_vermilion, true)
+	var rail_r := _add_box(root, "StairRailR", stair_mid + Vector3(1.95, 0.90, 0.0), Vector3(0.12, 0.12, stair_len + 0.4), _mat_vermilion, true)
 	rail_r.rotation.x = ramp_slope
+	_add_invisible_wall(root, "Ch3_GuardStairL", stair_mid + Vector3(-2.15, 1.2, 0.0), Vector3(0.3, 6.2, stair_run + 0.8))
+	_add_invisible_wall(root, "Ch3_GuardStairR", stair_mid + Vector3(2.15, 1.2, 0.0), Vector3(0.3, 6.2, stair_run + 0.8))
 
-	# Upper chime street (Onomichi style, y = 4.2)
+	# Upper chime street (Onomichi style, y = 4.2) with full perimeter bounds
 	_add_box(root, "ChimeStreetFloor", Vector3(0.0, 3.95, -48.0), Vector3(10.0, 0.5, 22.0), _mat_cobble, true)
 	_add_surface_zone(root, "ChimeStreetSurface", Vector3(0.0, 4.3, -48.0), Vector3(9.8, 0.4, 21.8), "adoquin", false)
+	_add_invisible_wall(root, "Ch3_StreetGuardW", Vector3(-5.1, 5.6, -48.0), Vector3(0.4, 2.8, 22.4))
+	_add_invisible_wall(root, "Ch3_StreetGuardE", Vector3(5.1, 5.6, -48.0), Vector3(0.4, 2.8, 22.4))
+	_add_invisible_wall(root, "Ch3_StreetSouthW", Vector3(-3.55, 5.6, -37.1), Vector3(3.1, 2.8, 0.4))
+	_add_invisible_wall(root, "Ch3_StreetSouthE", Vector3(3.55, 5.6, -37.1), Vector3(3.1, 2.8, 0.4))
 	# Traditional wooden facades lining the street
 	_add_box(root, "HouseLeft", Vector3(-4.2, 6.2, -46.5), Vector3(2.4, 4.5, 14.0), _mat_dark_wood, true)
 	_add_box(root, "HouseRight", Vector3(4.2, 6.2, -46.5), Vector3(2.4, 4.5, 14.0), _mat_stucco, true)
@@ -273,9 +353,11 @@ func _build_ch3_stairs_and_chime_street() -> void:
 	_add_lamp_post(root, Vector3(2.4, 4.2, -40.5), Color(1.0, 0.72, 0.36), 2.5, 10.0)
 	_add_lamp_post(root, Vector3(-2.4, 4.2, -52.5), Color(1.0, 0.72, 0.36), 2.5, 10.0)
 
-	# Gate Ch.3 -> Ch.4 (Torii Sanctuary entrance)
+	# Gate Ch.3 -> Ch.4 (Torii Sanctuary entrance) + flanking walls preventing bypass
 	_build_torii(root, Vector3(0.0, 4.2, -57.8))
 	var ch4_barrier := _add_box(root, "SanctuaryBarrier", Vector3(0.0, 5.3, -57.8), Vector3(3.4, 2.2, 0.22), _mat_vermilion, true)
+	_add_invisible_wall(root, "Ch3_GateFlankW", Vector3(-3.45, 5.6, -57.8), Vector3(3.5, 2.8, 0.4))
+	_add_invisible_wall(root, "Ch3_GateFlankE", Vector3(3.45, 5.6, -57.8), Vector3(3.5, 2.8, 0.4))
 	var ch4_gate := ChapterGate.new()
 	ch4_gate.name = "Gate_Ch3_To_Ch4"
 	ch4_gate.position = Vector3(0.0, 5.3, -57.4)
@@ -313,12 +395,13 @@ func _build_ch4_cedar_sanctuary() -> void:
 	root.name = "Ch4_CedarSanctuary"
 	add_child(root)
 
-	# Wide stealth courtyard (16m x 34m) with gravel floor + cedar trunks + stone cover alcoves
-	_add_box(root, "SanctuaryFloor", Vector3(0.0, 3.95, -75.0), Vector3(18.0, 0.5, 34.0), _mat_gravel, true)
-	_add_surface_zone(root, "SanctuarySurface", Vector3(0.0, 4.3, -75.0), Vector3(17.6, 0.4, 33.6), "grava_via", false)
+	# Wide stealth courtyard (18m x 33m, flush butt-joined to ChimeStreetFloor at z=-59.0)
+	_add_box(root, "SanctuaryFloor", Vector3(0.0, 3.95, -75.5), Vector3(18.0, 0.5, 33.0), _mat_gravel, true)
+	_add_surface_zone(root, "SanctuarySurface", Vector3(0.0, 4.3, -75.5), Vector3(17.6, 0.4, 32.6), "grava_via", false)
 	# Outer stone boundary walls
-	_add_box(root, "WallWest", Vector3(-8.8, 5.6, -75.0), Vector3(0.8, 3.2, 34.0), _mat_cobble, true)
-	_add_box(root, "WallEast", Vector3(8.8, 5.6, -75.0), Vector3(0.8, 3.2, 34.0), _mat_cobble, true)
+	_add_box(root, "WallWest", Vector3(-8.8, 5.6, -75.5), Vector3(0.8, 3.2, 33.0), _mat_cobble, true)
+	_add_box(root, "WallEast", Vector3(8.8, 5.6, -75.5), Vector3(0.8, 3.2, 33.0), _mat_cobble, true)
+	_add_invisible_wall(root, "Ch4_GuardSouth", Vector3(0.0, 5.4, -58.9), Vector3(18.0, 2.6, 0.3))
 
 	# Cover walls + natural HideSpots
 	_build_cover_alcove(root, "CoverA", Vector3(-3.6, 4.2, -67.5))
@@ -333,8 +416,10 @@ func _build_ch4_cedar_sanctuary() -> void:
 			_add_box(root, "CedarTrunk_%d_%d" % [int(side), i], Vector3(x, 8.2, z), Vector3(0.95, 8.5, 0.95), _mat_cedar_bark, true)
 			_add_box(root, "CedarCrown_%d_%d" % [int(side), i], Vector3(x, 12.2, z), Vector3(4.2, 3.6, 4.2), _mat_cedar_leaf, false)
 
-	# Gate Ch.4 -> Ch.5 (unlocked after lighting 3 stone lanterns)
+	# Gate Ch.4 -> Ch.5 (unlocked after lighting 3 stone lanterns) + flanking walls preventing bypass
 	var ch5_barrier := _add_box(root, "PierGateBarrier", Vector3(0.0, 5.3, -91.5), Vector3(3.4, 2.2, 0.22), _mat_vermilion, true)
+	_add_invisible_wall(root, "Ch4_GateFlankW", Vector3(-5.35, 5.6, -91.5), Vector3(7.3, 2.8, 0.4))
+	_add_invisible_wall(root, "Ch4_GateFlankE", Vector3(5.35, 5.6, -91.5), Vector3(7.3, 2.8, 0.4))
 	var ch5_gate := ChapterGate.new()
 	ch5_gate.name = "Gate_Ch4_To_Ch5"
 	ch5_gate.position = Vector3(0.0, 5.3, -91.0)
@@ -374,19 +459,35 @@ func _build_ch5_submerged_tracks() -> void:
 	root.name = "Ch5_SubmergedTracks"
 	add_child(root)
 
-	# Gentle descent from sanctuary (y=4.2) to seaside submerged tracks (y=-0.65)
-	var slope_len: float = 16.5
-	var slope_drop: float = 4.6
+	# Flush descent from sanctuary (z=-92.0, y=4.20) to seaside submerged tracks (z=-108.0, y=-0.15)
+	var pier_z0: float = -92.0
+	var pier_z1: float = -108.0
+	var pier_y0: float = 4.20
+	var pier_y1: float = -0.15
+	var slope_len: float = absf(pier_z1 - pier_z0)
+	var slope_drop: float = pier_y0 - pier_y1
+	var slope_diag: float = sqrt(slope_len * slope_len + slope_drop * slope_drop)
+	var pier_thick: float = 0.40
 	var pitch: float = -atan2(slope_drop, slope_len)
-	var ramp := _add_box(root, "PierRamp", Vector3(0.0, 1.9, -100.0), Vector3(6.5, 0.4, sqrt(slope_len * slope_len + slope_drop * slope_drop)), _mat_asphalt, true)
+	var pier_mid := Vector3(0.0, (pier_y0 + pier_y1) * 0.5, (pier_z0 + pier_z1) * 0.5)
+	var pier_center := pier_mid - Vector3(0.0, cos(pitch), sin(pitch)) * (pier_thick * 0.5)
+	var ramp := _add_box(root, "PierRamp", pier_center, Vector3(6.5, pier_thick, slope_diag + 0.16), _mat_asphalt, true)
 	ramp.rotation.x = pitch
+	_add_invisible_wall(root, "Ch5_GuardBack", Vector3(0.0, 5.4, -91.9), Vector3(7.0, 2.6, 0.3))
+	_add_invisible_wall(root, "Ch5_GuardRampL", Vector3(-3.35, 2.6, -100.0), Vector3(0.3, 6.2, 16.4))
+	_add_invisible_wall(root, "Ch5_GuardRampR", Vector3(3.35, 2.6, -100.0), Vector3(0.3, 6.2, 16.4))
 
 	# Shimonada-style lonely platform by the dark sea
 	_add_box(root, "EndPlatform", Vector3(0.0, -0.4, -116.0), Vector3(8.5, 0.5, 16.0), _mat_asphalt, true)
+	_add_invisible_wall(root, "Ch5_GuardEndL", Vector3(-4.35, 1.0, -116.0), Vector3(0.3, 2.8, 16.4))
+	_add_invisible_wall(root, "Ch5_GuardEndR", Vector3(4.35, 1.0, -116.0), Vector3(0.3, 2.8, 16.4))
+	_add_invisible_wall(root, "Ch5_GuardEndNorth", Vector3(0.0, 1.0, -124.1), Vector3(9.0, 2.8, 0.3))
 	_add_surface_zone(root, "ShallowTrackSurface", Vector3(0.0, -0.1, -118.0), Vector3(8.2, 0.4, 14.0), "agua_somera", false)
-	# Solitary cool fluorescent canopy light
+	# Solitary cool fluorescent canopy light (with grounded support posts)
 	_add_box(root, "EndCanopy", Vector3(-2.6, 2.8, -113.0), Vector3(3.0, 0.16, 6.2), _mat_white_bridge, true)
-	var fluo := _add_practical_light(Vector3(-2.4, 2.5, -113.0), Color(0.68, 0.92, 1.0), 2.4, 12.0)
+	_add_box(root, "EndCanopyPostA", Vector3(-3.85, 1.32, -110.3), Vector3(0.18, 2.95, 0.18), _mat_metal, true)
+	_add_box(root, "EndCanopyPostB", Vector3(-3.85, 1.32, -115.7), Vector3(0.18, 2.95, 0.18), _mat_metal, true)
+	var fluo := _add_practical_light(Vector3(-2.4, 2.5, -113.0), Color(0.68, 0.92, 1.0), 2.0, 10.5)
 	if ambient_vfx:
 		ambient_vfx.bind_fluorescent_light(fluo)
 
@@ -494,6 +595,19 @@ func _add_box(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, ma
 		body.add_child(col)
 		mesh_inst.add_child(body)
 	return mesh_inst
+
+func _add_invisible_wall(parent: Node3D, node_name: String, pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	col.shape = shape
+	body.add_child(col)
+	parent.add_child(body)
 
 func _add_surface_zone(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, surface_name: String, stairs: bool) -> void:
 	var tag := SurfaceTag.new()

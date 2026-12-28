@@ -11,9 +11,15 @@ uniform float star_intensity : hint_range(0.0, 1.5) = 0.0;
 uniform float cloud_speed : hint_range(0.0, 0.05) = 0.008;
 
 float hash21(vec2 p) {
-	p = fract(p * vec2(127.1, 311.7));
-	p += dot(p, p + 34.5);
-	return fract(p.x * p.y);
+	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+	p3 += dot(p3, p3.yzx + 33.33);
+	return fract((p3.x + p3.y) * p3.z);
+}
+
+float hash31(vec3 p) {
+	p = fract(p * 0.1031);
+	p += dot(p, p.zyx + 31.32);
+	return fract((p.x + p.y) * p.z);
 }
 
 float noise(vec2 p) {
@@ -28,11 +34,12 @@ float noise(vec2 p) {
 }
 
 float fbm(vec2 p) {
+	mat2 rot = mat2(vec2(0.80, -0.60), vec2(0.60, 0.80));
 	float v = 0.0;
 	float a = 0.5;
 	for (int i = 0; i < 4; i++) {
 		v += a * noise(p);
-		p *= 2.04;
+		p = rot * p * 2.04 + vec2(17.1, 31.7);
 		a *= 0.5;
 	}
 	return v;
@@ -40,7 +47,7 @@ float fbm(vec2 p) {
 
 void sky() {
 	vec3 dir = normalize(EYEDIR);
-	float up = clamp(dir.y, 0.0, 1.0);
+	float up = clamp(dir.y, 0.0001, 1.0);
 	vec3 sky_col = mix(horizon_color.rgb, top_color.rgb, pow(up, 0.52));
 
 	// Subtle ground bounce below horizon
@@ -59,16 +66,18 @@ void sky() {
 		sky_col = mix(sky_col, lit_cloud, mask * 0.88);
 	}
 
-	// Subtle stars at dusk/night
+	// Subtle spherical stars at dusk/night (no planar grid stretching)
 	if (star_intensity > 0.01 && dir.y > 0.05) {
-		vec2 suv = floor(dir.xz / (dir.y + 0.25) * 140.0);
-		float s = step(0.9965, hash21(suv));
-		sky_col += vec3(0.85, 0.92, 1.0) * s * star_intensity * smoothstep(0.05, 0.35, dir.y);
+		vec3 s_cell = floor(dir * 190.0);
+		vec3 s_frac = fract(dir * 190.0) - 0.5;
+		float s_pick = step(0.992, hash31(s_cell));
+		float s_dot = 1.0 - smoothstep(0.08, 0.34, length(s_frac));
+		sky_col += vec3(0.85, 0.92, 1.0) * s_pick * s_dot * star_intensity * smoothstep(0.05, 0.35, dir.y);
 	}
 
 	// Soft sun disk glow
 	if (LIGHT0_ENABLED) {
-		float sun_dot = max(dot(dir, LIGHT0_DIRECTION), 0.0);
+		float sun_dot = clamp(dot(dir, LIGHT0_DIRECTION), 0.0001, 1.0);
 		sky_col += LIGHT0_COLOR * (pow(sun_dot, 160.0) * 1.4 + pow(sun_dot, 10.0) * 0.16);
 	}
 

@@ -80,6 +80,8 @@ func _on_chapter_teleport(chapter_index: int) -> void:
 	var spawn_pos: Vector3 = info.get("pos", Vector3(0.0, 0.25, 22.0)) as Vector3
 	var spawn_yaw: float = float(info.get("yaw", 0.0))
 	var tod_id: String = str(info.get("tod", "midday"))
+	GameState.is_hidden = false
+	EventBus.hide_state_changed.emit(false)
 	player.teleport_to(spawn_pos, spawn_yaw)
 	GameState.current_chapter = chapter_index
 	tod_controller.set_preset(tod_id, true)

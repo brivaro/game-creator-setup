@@ -45,6 +45,7 @@ func reset_to_patrol() -> void:
 	if patrol_points.size() > 0:
 		global_position = patrol_points[0]
 		_patrol_idx = 0
+		reset_physics_interpolation()
 	EventBus.threat_alert_changed.emit(0.0, "PATROL")
 
 func _physics_process(delta: float) -> void:

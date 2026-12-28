@@ -8,6 +8,8 @@ signal closed
 var _built: bool = false
 var _title_lbl: Label
 var _back_btn: Button
+var _bound_labels: Array[Array] = []
+var _bound_checks: Array[Array] = []
 
 func _ready() -> void:
 	if not _built:
@@ -38,6 +40,7 @@ func _build_ui() -> void:
 	lang_lbl.text = Localization.tr_key("ui.settings.language")
 	lang_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lang_row.add_child(lang_lbl)
+	_bound_labels.append([lang_lbl, "ui.settings.language"])
 	var es_btn := Button.new()
 	es_btn.text = "ES"
 	es_btn.pressed.connect(func() -> void:
@@ -135,6 +138,14 @@ func _refresh_labels() -> void:
 		_title_lbl.text = Localization.tr_key("ui.settings.title")
 	if _back_btn:
 		_back_btn.text = Localization.tr_key("ui.settings.back")
+	for entry in _bound_labels:
+		var lbl := entry[0] as Label
+		if lbl:
+			lbl.text = Localization.tr_key(str(entry[1]))
+	for entry in _bound_checks:
+		var cb := entry[0] as CheckButton
+		if cb:
+			cb.text = Localization.tr_key(str(entry[1]))
 
 func _add_slider(parent: VBoxContainer, label_key: String, min_v: float, max_v: float, step_v: float, current: float, on_change: Callable) -> void:
 	var row := HBoxContainer.new()
@@ -142,6 +153,7 @@ func _add_slider(parent: VBoxContainer, label_key: String, min_v: float, max_v: 
 	lbl.text = Localization.tr_key(label_key)
 	lbl.custom_minimum_size = Vector2(240, 0)
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bound_labels.append([lbl, label_key])
 	var slider := HSlider.new()
 	slider.min_value = min_v
 	slider.max_value = max_v
@@ -158,4 +170,5 @@ func _add_check(parent: VBoxContainer, label_key: String, initial: bool, on_togg
 	cb.text = Localization.tr_key(label_key)
 	cb.button_pressed = initial
 	cb.toggled.connect(on_toggle)
+	_bound_checks.append([cb, label_key])
 	parent.add_child(cb)
