@@ -19,7 +19,7 @@ func _on_interacted(_player: Node3D) -> void:
 		return
 	_lit = true
 	_apply_lit(true)
-	AudioManager.play_chime(0.65)
+	AudioManager.play_stone_ignite()
 	GameState.sanctuary_lanterns_lit += 1
 	EventBus.puzzle_progress_changed.emit("ch4_lanterns", GameState.sanctuary_lanterns_lit, 3)
 	GameState.unlock_clue("lantern_%d" % GameState.sanctuary_lanterns_lit, "clue.sanctuary_lantern")

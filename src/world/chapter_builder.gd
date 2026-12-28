@@ -21,6 +21,9 @@ const GLB_POLE: PackedScene = preload("res://assets/models/modular_kit/utility_p
 const GLB_SHRINE_WALL: PackedScene = preload("res://assets/models/modular_kit/shrine_wall_module.glb")
 const GLB_HOUSE: PackedScene = preload("res://assets/models/modular_kit/kawara_house_module.glb")
 const GLB_CEDAR: PackedScene = preload("res://assets/models/modular_kit/cedar_tree_stylized.glb")
+const GLB_BIKE: PackedScene = preload("res://assets/models/modular_kit/mamachari_bike.glb")
+const GLB_NOREN: PackedScene = preload("res://assets/models/modular_kit/noren_curtain.glb")
+const GLB_HIGANBANA: PackedScene = preload("res://assets/models/modular_kit/higanbana_cluster.glb")
 
 var water_material: ShaderMaterial
 var practical_lights_root: Node3D
@@ -28,6 +31,7 @@ var chapter_spawns: Dictionary = {}
 var chapter_roots: Dictionary = {}
 var anomaly_ch4: AnomalyAI
 var ambient_vfx: AmbientVFX
+var _coastal_land_group: Node3D
 
 var _mat_asphalt: StandardMaterial3D
 var _mat_cobble: StandardMaterial3D
@@ -97,6 +101,18 @@ func _build_ocean_and_seabed() -> void:
 	var bed := _add_box(self, "Seabed", Vector3(110.0, -3.2, -60.0), Vector3(300.0, 0.6, 260.0), _mat_sand, false)
 	bed.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	# Landward coastal hillside embankment strictly outside Ch2 platform/road (visible Ch.1-3 only)
+	_coastal_land_group = Node3D.new()
+	_coastal_land_group.name = "CoastalLandGroup"
+	add_child(_coastal_land_group)
+	var land_mat := _make_mat(Color(0.22, 0.36, 0.16), 0.94, 0.0)
+	# Main meadow strip x=[-35, -7] below platform top y=0.0 so ZERO clipping/z-fighting
+	var embankment := _add_box(_coastal_land_group, "LandEmbankment", Vector3(-21.0, -0.52, 0.0), Vector3(28.0, 0.9, 64.0), land_mat, false)
+	embankment.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Narrow land shoulder directly beside the Ch1 moving poles (z=[10.8, 28.0], x=[-7, -1.6])
+	var train_shoulder := _add_box(_coastal_land_group, "TrainLandShoulder", Vector3(-4.3, -0.52, 19.4), Vector3(5.4, 0.9, 17.2), land_mat, false)
+	train_shoulder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 	water_material = ShaderMaterial.new()
 	water_material.shader = WATER_SHADER
 	var plane := PlaneMesh.new()
@@ -142,6 +158,18 @@ func _build_ch1_train() -> void:
 	var seat_mat := _make_mat(Color(0.22, 0.42, 0.28), 0.85, 0.0)
 	_add_box(train, "SeatLeft", Vector3(-1.05, 0.28, 1.0), Vector3(0.55, 0.42, 6.2), seat_mat, true)
 	_add_box(train, "SeatRight", Vector3(1.05, 0.28, 1.0), Vector3(0.55, 0.42, 6.2), seat_mat, true)
+	# Early FTUE examinable postcard on the left green seat (teaches LMB/A inside first 15 s)
+	_spawn_lore_note(
+		train,
+		"Ch1_SeatPostcard",
+		Vector3(-1.02, 0.52, 2.2),
+		Vector3(0.32, 0.03, 0.22),
+		_mat_stucco,
+		"ch1_postcard",
+		"clue.ch1_postcard",
+		"vo.ch1.postcard",
+		1
+	)
 
 	# Door frame & Chapter 1 -> 2 transition gate at front of train (solid collider stops fall-through)
 	var gate_mesh := _add_box(train, "DoorFrame", Vector3(0.0, 1.05, -5.3), Vector3(1.25, 2.1, 0.16), _mat_vermilion, true)
@@ -174,117 +202,80 @@ func _build_ch2_station_crossing_bridge() -> void:
 	_add_invisible_wall(root, "Ch2_GuardPlatWest", Vector3(-5.6, 1.2, 4.25), Vector3(0.4, 2.6, 12.8))
 	_add_invisible_wall(root, "Ch2_GuardPlatEast", Vector3(5.6, 1.2, 4.25), Vector3(0.4, 2.6, 12.8))
 	_add_invisible_wall(root, "Ch2_GuardRoadWest", Vector3(-7.1, 1.2, -13.0), Vector3(0.4, 2.6, 22.4))
-	_add_invisible_wall(root, "Ch2_GuardRoadEast", Vector3(7.1, 1.2, -13.0), Vector3(0.4, 2.6, 22.4))
+	# Split East guardrail around the white coastal bridge mouth (z=[-16.6, -11.4]) so players can walk out onto it!
+	_add_invisible_wall(root, "Ch2_GuardRoadEastS", Vector3(7.1, 1.2, -6.7), Vector3(0.4, 2.6, 9.4))
+	_add_invisible_wall(root, "Ch2_GuardRoadEastN", Vector3(7.1, 1.2, -20.3), Vector3(0.4, 2.6, 7.4))
 	_add_box(root, "StationCanopy", Vector3(-3.2, 3.3, 4.5), Vector3(4.0, 0.2, 9.5), _mat_white_bridge, true)
 	_add_box(root, "CanopyPostA", Vector3(-4.5, 1.6, 1.2), Vector3(0.22, 3.2, 0.22), _mat_vermilion, true)
 	_add_box(root, "CanopyPostB", Vector3(-4.5, 1.6, 7.8), Vector3(0.22, 3.2, 0.22), _mat_vermilion, true)
 	# Coastal street leading north (-Z)
 	_add_box(root, "CoastalRoad", Vector3(0.0, -0.25, -13.0), Vector3(14.0, 0.5, 22.0), _mat_asphalt, true)
 	_add_surface_zone(root, "RoadSurface", Vector3(0.0, 0.1, -13.0), Vector3(13.8, 0.4, 21.8), "asfalto", false)
-	# Rail bed crossing
-	_add_box(root, "RailBed", Vector3(0.0, -0.22, -6.5), Vector3(24.0, 0.48, 3.2), _mat_gravel, true)
-	_add_surface_zone(root, "RailSurface", Vector3(0.0, 0.12, -6.5), Vector3(22.0, 0.4, 3.0), "grava_via", false)
-	_add_box(root, "RailA", Vector3(0.0, 0.04, -5.8), Vector3(24.0, 0.08, 0.14), _mat_metal, false)
-	_add_box(root, "RailB", Vector3(0.0, 0.04, -7.2), Vector3(24.0, 0.08, 0.14), _mat_metal, false)
+	# Continuous railway corridor (80m long so passing Shiokaze train rides real tracks end-to-end)
+	_add_box(root, "RailBed", Vector3(0.0, -0.24, -6.5), Vector3(80.0, 0.48, 3.6), _mat_gravel, true)
+	_add_surface_zone(root, "RailSurface", Vector3(0.0, 0.12, -6.5), Vector3(24.0, 0.4, 3.2), "grava_via", false)
+	_add_box(root, "RailA", Vector3(0.0, 0.04, -5.8), Vector3(80.0, 0.08, 0.14), _mat_metal, false)
+	_add_box(root, "RailB", Vector3(0.0, 0.04, -7.2), Vector3(80.0, 0.08, 0.14), _mat_metal, false)
 
-	# Stylized MultiMesh rice/grass field on the landward side (-X)
-	var rice_ground := _add_box(root, "RiceGround", Vector3(-18.5, -0.35, -10.0), Vector3(24.0, 0.5, 32.0), _make_mat(Color(0.20, 0.34, 0.14), 0.92, 0.0), true)
-	rice_ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var grass := GrassField.new()
-	grass.name = "RicePaddy_MultiMesh"
-	grass.position = Vector3(-18.5, -0.08, -10.0)
-	grass.area_size = Vector2(22.0, 28.0)
-	grass.blade_count = 1600
-	root.add_child(grass)
+	# Stylized MultiMesh rice paddies split cleanly north & south of the railway corridor (zero grass on tracks!)
+	var rice_mat := _make_mat(Color(0.20, 0.34, 0.14), 0.92, 0.0)
+	var rice_south := _add_box(root, "RiceGroundSouth", Vector3(-20.5, -0.35, 1.0), Vector3(24.0, 0.5, 9.6), rice_mat, true)
+	rice_south.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var grass_s := GrassField.new()
+	grass_s.name = "RicePaddy_South"
+	grass_s.position = Vector3(-20.5, -0.06, 1.0)
+	grass_s.area_size = Vector2(22.0, 8.6)
+	grass_s.blade_count = 650
+	root.add_child(grass_s)
 
-	# Iconic white coastal bridge weenie stretching out over caustic sea (+X)
-	_add_box(root, "WhiteBridgeDeck", Vector3(32.0, 0.15, -14.0), Vector3(52.0, 0.55, 5.2), _mat_white_bridge, true)
-	_add_box(root, "BridgeRailNorth", Vector3(32.0, 0.95, -16.4), Vector3(52.0, 0.9, 0.18), _mat_vermilion, true)
-	_add_box(root, "BridgeRailSouth", Vector3(32.0, 0.95, -11.6), Vector3(52.0, 0.9, 0.18), _mat_vermilion, true)
+	var rice_north := _add_box(root, "RiceGroundNorth", Vector3(-20.5, -0.35, -16.8), Vector3(24.0, 0.5, 15.0), rice_mat, true)
+	rice_north.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var grass_n := GrassField.new()
+	grass_n.name = "RicePaddy_North"
+	grass_n.position = Vector3(-20.5, -0.06, -16.8)
+	grass_n.area_size = Vector2(22.0, 14.0)
+	grass_n.blade_count = 950
+	root.add_child(grass_n)
+
+	# Iconic white coastal bridge butt-joined flush to CoastalRoad at x=+7.0 (ZERO overlap / z-fighting)
+	_add_box(root, "WhiteBridgeDeck", Vector3(33.0, -0.275, -14.0), Vector3(52.0, 0.55, 5.2), _mat_white_bridge, true)
+	_add_box(root, "BridgeRailNorth", Vector3(33.0, 0.55, -16.4), Vector3(52.0, 0.9, 0.18), _mat_vermilion, true)
+	_add_box(root, "BridgeRailSouth", Vector3(33.0, 0.55, -11.6), Vector3(52.0, 0.9, 0.18), _mat_vermilion, true)
+	_add_box(root, "BridgeEndRail", Vector3(58.8, 0.55, -14.0), Vector3(0.22, 1.0, 5.0), _mat_vermilion, true)
 	for i in 5:
-		_add_box(root, "BridgePier_%d" % i, Vector3(12.0 + float(i) * 11.0, -1.7, -14.0), Vector3(1.1, 3.6, 4.4), _mat_white_bridge, true)
+		_add_box(root, "BridgePier_%d" % i, Vector3(13.0 + float(i) * 11.0, -2.0, -14.0), Vector3(1.1, 3.6, 4.4), _mat_white_bridge, true)
 
-	# Animated Crossing Gate (full-lane yellow/black striped bar + shoulder fences + physical blocker)
-	var xgate := CrossingGate.new()
-	xgate.name = "CrossingGate"
-	xgate.position = Vector3(3.4, 0.0, -4.6)
-	_spawn_glb(xgate, GLB_CROSSING, "CrossingMastGLB", Vector3.ZERO, Vector3.ZERO)
-	_add_box(xgate, "LeftPost", Vector3(-6.8, 1.05, 0.0), Vector3(0.20, 2.1, 0.20), _mat_yellow, true)
-	# Fixed shoulder fences matching the outer road edges so visual & physical bounds align 1:1
-	_add_box(root, "CrossingFenceW", Vector3(-5.2, 0.65, -4.6), Vector3(3.6, 1.3, 0.16), _mat_metal, true)
-	_add_box(root, "CrossingFenceE", Vector3(5.2, 0.65, -4.6), Vector3(3.6, 1.3, 0.16), _mat_metal, true)
-	var pivot := Node3D.new()
-	pivot.name = "BarPivot"
-	pivot.position = Vector3(0.0, 1.20, 0.0)
-	# Crisp 12-segment alternating yellow/black crossing boom bar matching Blender reference
-	var seg_count: int = 12
-	var bar_total_w: float = 6.8
-	var seg_w: float = bar_total_w / float(seg_count)
-	for s_i in seg_count:
-		var sx: float = -seg_w * (float(s_i) + 0.5)
-		var smat: StandardMaterial3D = _mat_yellow if s_i % 2 == 0 else _mat_black_stripe
-		_add_box(pivot, "BarSeg_%d" % s_i, Vector3(sx, 0.0, 0.0), Vector3(seg_w, 0.16, 0.12), smat, false)
-	pivot.rotation_degrees.z = -78.0
-	xgate.add_child(pivot)
-	xgate.bar_pivot = pivot
+	# Twin synchronized Crossing Gates (South at z=-4.6 + North at z=-8.4) sharing exact GLB materials
+	var passing_train := PassingTrain.new()
+	passing_train.name = "ShiokazePassingTrain"
+	root.add_child(passing_train)
+	_build_crossing_gate_side(root, "CrossingGate", Vector3(3.4, 0.0, -4.6), 0.0, passing_train)
+	_build_crossing_gate_side(root, "CrossingGateNorth", Vector3(-3.4, 0.0, -8.4), 180.0, null)
 
-	# Dynamic full-height blocker across the active bar span (stops both standing & crouched players)
-	var blocker_body := StaticBody3D.new()
-	blocker_body.name = "BlockerBody"
-	blocker_body.position = Vector3(-3.4, 1.15, 0.0)
-	blocker_body.collision_layer = 1
-	blocker_body.collision_mask = 0
-	var blocker_col := CollisionShape3D.new()
-	blocker_col.name = "BlockerShape"
-	var blocker_box := BoxShape3D.new()
-	blocker_box.size = Vector3(6.8, 2.3, 0.32)
-	blocker_col.shape = blocker_box
-	blocker_col.disabled = true
-	blocker_body.add_child(blocker_col)
-	xgate.add_child(blocker_body)
-	xgate.blocker_shape = blocker_col
-
-	# Red warning lights owned directly by CrossingGate (so they flash even at midday)
-	var bulb_mesh := SphereMesh.new()
-	bulb_mesh.radius = 0.13
-	bulb_mesh.height = 0.26
-	var bulb_a := MeshInstance3D.new()
-	bulb_a.name = "RedBulbA"
-	bulb_a.mesh = bulb_mesh
-	bulb_a.position = Vector3(-0.22, 2.15, 0.14)
-	xgate.add_child(bulb_a)
-	var bulb_b := MeshInstance3D.new()
-	bulb_b.name = "RedBulbB"
-	bulb_b.mesh = bulb_mesh
-	bulb_b.position = Vector3(0.22, 2.15, 0.14)
-	xgate.add_child(bulb_b)
-	var rla := OmniLight3D.new()
-	rla.position = Vector3(-0.22, 2.15, 0.32)
-	rla.light_color = Color(1.0, 0.15, 0.12)
-	rla.omni_range = 5.0
-	rla.light_energy = 0.0
-	rla.visible = false
-	xgate.add_child(rla)
-	var rlb := OmniLight3D.new()
-	rlb.position = Vector3(0.22, 2.15, 0.32)
-	rlb.light_color = Color(1.0, 0.15, 0.12)
-	rlb.omni_range = 5.0
-	rlb.light_energy = 0.0
-	rlb.visible = false
-	xgate.add_child(rlb)
-	xgate.red_light_a = rla
-	xgate.red_light_b = rlb
-	xgate.red_bulb_a = bulb_a
-	xgate.red_bulb_b = bulb_b
-	root.add_child(xgate)
-
-	# Practical warm station lamp + Phase 3 props (bench, utility poles, tetrapods)
+	# Practical warm station lamp + Phase 3 props (bench, utility poles, bike, overhead wires, tetrapods)
 	_add_lamp_post(root, Vector3(-3.8, 0.0, -1.5), Color(1.0, 0.78, 0.48), 2.2, 9.5)
-	_spawn_glb(root, GLB_BENCH, "StationBench", Vector3(-3.6, 0.0, 5.4), Vector3(0.0, 90.0, 0.0))
-	_spawn_glb(root, GLB_POLE, "UtilityPole_Ch2_A", Vector3(-5.8, 0.0, -2.2), Vector3.ZERO)
-	_spawn_glb(root, GLB_POLE, "UtilityPole_Ch2_B", Vector3(-5.8, 0.0, -14.8), Vector3.ZERO)
+	_disable_shadows_recursive(_spawn_glb(root, GLB_BENCH, "StationBench", Vector3(-3.6, 0.0, 5.4), Vector3(0.0, 90.0, 0.0)))
+	_disable_shadows_recursive(_spawn_glb(root, GLB_POLE, "UtilityPole_Ch2_A", Vector3(-5.8, 0.0, -2.2), Vector3.ZERO))
+	_disable_shadows_recursive(_spawn_glb(root, GLB_POLE, "UtilityPole_Ch2_B", Vector3(-5.8, 0.0, -14.8), Vector3.ZERO))
+	# Overhead coastal power wires connecting the two utility poles (Shinkai leading lines)
+	for wx in [-6.55, -5.80, -5.05]:
+		var wire := _add_box(root, "PowerWire_%d" % int(absf(wx * 100.0)), Vector3(wx, 6.72, -8.5), Vector3(0.025, 0.025, 12.6), _mat_black_stripe, false)
+		wire.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Mamachari bicycle parked near station vending machine + lore note
+	_disable_shadows_recursive(_spawn_glb(root, GLB_BIKE, "MamachariBike_Ch2", Vector3(4.5, 0.0, -16.6), Vector3(0.0, -32.0, 0.0)))
+	_spawn_lore_note(
+		root,
+		"Ch2_BikeNote",
+		Vector3(4.5, 0.92, -16.6),
+		Vector3(0.28, 0.22, 0.14),
+		_mat_yellow,
+		"ch2_bike",
+		"clue.ch2_bike",
+		"vo.ch2.bike_note",
+		2
+	)
 	for i in 5:
-		_spawn_glb(root, GLB_TETRAPOD, "Tetrapod_Ch2_%d" % i, Vector3(7.6 + float(i % 2) * 1.4, -0.78, 5.5 - float(i) * 3.1), Vector3(0.0, float(i) * 47.0, 0.0))
+		_disable_shadows_recursive(_spawn_glb(root, GLB_TETRAPOD, "Tetrapod_Ch2_%d" % i, Vector3(7.6 + float(i % 2) * 1.4, -0.78, 5.5 - float(i) * 3.1), Vector3(0.0, float(i) * 47.0, 0.0)))
 
 	# Puzzle 1 Gate (locked until VendingMachine gives Stair Key) + flanking walls preventing bypass
 	var stair_barrier := _add_box(root, "StairGateBarrier", Vector3(0.0, 1.1, -23.6), Vector3(3.2, 2.2, 0.22), _mat_vermilion, true)
@@ -304,12 +295,12 @@ func _build_ch2_station_crossing_bridge() -> void:
 	_add_area_box(stair_gate, Vector3(3.4, 2.2, 1.0))
 	root.add_child(stair_gate)
 
-	# Timetable Board + Brass Token Pickup
-	_add_box(root, "TimetableBoard", Vector3(-3.2, 1.15, -9.2), Vector3(1.2, 2.3, 0.2), _mat_dark_wood, true)
-	var token_mesh := _add_box(root, "TokenMesh", Vector3(-3.2, 1.35, -9.05), Vector3(0.24, 0.24, 0.08), _mat_yellow, false)
+	# Timetable Board + Brass Token Pickup (shifted clear of north crossing gate mast)
+	_add_box(root, "TimetableBoard", Vector3(-4.2, 1.15, -11.2), Vector3(1.2, 2.3, 0.2), _mat_dark_wood, true)
+	var token_mesh := _add_box(root, "TokenMesh", Vector3(-4.2, 1.35, -11.05), Vector3(0.24, 0.24, 0.08), _mat_yellow, false)
 	var token := TokenPickup.new()
 	token.name = "StationToken"
-	token.position = Vector3(-3.2, 1.35, -8.95)
+	token.position = Vector3(-4.2, 1.35, -10.95)
 	token.highlight_mesh = token_mesh
 	_add_area_box(token, Vector3(0.9, 1.1, 0.9))
 	root.add_child(token)
@@ -351,8 +342,8 @@ func _build_ch3_stairs_and_chime_street() -> void:
 	var stair_thick: float = 0.35
 	var ramp_slope: float = atan2(stair_rise, stair_run)
 	var stair_mid := Vector3(0.0, (stair_y0 + stair_y1) * 0.5, (stair_z0 + stair_z1) * 0.5)
-	var stair_center := stair_mid - Vector3(0.0, cos(ramp_slope), sin(ramp_slope)) * (stair_thick * 0.5)
-	var ramp := _add_box(root, "StairRamp", stair_center, Vector3(4.0, stair_thick, stair_len + 0.16), _mat_cobble, true)
+	var stair_center := stair_mid - Vector3(0.0, cos(ramp_slope), sin(ramp_slope)) * (stair_thick * 0.5) - Vector3(0.0, 0.02, 0.0)
+	var ramp := _add_box(root, "StairRamp", stair_center, Vector3(4.0, stair_thick, stair_len + 0.02), _mat_cobble, true)
 	ramp.rotation.x = ramp_slope
 	_add_surface_zone(root, "StairSurface", stair_mid + Vector3(0.0, 0.5, 0.0), Vector3(3.8, 3.0, stair_run), "adoquin", true)
 
@@ -364,21 +355,47 @@ func _build_ch3_stairs_and_chime_street() -> void:
 	_add_invisible_wall(root, "Ch3_GuardStairL", stair_mid + Vector3(-2.15, 1.2, 0.0), Vector3(0.3, 6.2, stair_run + 0.8))
 	_add_invisible_wall(root, "Ch3_GuardStairR", stair_mid + Vector3(2.15, 1.2, 0.0), Vector3(0.3, 6.2, stair_run + 0.8))
 
-	# Upper chime street (Onomichi style, y = 4.2) with full perimeter bounds
+	# Hillside terrace recessed 0.08m BELOW ChimeStreetFloor (y_top=4.12 vs 4.20 -> ZERO z-fighting!)
+	var hill_mat := _make_mat(Color(0.24, 0.27, 0.21), 0.94, 0.0)
+	_add_box(root, "ChimeHillTerrace", Vector3(0.0, 1.77, -48.5), Vector3(24.0, 4.7, 25.0), hill_mat, false)
+	# Matching raised foundation curbs beneath the left/right house rows (x=±6.2) so houses sit flush at y=4.20
+	_add_box(root, "ChimeCurbL", Vector3(-6.2, 4.16, -48.0), Vector3(2.4, 0.08, 22.0), _mat_cobble, false)
+	_add_box(root, "ChimeCurbR", Vector3(6.2, 4.16, -48.0), Vector3(2.4, 0.08, 22.0), _mat_cobble, false)
 	_add_box(root, "ChimeStreetFloor", Vector3(0.0, 3.95, -48.0), Vector3(10.0, 0.5, 22.0), _mat_cobble, true)
 	_add_surface_zone(root, "ChimeStreetSurface", Vector3(0.0, 4.3, -48.0), Vector3(9.8, 0.4, 21.8), "adoquin", false)
 	_add_invisible_wall(root, "Ch3_StreetGuardW", Vector3(-5.1, 5.6, -48.0), Vector3(0.4, 2.8, 22.4))
 	_add_invisible_wall(root, "Ch3_StreetGuardE", Vector3(5.1, 5.6, -48.0), Vector3(0.4, 2.8, 22.4))
 	_add_invisible_wall(root, "Ch3_StreetSouthW", Vector3(-3.55, 5.6, -37.1), Vector3(3.1, 2.8, 0.4))
 	_add_invisible_wall(root, "Ch3_StreetSouthE", Vector3(3.55, 5.6, -37.1), Vector3(3.1, 2.8, 0.4))
-	# Traditional kawara machiya facades lining both sides of the chime street (Blender GLB)
+	# Red spider lily clusters (higanbana) lining both sides of the stair climb (env_03)
+	for s_i in 4:
+		var t_s: float = (float(s_i) + 0.5) / 4.0
+		var hz_s: float = lerpf(stair_z0, stair_z1, t_s)
+		var hy_s: float = lerpf(stair_y0, stair_y1, t_s)
+		_disable_shadows_recursive(_spawn_glb(root, GLB_HIGANBANA, "HiganbanaL_%d" % s_i, Vector3(-1.55, hy_s, hz_s), Vector3(0.0, float(s_i) * 41.0, 0.0)))
+		_disable_shadows_recursive(_spawn_glb(root, GLB_HIGANBANA, "HiganbanaR_%d" % s_i, Vector3(1.55, hy_s, hz_s), Vector3(0.0, float(s_i) * 73.0, 0.0)))
+	# Traditional kawara machiya facades set slightly wider so eaves never clip mirror/props
 	for hz in [-40.5, -46.5, -52.5]:
-		_spawn_glb(root, GLB_HOUSE, "HouseLeft_%d" % int(absf(hz)), Vector3(-5.6, 4.2, hz), Vector3(0.0, 90.0, 0.0))
-		_spawn_glb(root, GLB_HOUSE, "HouseRight_%d" % int(absf(hz)), Vector3(5.6, 4.2, hz), Vector3(0.0, -90.0, 0.0))
+		_disable_shadows_recursive(_spawn_glb(root, GLB_HOUSE, "HouseLeft_%d" % int(absf(hz)), Vector3(-6.2, 4.2, hz), Vector3(0.0, 90.0, 0.0)))
+		_disable_shadows_recursive(_spawn_glb(root, GLB_HOUSE, "HouseRight_%d" % int(absf(hz)), Vector3(6.2, 4.2, hz), Vector3(0.0, -90.0, 0.0)))
+	# Indigo noren doorway curtain + shaved-ice receipt clue + parked mamachari bike (env_04)
+	_disable_shadows_recursive(_spawn_glb(root, GLB_NOREN, "NorenCurtain_Ch3", Vector3(4.05, 5.55, -46.5), Vector3(0.0, -90.0, 0.0)))
+	_spawn_lore_note(
+		root,
+		"Ch3_NorenNote",
+		Vector3(3.75, 5.15, -46.5),
+		Vector3(0.24, 0.28, 0.08),
+		_mat_stucco,
+		"ch3_noren",
+		"clue.ch3_noren",
+		"vo.ch3.noren_note",
+		3
+	)
+	_disable_shadows_recursive(_spawn_glb(root, GLB_BIKE, "MamachariBike_Ch3", Vector3(-3.3, 4.2, -43.0), Vector3(0.0, 96.0, 0.0)))
 	# Red cylindrical mailbox landmark (Blender GLB) + utility pole framing stairs
-	_spawn_glb(root, GLB_MAILBOX, "RedMailboxGLB", Vector3(-2.4, 4.2, -46.0), Vector3.ZERO)
+	_disable_shadows_recursive(_spawn_glb(root, GLB_MAILBOX, "RedMailboxGLB", Vector3(-2.4, 4.2, -46.0), Vector3.ZERO))
 	_add_invisible_wall(root, "MailboxCollider", Vector3(-2.4, 4.82, -46.0), Vector3(0.55, 1.25, 0.55))
-	_spawn_glb(root, GLB_POLE, "UtilityPole_Ch3", Vector3(3.2, 0.0, -27.2), Vector3.ZERO)
+	_disable_shadows_recursive(_spawn_glb(root, GLB_POLE, "UtilityPole_Ch3", Vector3(3.2, 0.0, -27.2), Vector3.ZERO))
 
 	# Practical warm street lanterns for dusk transition
 	_add_lamp_post(root, Vector3(2.4, 4.2, -40.5), Color(1.0, 0.72, 0.36), 2.5, 10.0)
@@ -408,13 +425,13 @@ func _build_ch3_stairs_and_chime_street() -> void:
 	_spawn_furin(root, "Furin_Mailbox", Vector3(-2.2, 5.75, -46.8), 1, 1.19, ch4_gate)
 	_spawn_furin(root, "Furin_Mirror", Vector3(2.4, 5.75, -53.2), 2, 1.38, ch4_gate)
 
-	# Convex Mirror Suspense Seed (non-jump-scare flicker — Blender GLB)
-	var mirror_glb := _spawn_glb(root, GLB_MIRROR, "ConvexMirrorGLB", Vector3(2.8, 4.2, -54.4), Vector3(0.0, -22.0, 0.0))
+	# Convex Mirror Suspense Seed (smooth shaded Blender GLB pulled clear of house eaves)
+	var mirror_glb := _spawn_glb(root, GLB_MIRROR, "ConvexMirrorGLB", Vector3(2.38, 4.2, -54.4), Vector3(0.0, -26.0, 0.0))
 	var mirror_mesh := mirror_glb.find_child("ConvexFace", true, false) as MeshInstance3D
 	var ghost := _add_box(root, "MirrorGhost", Vector3(-1.4, 5.35, -54.8), Vector3(0.55, 2.05, 0.35), _make_mat(Color(0.04, 0.06, 0.08), 0.9, 0.0), false)
 	var mseed := MirrorSeed.new()
 	mseed.name = "ConvexMirrorTrigger"
-	mseed.position = Vector3(2.6, 5.6, -54.0)
+	mseed.position = Vector3(2.25, 5.6, -54.0)
 	mseed.highlight_mesh = mirror_mesh
 	mseed.ghost_silhouette = ghost
 	_add_area_box(mseed, Vector3(1.5, 1.8, 1.4))
@@ -431,15 +448,28 @@ func _build_ch4_cedar_sanctuary() -> void:
 	# Wide stealth courtyard (18m x 33m, flush butt-joined to ChimeStreetFloor at z=-59.0)
 	_add_box(root, "SanctuaryFloor", Vector3(0.0, 3.95, -75.5), Vector3(18.0, 0.5, 33.0), _mat_gravel, true)
 	_add_surface_zone(root, "SanctuarySurface", Vector3(0.0, 4.3, -75.5), Vector3(17.6, 0.4, 32.6), "grava_via", false)
-	# Outer stone boundary walls
+	# Outer stone boundary walls (split rear wall leaves Torii entrance x=[-1.8, +1.8] open into Ch4)
 	_add_box(root, "WallWest", Vector3(-8.8, 5.6, -75.5), Vector3(0.8, 3.2, 33.0), _mat_cobble, true)
 	_add_box(root, "WallEast", Vector3(8.8, 5.6, -75.5), Vector3(0.8, 3.2, 33.0), _mat_cobble, true)
-	_add_invisible_wall(root, "Ch4_GuardSouth", Vector3(0.0, 5.4, -58.9), Vector3(18.0, 2.6, 0.3))
+	_add_box(root, "WallSouthBackL", Vector3(-5.5, 5.6, -58.9), Vector3(7.4, 3.2, 0.6), _mat_cobble, true)
+	_add_box(root, "WallSouthBackR", Vector3(5.5, 5.6, -58.9), Vector3(7.4, 3.2, 0.6), _mat_cobble, true)
+	_add_invisible_wall(root, "Ch4_GuardSouthDoor", Vector3(0.0, 5.4, -58.6), Vector3(3.8, 2.8, 0.3))
 
-	# Cover walls + natural HideSpots
+	# Cover walls + natural HideSpots + offering plaque lore clue
 	_build_cover_alcove(root, "CoverA", Vector3(-3.6, 4.2, -67.5))
 	_build_cover_alcove(root, "CoverB", Vector3(3.6, 4.2, -74.5))
 	_build_cover_alcove(root, "CoverC", Vector3(-3.6, 4.2, -82.0))
+	_spawn_lore_note(
+		root,
+		"Ch4_JizoPlaque",
+		Vector3(-3.6, 5.05, -66.55),
+		Vector3(0.36, 0.24, 0.08),
+		_mat_wood,
+		"ch4_plaque",
+		"clue.ch4_plaque",
+		"vo.ch4.jizo_plaque",
+		4
+	)
 
 	# Giant stylized Japanese cedar trees (sugi) framing the sanctuary (Koyasan mood)
 	for side in [-1.0, 1.0]:
@@ -447,7 +477,7 @@ func _build_ch4_cedar_sanctuary() -> void:
 			var z: float = -62.0 - float(i) * 6.5
 			var x: float = side * 7.4
 			var s: float = 0.92 + float((i + (1 if side > 0 else 0)) % 3) * 0.14
-			_spawn_glb(root, GLB_CEDAR, "Cedar_%d_%d" % [int(side), i], Vector3(x, 4.2, z), Vector3(0.0, float(i) * 53.0, 0.0), Vector3(s, s, s))
+			_disable_shadows_recursive(_spawn_glb(root, GLB_CEDAR, "Cedar_%d_%d" % [int(side), i], Vector3(x, 4.2, z), Vector3(0.0, float(i) * 53.0, 0.0), Vector3(s, s, s)))
 			_add_invisible_wall(root, "CedarCol_%d_%d" % [int(side), i], Vector3(x, 6.2, z), Vector3(1.0, 4.2, 1.0))
 
 	# Gate Ch.4 -> Ch.5 (unlocked after lighting 3 stone lanterns) + flanking walls preventing bypass
@@ -522,9 +552,32 @@ func _build_ch5_submerged_tracks() -> void:
 	_add_box(root, "EndCanopy", Vector3(-2.6, 2.8, -113.0), Vector3(3.0, 0.16, 6.2), _mat_white_bridge, true)
 	_add_box(root, "EndCanopyPostA", Vector3(-3.85, 1.32, -110.3), Vector3(0.18, 2.95, 0.18), _mat_metal, true)
 	_add_box(root, "EndCanopyPostB", Vector3(-3.85, 1.32, -115.7), Vector3(0.18, 2.95, 0.18), _mat_metal, true)
-	_spawn_glb(root, GLB_BENCH, "EndBench", Vector3(-3.2, -0.15, -113.0), Vector3(0.0, 90.0, 0.0))
+	_disable_shadows_recursive(_spawn_glb(root, GLB_BENCH, "EndBench", Vector3(-3.2, -0.15, -113.0), Vector3(0.0, 90.0, 0.0)))
+	_spawn_lore_note(
+		root,
+		"Ch5_BenchNote",
+		Vector3(-2.95, 0.42, -113.0),
+		Vector3(0.26, 0.04, 0.22),
+		_mat_stucco,
+		"ch5_note",
+		"clue.ch5_note",
+		"vo.ch5.bench_note",
+		5
+	)
 	for i in 4:
-		_spawn_glb(root, GLB_TETRAPOD, "Tetrapod_Ch5_%d" % i, Vector3(6.2 + float(i % 2) * 1.4, -0.78, -111.5 - float(i) * 3.0), Vector3(0.0, float(i) * 53.0, 0.0))
+		_disable_shadows_recursive(_spawn_glb(root, GLB_TETRAPOD, "Tetrapod_Ch5_%d" % i, Vector3(6.2 + float(i % 2) * 1.4, -0.78, -111.5 - float(i) * 3.0), Vector3(0.0, float(i) * 53.0, 0.0)))
+	# Subtle atmospheric dawn preview trigger as player steps onto the submerged-track platform
+	var dawn_trig := Area3D.new()
+	dawn_trig.name = "Ch5_DawnTransitionTrigger"
+	dawn_trig.position = Vector3(0.0, 0.9, -111.5)
+	dawn_trig.collision_layer = 0
+	dawn_trig.collision_mask = 2
+	_add_area_box(dawn_trig, Vector3(8.0, 2.6, 1.5))
+	dawn_trig.body_entered.connect(func(body: Node3D) -> void:
+		if body.is_in_group("player") and GameState.current_chapter == 5:
+			EventBus.time_of_day_requested.emit("dawn", false)
+	)
+	root.add_child(dawn_trig)
 	var fluo := _add_practical_light(Vector3(-2.4, 2.5, -113.0), Color(0.68, 0.92, 1.0), 2.0, 10.5)
 	if ambient_vfx:
 		ambient_vfx.bind_fluorescent_light(fluo)
@@ -599,12 +652,125 @@ func _build_torii(parent: Node3D, pos: Vector3) -> void:
 	_add_invisible_wall(parent, "ToriiPillarR", pos + Vector3(2.0, 2.1, 0.0), Vector3(0.42, 4.2, 0.42))
 
 func set_visible_for_chapter(active_ch: int) -> void:
-	# Show active chapter + immediate next chapter for clean doorway sightlines while keeping draw calls <250.
+	# Show active chapter + immediate next chapter for clean doorway sightlines while keeping draw calls low.
 	for ch_key in chapter_roots.keys():
 		var idx: int = int(ch_key)
 		var node := chapter_roots[ch_key] as Node3D
 		if node:
 			node.visible = (idx == active_ch or idx == active_ch + 1)
+	if _coastal_land_group:
+		_coastal_land_group.visible = (active_ch <= 3)
+
+func _build_crossing_gate_side(root: Node3D, node_name: String, pos: Vector3, yaw_deg: float, passing_train_ref: PassingTrain) -> void:
+	var xgate := CrossingGate.new()
+	xgate.name = node_name
+	xgate.position = pos
+	xgate.rotation_degrees.y = yaw_deg
+	var mast_glb := _spawn_glb(xgate, GLB_CROSSING, "CrossingMastGLB", Vector3.ZERO, Vector3.ZERO)
+
+	# Extract EXACT Blender-exported glTF materials so bar stripes match the mast 100% identically
+	var yellow_mat: Material = _mat_yellow
+	var black_mat: Material = _mat_black_stripe
+	for mi_node in mast_glb.find_children("*", "MeshInstance3D", true, false):
+		var mi := mi_node as MeshInstance3D
+		if mi.mesh:
+			for s in mi.mesh.get_surface_count():
+				var sm := mi.mesh.surface_get_material(s)
+				if sm:
+					if "Yellow" in sm.resource_name:
+						yellow_mat = sm
+					elif "Black" in sm.resource_name:
+						black_mat = sm
+
+	_add_box(xgate, "LeftPost", Vector3(-6.8, 1.05, 0.0), Vector3(0.20, 2.1, 0.20), yellow_mat, true)
+	# Fixed shoulder fences matching outer road edges 1:1 on this side of the tracks
+	_add_box(xgate, "FenceW", Vector3(-8.6, 0.65, 0.0), Vector3(3.6, 1.3, 0.16), _mat_metal, true)
+	_add_box(xgate, "FenceE", Vector3(1.8, 0.65, 0.0), Vector3(3.6, 1.3, 0.16), _mat_metal, true)
+
+	var pivot := Node3D.new()
+	pivot.name = "BarPivot"
+	pivot.position = Vector3(0.0, 1.20, 0.0)
+	var seg_count: int = 12
+	var bar_total_w: float = 6.8
+	var seg_w: float = bar_total_w / float(seg_count)
+	for s_i in seg_count:
+		var sx: float = -seg_w * (float(s_i) + 0.5)
+		var smat: Material = yellow_mat if s_i % 2 == 0 else black_mat
+		_add_box(pivot, "BarSeg_%d" % s_i, Vector3(sx, 0.0, 0.0), Vector3(seg_w, 0.16, 0.12), smat, false)
+	pivot.rotation_degrees.z = -78.0
+	xgate.add_child(pivot)
+	xgate.bar_pivot = pivot
+
+	# Full-height dynamic blocker active while gate is lowered (stops standing & crouched players)
+	var blocker_body := StaticBody3D.new()
+	blocker_body.name = "BlockerBody"
+	blocker_body.position = Vector3(-3.4, 1.15, 0.0)
+	blocker_body.collision_layer = 1
+	blocker_body.collision_mask = 0
+	var blocker_col := CollisionShape3D.new()
+	blocker_col.name = "BlockerShape"
+	var blocker_box := BoxShape3D.new()
+	blocker_box.size = Vector3(6.8, 2.3, 0.32)
+	blocker_col.shape = blocker_box
+	blocker_col.disabled = true
+	blocker_body.add_child(blocker_col)
+	xgate.add_child(blocker_body)
+	xgate.blocker_shape = blocker_col
+
+	# Red warning bulbs facing outward toward approaching players on this side
+	var bulb_mesh := SphereMesh.new()
+	bulb_mesh.radius = 0.13
+	bulb_mesh.height = 0.26
+	var bulb_a := MeshInstance3D.new()
+	bulb_a.name = "RedBulbA"
+	bulb_a.mesh = bulb_mesh
+	bulb_a.position = Vector3(-0.22, 2.15, 0.14)
+	xgate.add_child(bulb_a)
+	var bulb_b := MeshInstance3D.new()
+	bulb_b.name = "RedBulbB"
+	bulb_b.mesh = bulb_mesh
+	bulb_b.position = Vector3(0.22, 2.15, 0.14)
+	xgate.add_child(bulb_b)
+	var rla := OmniLight3D.new()
+	rla.position = Vector3(-0.22, 2.15, 0.32)
+	rla.light_color = Color(1.0, 0.15, 0.12)
+	rla.omni_range = 5.0
+	rla.light_energy = 0.0
+	rla.visible = false
+	xgate.add_child(rla)
+	var rlb := OmniLight3D.new()
+	rlb.position = Vector3(0.22, 2.15, 0.32)
+	rlb.light_color = Color(1.0, 0.15, 0.12)
+	rlb.omni_range = 5.0
+	rlb.light_energy = 0.0
+	rlb.visible = false
+	xgate.add_child(rlb)
+	xgate.red_light_a = rla
+	xgate.red_light_b = rlb
+	xgate.red_bulb_a = bulb_a
+	xgate.red_bulb_b = bulb_b
+	xgate.passing_train = passing_train_ref
+	root.add_child(xgate)
+
+func _spawn_lore_note(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, mat: Material, clue_id: String, clue_key: String, vo_key: String, unlock_page: int) -> void:
+	var note_mesh := _add_box(parent, node_name + "_Mesh", pos, size, mat, false)
+	note_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var note := LoreNote.new()
+	note.name = node_name
+	note.position = pos
+	note.clue_id = clue_id
+	note.clue_key = clue_key
+	note.vo_key = vo_key
+	note.unlock_diary_page = unlock_page
+	note.highlight_mesh = note_mesh
+	_add_area_box(note, Vector3(maxf(size.x * 2.4, 0.75), maxf(size.y * 2.4, 0.75), maxf(size.z * 2.4, 0.75)))
+	parent.add_child(note)
+
+func _disable_shadows_recursive(node: Node3D) -> void:
+	if node is GeometryInstance3D:
+		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for child in node.find_children("*", "GeometryInstance3D", true, false):
+		(child as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _spawn_glb(parent: Node3D, scene: PackedScene, node_name: String, pos: Vector3, rot_deg: Vector3, scale_vec: Vector3 = Vector3.ONE) -> Node3D:
 	var inst := scene.instantiate() as Node3D

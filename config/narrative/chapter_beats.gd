@@ -18,6 +18,12 @@ const VO_BEATS: Array[Dictionary] = [
 	{"id": "vo_012", "chapter": 5, "speaker": "speaker.protagonist", "text_key": "vo.ch5.tracks", "mood": "awed_quiet", "duration_sec": 4.8},
 	{"id": "vo_013", "chapter": 5, "speaker": "speaker.protagonist", "text_key": "vo.ch5.dawn", "mood": "peaceful_closure", "duration_sec": 6.0},
 	{"id": "vo_014", "chapter": 4, "speaker": "speaker.protagonist", "text_key": "vo.caught", "mood": "startled_soft", "duration_sec": 3.0},
+	{"id": "vo_015", "chapter": 1, "speaker": "speaker.protagonist", "text_key": "vo.ch1.postcard", "mood": "curious_soft", "duration_sec": 4.6},
+	{"id": "vo_016", "chapter": 2, "speaker": "speaker.protagonist", "text_key": "vo.ch2.bike_note", "mood": "observant", "duration_sec": 4.2},
+	{"id": "vo_017", "chapter": 2, "speaker": "speaker.protagonist", "text_key": "vo.ch2.train_passing", "mood": "surprised_soft", "duration_sec": 4.4},
+	{"id": "vo_018", "chapter": 3, "speaker": "speaker.protagonist", "text_key": "vo.ch3.noren_note", "mood": "uneasy_soft", "duration_sec": 4.6},
+	{"id": "vo_019", "chapter": 4, "speaker": "speaker.protagonist", "text_key": "vo.ch4.jizo_plaque", "mood": "hushed", "duration_sec": 4.6},
+	{"id": "vo_020", "chapter": 5, "speaker": "speaker.protagonist", "text_key": "vo.ch5.bench_note", "mood": "wistful_quiet", "duration_sec": 4.6},
 ]
 
 static func get_beats_for_chapter(chapter_index: int) -> Array[Dictionary]:

@@ -9,9 +9,12 @@ extends Node3D
 @export var red_bulb_a: MeshInstance3D
 @export var red_bulb_b: MeshInstance3D
 @export var blocker_shape: CollisionShape3D
+@export var passing_train: PassingTrain
 
 var _t: float = 0.0
 var _closed: bool = false
+var _triggered_this_cycle: bool = false
+var _said_train_vo: bool = false
 var _mat_bulb_on: StandardMaterial3D
 var _mat_bulb_off: StandardMaterial3D
 
@@ -42,6 +45,15 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	var cycle: float = fposmod(_t, 16.0)
 	_closed = cycle > 9.0 and cycle < 13.8
+	if not _closed:
+		_triggered_this_cycle = false
+	elif passing_train and not _triggered_this_cycle and cycle > 9.5 and GameState.current_chapter == 2:
+		_triggered_this_cycle = true
+		AudioManager.play_crossing_bell()
+		passing_train.trigger_pass()
+		if not _said_train_vo:
+			_said_train_vo = true
+			EventBus.vo_line_requested.emit("speaker.protagonist", "vo.ch2.train_passing", 4.4)
 	if bar_pivot:
 		# Bar extends along local -X from BarPivot: negative Z rotation raises it skyward.
 		var target_deg: float = 0.0 if _closed else -78.0

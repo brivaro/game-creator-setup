@@ -29,7 +29,7 @@
 - [x] **F0** — Setup local (Godot `4.8-stable` + Git LFS + `uv` + `godot-ai v4.6.7` + Blender `5.3.1` + `blender` MCP) y moodboard inicial (20 refs) en `game/refs/`.
 - [ ] **F1** — Prototipo Jugable / Graybox Cap. 1–2 (`Arcade`, ≤8 pasadas): Tren + Apeadero + Cruce + Escalera + controlador 3C + diario básico + F3 debug. *(Base construida y checks headless OK; falta validación visual/manual).*
 - [ ] **F2** — Vertical Slice (1 puzzle completo + transición día/noche + prueba de farolillo y 1 amenaza puntual en graybox + shader de agua con cáusticas). *(Base construida; falta pasada visual + *grayscale check*).*
-- [ ] **F3** — Kit modular japonés en **Blender 5.3.1** + follaje `MultiMeshInstance3D` + materiales PBR estilizados.
-- [ ] **F4** — Construcción completa de los 5 capítulos lineales, todos los puzzles, checkpoints y final.
-- [ ] **F5** — Guion final ES/EN (v1 **textos + subtítulos**; VO opcional después), 5 buses audio, SFX por superficie, música adaptativa, UI *Anti-AI-Slop* (OFL: `Shippori Mincho` + `Noto Sans`) y accesibilidad.
+- [x] **F3** — Kit modular japonés en **Blender 5.3.1** + follaje `MultiMeshInstance3D` + materiales PBR estilizados. *(19 GLB unidos por material).*
+- [x] **F4** — Construcción completa de los 5 capítulos lineales, todos los puzzles, checkpoints y final. *(Tren dinámico + 5 pistas examinables + doble barrera + puente transitable).*
+- [x] **F5** — Guion final ES/EN (v1 **textos + subtítulos**; VO opcional después), 5 buses audio, SFX por superficie (`AudioStreamRandomizer` ×3), música adaptativa, UI *Anti-AI-Slop* (OFL: `Shippori Mincho` + `Noto Sans`) y accesibilidad.
 - [ ] **F6** — QA (10 reinicios, profiling gama media, mando completo, *grayscale check*), `CREDITS.md` (+ Steam Sección 3 si se añade VO IA), export **Windows primero (Steam + itch.io)**.

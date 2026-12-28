@@ -1,34 +1,77 @@
 class_name UIThemeFactory
 extends RefCounted
-## Programmatic cohesive coastal-dusk Theme (warm paper ivory, deep indigo slate, vermilion accent).
-## Zero raw Godot default grey buttons; ready to swap OFL Display + Body fonts in Phase 5.
+## Cohesive coastal-dusk Anti-AI-Slop Theme using bundled SIL OFL 1.1 fonts:
+## - Display / Diary / Chapter titles: Shippori Mincho (Medium / Bold)
+## - Body / HUD / Buttons / Subtitles: Noto Sans (Variable)
+## Full ES accents & EN support, hover/pressed/focus states, safe padding, zero default Godot font.
+
+const FONT_BODY: Font = preload("res://assets/fonts/NotoSans-Variable.ttf")
+const FONT_DISPLAY_BOLD: Font = preload("res://assets/fonts/ShipporiMincho-Bold.ttf")
+const FONT_DISPLAY_MED: Font = preload("res://assets/fonts/ShipporiMincho-Medium.ttf")
+
+static func display_font() -> Font:
+	return FONT_DISPLAY_BOLD
+
+static func serif_body_font() -> Font:
+	return FONT_DISPLAY_MED
+
+static func body_font() -> Font:
+	return FONT_BODY
 
 static func create_theme() -> Theme:
 	var t := Theme.new()
-	var bg_normal := _stylebox(Color(0.08, 0.11, 0.18, 0.84), Color(0.76, 0.72, 0.64, 0.35), 2, 6)
-	var bg_hover := _stylebox(Color(0.14, 0.19, 0.29, 0.94), Color(0.95, 0.72, 0.38, 0.85), 2, 6)
-	var bg_pressed := _stylebox(Color(0.68, 0.19, 0.14, 0.95), Color(0.98, 0.88, 0.72, 0.95), 2, 6)
-	var bg_focus := _stylebox(Color(0.16, 0.22, 0.34, 0.94), Color(1.0, 0.78, 0.42, 1.0), 3, 6)
-	var panel_sb := _stylebox(Color(0.06, 0.08, 0.14, 0.88), Color(0.84, 0.76, 0.62, 0.28), 2, 8)
-	var diary_sb := _stylebox(Color(0.93, 0.89, 0.80, 0.97), Color(0.42, 0.32, 0.22, 0.65), 2, 6)
+	t.default_font = FONT_BODY
+	t.default_font_size = 16
 
+	var bg_normal := _stylebox(Color(0.07, 0.10, 0.17, 0.80), Color(0.84, 0.78, 0.66, 0.30), 1, 6, 22, 12)
+	var bg_hover := _stylebox(Color(0.13, 0.18, 0.28, 0.94), Color(0.96, 0.74, 0.40, 0.88), 2, 6, 22, 12)
+	var bg_pressed := _stylebox(Color(0.68, 0.20, 0.14, 0.96), Color(0.99, 0.90, 0.76, 0.96), 2, 6, 22, 12)
+	var bg_focus := _stylebox(Color(0.15, 0.21, 0.33, 0.95), Color(1.0, 0.80, 0.44, 1.0), 2, 6, 22, 12)
+	var bg_disabled := _stylebox(Color(0.08, 0.10, 0.15, 0.42), Color(0.60, 0.58, 0.54, 0.20), 1, 6, 22, 12)
+
+	var panel_sb := _stylebox(Color(0.05, 0.08, 0.14, 0.82), Color(0.86, 0.78, 0.64, 0.28), 1, 10, 26, 22)
+	var hud_sb := _stylebox(Color(0.05, 0.08, 0.15, 0.72), Color(0.84, 0.78, 0.66, 0.22), 1, 6, 16, 8)
+	var diary_sb := _stylebox(Color(0.94, 0.90, 0.81, 0.98), Color(0.42, 0.31, 0.20, 0.68), 2, 6, 32, 26)
+	var subtitle_sb := _stylebox(Color(0.04, 0.06, 0.12, 0.80), Color(0.88, 0.80, 0.64, 0.22), 1, 6, 22, 10)
+
+	# Buttons
+	t.set_font("font", "Button", FONT_BODY)
+	t.set_font_size("font_size", "Button", 17)
 	t.set_stylebox("normal", "Button", bg_normal)
 	t.set_stylebox("hover", "Button", bg_hover)
 	t.set_stylebox("pressed", "Button", bg_pressed)
 	t.set_stylebox("focus", "Button", bg_focus)
-	t.set_color("font_color", "Button", Color(0.95, 0.92, 0.86, 1.0))
-	t.set_color("font_hover_color", "Button", Color(1.0, 0.95, 0.82, 1.0))
+	t.set_stylebox("disabled", "Button", bg_disabled)
+	t.set_color("font_color", "Button", Color(0.96, 0.93, 0.88, 1.0))
+	t.set_color("font_hover_color", "Button", Color(1.0, 0.96, 0.84, 1.0))
 	t.set_color("font_focus_color", "Button", Color(1.0, 0.90, 0.68, 1.0))
-	t.set_font_size("font_size", "Button", 18)
+	t.set_color("font_disabled_color", "Button", Color(0.84, 0.80, 0.74, 0.78))
 
-	t.set_type_variation("DiaryPanel", "PanelContainer")
+	# Panels
 	t.set_stylebox("panel", "PanelContainer", panel_sb)
+	t.set_type_variation("HudPanel", "PanelContainer")
+	t.set_stylebox("panel", "HudPanel", hud_sb)
+	t.set_type_variation("SubtitlePanel", "PanelContainer")
+	t.set_stylebox("panel", "SubtitlePanel", subtitle_sb)
+	t.set_type_variation("DiaryPanel", "PanelContainer")
 	t.set_stylebox("panel", "DiaryPanel", diary_sb)
-	t.set_color("font_color", "Label", Color(0.95, 0.92, 0.86, 1.0))
+
+	# Labels
+	t.set_font("font", "Label", FONT_BODY)
 	t.set_font_size("font_size", "Label", 16)
+	t.set_color("font_color", "Label", Color(0.96, 0.93, 0.88, 1.0))
+	t.set_color("font_shadow_color", "Label", Color(0.02, 0.03, 0.06, 0.55))
+	t.set_constant("shadow_offset_x", "Label", 0)
+	t.set_constant("shadow_offset_y", "Label", 1)
+
+	# CheckButton & HSlider
+	t.set_font("font", "CheckButton", FONT_BODY)
+	t.set_font_size("font_size", "CheckButton", 15)
+	t.set_color("font_color", "CheckButton", Color(0.94, 0.91, 0.85, 1.0))
+	t.set_color("font_hover_color", "CheckButton", Color(1.0, 0.94, 0.80, 1.0))
 	return t
 
-static func _stylebox(fill: Color, border: Color, border_w: int, radius: int) -> StyleBoxFlat:
+static func _stylebox(fill: Color, border: Color, border_w: int, radius: int, pad_x: int, pad_y: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = fill
 	sb.border_color = border
@@ -40,8 +83,11 @@ static func _stylebox(fill: Color, border: Color, border_w: int, radius: int) ->
 	sb.corner_radius_top_right = radius
 	sb.corner_radius_bottom_left = radius
 	sb.corner_radius_bottom_right = radius
-	sb.content_margin_left = 18
-	sb.content_margin_right = 18
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 10
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_y
+	sb.content_margin_bottom = pad_y
+	sb.shadow_color = Color(0.01, 0.02, 0.05, 0.28)
+	sb.shadow_size = 8
+	sb.shadow_offset = Vector2(0, 3)
 	return sb

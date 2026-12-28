@@ -15,6 +15,11 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	root_control.theme = UIThemeFactory.create_theme()
 	root_control.visible = false
+	title_lbl.add_theme_font_override("font", UIThemeFactory.display_font())
+	title_lbl.add_theme_font_size_override("font_size", 30)
+	for btn: Button in [resume_btn, restart_btn, settings_btn, main_menu_btn]:
+		btn.mouse_entered.connect(AudioManager.play_ui_hover)
+		btn.focus_entered.connect(AudioManager.play_ui_hover)
 
 	_settings_panel = SettingsPanel.new()
 	_settings_panel.visible = false

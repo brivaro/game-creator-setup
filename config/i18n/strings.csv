@@ -89,3 +89,14 @@ journal.p4.title,Cedros de noche,Cedars at Night
 journal.p4.body,"Cuando caiga la noche, enciende los tres faroles de piedra alrededor del santuario. Apaga tu farolillo [F] si la sombra gira hacia ti y agáchate [C] en los huecos.","When night falls, light the three stone lanterns around the sanctuary. Douse your paper lantern [F] if the shadow turns toward you, and crouch [C] in the alcoves."
 journal.p5.title,Última hoja,Final Page
 journal.p5.body,Las vías que entran al mar nunca estuvieron abandonadas. Quédate en el apeadero cuando se oiga la barrera... y espera el primer sol.,The tracks entering the sea were never abandoned. Stay on the platform when the crossing rings... and wait for the first sun.
+vo.ch1.postcard,"Una postal sin remitente en el asiento verde: «Si oyes el primer cruce de la tarde, no cruces solo».",A postcard with no sender on the green seat: "If you hear the afternoon crossing bell, don't cross alone."
+vo.ch2.bike_note,"Una bicicleta vieja todavía con cesta húmeda. Alguien volvió del puente hace poco.",An old bicycle with a still-damp basket. Someone came back from the bridge not long ago.
+vo.ch2.train_passing,"¡El tren de la Línea Shiokaze! No figura en el horario de hoy...",The Shiokaze Line train! It's not even on today's timetable...
+vo.ch3.noren_note,"Bajo la cortina índigo hay un recibo de hielo raspado con la hora parada en las 17:42.",Under the indigo curtain sits a shaved-ice receipt with the clock frozen at 17:42.
+vo.ch4.jizo_plaque,"Tres estatuas protegen tres faroles. Solo cuando los tres arden se abre el camino hacia el mar.","Three statues guard three lanterns. Only when all three burn does the path to the sea open."
+vo.ch5.bench_note,"En el banco hay una nota seca doblada: «No mires atrás cuando cambie el cielo».",On the bench lies a folded dry note: "Don't look back when the sky turns."
+clue.ch1_postcard,Postal hallada en el vagón costero.,Postcard found in the coastal train.
+clue.ch2_bike,Bicicleta húmeda examinada junto a la expendedora.,Damp bicycle examined by the vending machine.
+clue.ch3_noren,Recibo de las 17:42 encontrado bajo el noren.,17:42 receipt found beneath the noren curtain.
+clue.ch4_plaque,Inscripción de los tres faroles leída.,Inscription of the three lanterns read.
+clue.ch5_note,Nota final encontrada en el apeadero.,Final note found on the platform.

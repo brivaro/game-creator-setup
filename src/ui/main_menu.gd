@@ -16,6 +16,16 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	GameState.player_in_gameplay = false
 
+	# Editorial OFL Display typography (Shippori Mincho)
+	title_lbl.add_theme_font_override("font", UIThemeFactory.display_font())
+	title_lbl.add_theme_font_size_override("font_size", 46)
+	title_lbl.add_theme_color_override("font_color", Color(0.99, 0.96, 0.90, 1.0))
+	subtitle_lbl.add_theme_font_override("font", UIThemeFactory.serif_body_font())
+	subtitle_lbl.add_theme_font_size_override("font_size", 17)
+	for btn: Button in [new_game_btn, continue_btn, settings_btn, quit_btn]:
+		btn.mouse_entered.connect(AudioManager.play_ui_hover)
+		btn.focus_entered.connect(AudioManager.play_ui_hover)
+
 	_settings_panel = SettingsPanel.new()
 	_settings_panel.visible = false
 	_settings_panel.closed.connect(_close_settings)

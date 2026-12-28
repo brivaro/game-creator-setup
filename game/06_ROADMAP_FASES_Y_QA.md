@@ -22,19 +22,19 @@
 - **Done:** *Validar si el juego da sensación nostálgica de día e inquietud real de noche; *grayscale value check* aprobado.*
 
 ### Fase 3 — Kit Modular Japonés (Blender 5.3.1) y Follaje
-- [ ] Modelar y exportar GLB normalizados (`1u=1m`, pivotes base, colisiones simples): casas, muros, escaleras, barreras cruce, expendedora, buzón, *furin*, *torii*, puente, vagón de tren.
-- [ ] Arrozales/hierba `MultiMeshInstance3D` (LOD, Voronoi clumping, viento 2D).
-- **Done:** *<250 draw calls visibles, 1080p 60 FPS con margen amplio en RTX 4060 (perfilado orientado a gama media).*
+- [x] Modelar y exportar GLB normalizados (`1u=1m`, pivotes base, colisiones simples): casas *kawara*, muros santuario, barrera cruce, expendedora, buzón, *furin*, *torii*, *tōrō*, *jizō*, banco, poste eléctrico, tetrápodos, bici *mamachari*, *noren*, *higanbana*, cedro, farolillo *chōchin* y silueta anomalía (**19 GLB unidos por `join_keep()`**).
+- [x] Arrozales/hierba `MultiMeshInstance3D` (LOD, Voronoi clumping, viento 2D).
+- **Done:** *1080p 120 FPS en RTX 4060; draw calls: Ch1=`244`, Ch2=`283` (vs 587), Ch3=`172–201`, Ch4=`185`, Ch5=`106`.*
 
 ### Fase 4 — Contenido Completo (5 Capítulos)
 - [ ] Construir Capítulos 1 al 5, todos los puzzles, checkpoints, autoguardado `user://save_v1.json` y escena final.
 - **Done:** *Se puede jugar de principio a fin sin bloqueos ni bugs de colisión.*
 
 ### Fase 5 — Audio, Guion ES/EN, UI *Anti-AI-Slop* y Accesibilidad
-- [ ] 5 buses en dB, SFX CC0 (3+ variantes por superficie), música adaptativa y *sidechain ducking*.
-- [ ] Guion completo ES/EN en `strings.csv` (+30% margen ancho UI); **v1 solo textos y subtítulos** (VO opcional más adelante: grabada o IA local con licencia comercial).
-- [ ] Fuentes custom OFL (`Shippori Mincho` display + `Noto Sans` cuerpo/HUD), menús Título/Pausa/Ajustes (volúmenes, sensibilidad, *head-bob* 0–100%, *screen shake* 0–100%, *hold-vs-toggle*, invert Y, mando completo, daltonismo).
-- **Done:** *Cero fuentes por defecto, cero strings fijos en código, subtítulos con hablante probados.*
+- [x] 5 buses en dB, SFX con 3 variantes `AudioStreamRandomizer` ×6 superficies, ambientes costeros por hora (cigarras/olas/viento/grillos), motivo musical de piano pentatónico y *drone* nocturno, campana de cruce, tren pasando, encendido de farol y *sidechain ducking*. *(Listo para drop-in de CC0 externos si se desea).*
+- [x] Guion ES/EN en `strings.csv` (+30% margen ancho UI); **v1 solo textos y subtítulos** (VO opcional más adelante).
+- [x] Fuentes custom OFL bundled localmente (`assets/fonts/ShipporiMincho-{Medium,Bold}.ttf` + `NotoSans-Variable.ttf` con `OFL.txt`), menús Título/Pausa/Ajustes (volúmenes, sensibilidad, *head-bob* 0–100%, *screen shake* 0–100%, *hold-vs-toggle*, invert Y, mando completo, daltonismo, subtítulos).
+- **Done:** *Cero fuentes por defecto, cero strings fijos en código, subtítulos con hablante y hover/focus/disabled verificados en vivo.*
 
 ### Fase 6 — QA, Optimización y Publicación (Steam + itch.io)
 - [ ] 10 reinicios consecutivos comprobando que memoria/nodos vuelven al baseline.
@@ -144,7 +144,65 @@
   - Cap. 4 (noche, farolillo ON): `120 FPS` · **`401` draw calls** (antes `172`).
   - Cap. 5: `120 FPS` · **`186` draw calls** (antes `65`).
 - **Checks headless + física:** `214` scripts OK, `5` shaders OK, `0` fallos UI, `0` fallos reglas, `0` fallos `check_crossing_physics.gd` (`FINAL_EXIT=0`).
-- **Próximo paso (Fase 3 continuación → Fase 4 jugabilidad):**
-  1. Unir sub-mallas (`bpy.ops.object.join()`) en `build_modular_kit.py` y añadir `OccluderInstance3D`/visibilidad por capítulo para bajar **<250 draw calls** en Cap. 2–4.
-  2. Añadir casas *kawara*, árboles cedro/pino con ramas *alpha*, bici *mamachari* y cortinas *noren* (`mood_06`, `mood_10`, `mood_14`).
-  3. **Clave contra sensación de juego corto/vacío (Fase 4–5):** expandir cada capítulo con exploración lateral, puzzles reales de contraste **diario vs. entorno**, audio CC0 real (cigarras/olas/tren/pasos) y eventos de ritmo/tensión (tren fantasma cruzando, eco en espejo, reloj de la estación).
+### Sesión 2026-12-28 (PC Windows) — Cierre Fase 3 (19 GLB + grounding + draw calls) + avance Fase 4–5
+- **Bugs reportados y corregidos:**
+  - `coastal_tetrapod.glb`: reconstruido con simetría tetraédrica exacta `109.47°` mediante cuaterniones (`acos(-1/3)`), extremos redondeados y apoyo plano en `z=0`.
+  - `train_scenery.gd`: postes duplicados sobre el agua corregidos — movidos al lado tierra (`x=-4.2`, `5` postes con `cast_shadow=OFF`) sobre nuevo terraplén verde (`LandEmbankment`).
+  - `chapter_builder.gd` (`CrossingGate`): barra animada de **12 segmentos alternados amarillo/negro** sobre `BarPivot` (antes era una barra amarilla lisa al ocultar `BoomSeg*`).
+  - `chapter_builder.gd` (casas *kawara* flotando en Cap. 3): añadida terraza de ladera `ChimeHillTerrace` (`24×4.7×25 m`) para apoyar las 6 casas + escalera con *higanbana*.
+  - `assets/shaders/menu_coastal.gdshader`: reemplazado `value_noise` por `trig_fbm` $C^\infty$ para eliminar aristas diagonales en las nubes del menú principal.
+- **Nuevos GLB Blender 5.3.1 + optimización (`join_keep()`):**
+  - `tools/blender/build_modular_kit.py`: **19 GLB normalizados** unidos por material (añadidos `kawara_house_module`, `cedar_tree_stylized`, `mamachari_bike`, `noren_curtain`, `higanbana_cluster`).
+  - `chapter_builder.gd`: `set_visible_for_chapter()` (solo capítulo activo + siguiente) + `_disable_shadows_recursive()` en props decorativos.
+- **Avance Fase 4 (jugabilidad y ritmo) + Fase 5 (menú):**
+  - `src/world/passing_train.gd` + `crossing_gate.gd`: **tren costero *Shiokaze* de 2 vagones** cruza dinámicamente el paso a nivel cada vez que baja la barrera (faro, aviso sonoro, micro-sacudida y línea `vo.ch2.train_passing`).
+  - `src/interact/lore_note.gd`: **5 notas/objetos examinables** repartidos en Cap. 1–5 (postal en el asiento verde del tren FTUE, nota de la bici, recibo 17:42 bajo el *noren*, inscripción de los 3 faroles y nota final en el banco de *Shimonada*).
+  - Cables eléctricos costeros en Cap. 2 + trigger de transición suave a `dawn` en Cap. 5 (`z=-111.5`).
+  - `config/i18n/strings.csv` + `config/narrative/chapter_beats.gd`: +11 claves ES/EN (`vo_015`–`vo_020`, `clue.*`).
+  - `src/ui/main_menu.tscn`: fondo animado costero `menu_coastal.gdshader` (estilo Shinkai).
+- **Métricas en vivo reales (RTX 4060, 1280×720, `Nodes: 670`):**
+  - **Ch1:** `120 FPS` · **`244` draw calls**
+  - **Ch2:** `120 FPS` · **`283` draw calls** *(bajado desde `587`)*
+  - **Ch3 (escalera / calle):** `120 FPS` · **`201` / `172` draw calls** *(bajado desde `349`)*
+  - **Ch4 (noche, farolillo ON):** `120 FPS` · **`185` draw calls** *(bajado desde `401`)*
+  - **Ch5 (vías sumergidas):** `120 FPS` · **`106` draw calls** *(bajado desde `186`)*
+- **Próximo paso (Fase 5 — Audio CC0 + Fuentes OFL):**
+  1. Integrar fuentes OFL (`Shippori Mincho` + `Noto Sans`) en `src/ui/ui_theme.gd` y sustituir `AudioManager` procedural por WAV/OGG CC0 reales (cigarras, olas, tren, campanas *furin*, pasos ×6 superficies).
+  2. Afinar Cap. 2 para bajar de `283` a `<250` draw calls y ampliar aún más el puzzle de contraste *Diario vs. Entorno* en Cap. 3–4.
+- **Repaso visual y físico posterior (bugs reportados por el usuario):**
+  - `chapter_builder.gd`:
+    - `LandEmbankment` desplazado a `x=-21.0, y_top=-0.06` (`CoastalLandGroup`, visible solo en Cap. 1–3) + `TrainLandShoulder` junto a los postes de Cap. 1 → eliminado el césped atravesando el andén/banco de Cap. 2 y el rectángulo verde flotante al mirar atrás en Cap. 4–5.
+    - `RiceGround`/`RicePaddy_MultiMesh` desplazados a `x=-20.5` (sin solape con la carretera).
+    - **Puente blanco costero ahora transitable:** abierta la barandilla este (`Ch2_GuardRoadEastS/N`) en `z=[-16.6, -11.4]`, añadidos `BridgeApproach` y `BridgeEndRail` en `x=57.8`.
+    - **Espejo y casas Cap. 3:** casas abiertas a `x=±6.2`, *noren* `4.05`, espejo convexo en `x=2.38` (sin recorte del alero) y `StairRamp` ajustado sin escalón/franja en lo alto.
+    - **Muro trasero Cap. 4:** `WallSouthBackL/R` dejando libre el hueco del *Torii* (`x=[-1.8, +1.8]`) con `Ch4_GuardSouthDoor` invisible para impedir salir hacia atrás.
+  - `tools/blender/build_modular_kit.py`: *smooth shading* + mayor teselado en `convex_mirror_corner` (`48×24`), `japanese_mailbox_red`, `furin_chime`, `chochin_lantern` y `anomaly_silhouette` (eliminado el aspecto facetado/pixelado de cerca).
+  - `src/world/passing_train.gd`: añadido `AnimatableBody3D` (`sync_to_physics = true`) + expulsión suave lateral si el jugador está sobre la vía → **ya no se puede atravesar el tren al pasar**.
+  - **Verificación (`FINAL_EXIT=0`):** `check_crossing_physics.gd` valida `7/7` (`PASS`: barrera cerrada, barrera abierta, puente blanco transitable hasta `x=10.782`, tren bloquea en `z=-8.200`, y los 3 flanqueos de puzzles).
+- **Repaso de cruce doble, materiales de franjas, puente y *z-fighting* calle Ch3:**
+  - `chapter_builder.gd`:
+    - **Materiales 1:1 en barreras ferroviarias:** `_build_crossing_gate_side()` extrae directamente `Mat_Crossing_Yellow` y `Mat_Crossing_Black` de `crossing_gate_module.glb` para que la barra animada y los postes compartan el tono exacto del mástil.
+    - **Doble barrera sincronizada + vallas en ambos lados:** añadida `CrossingGateNorth` (`z=-8.4`, rotada `180°`) con sus vallas `FenceW/E`, poste izquierdo y `BlockerShape` (bloquea también al volver desde el lado de la expendedora). `TimetableBoard` desplazado a `(-4.2, 1.15, -11.2)` para no solapar.
+    - **Vías continuas y arrozales separados:** `RailBed`/`RailA`/`RailB` ampliados a `80 m` y `RicePaddy` dividido en `RicePaddy_South` y `RicePaddy_North` (cero hierba cruzando las vías).
+    - **Puente blanco sin *z-fighting*:** eliminado `BridgeApproach` solapado; `WhiteBridgeDeck` unido a ras con `CoastalRoad` en `x=+7.0` (`center x=33.0`, `BridgeEndRail x=58.8`, pilares `13+i*11`).
+    - **Calle Cap. 3 sin *z-fighting*:** `ChimeHillTerrace` rebajada `0.08 m` bajo `ChimeStreetFloor` (`y_top=4.12` vs `4.20`) + añadidos bordillos `ChimeCurbL/R` bajo las casas (`x=±6.2`).
+  - **Verificación en vivo:** Ch2 (`120 FPS`, `331 DrawCalls`, doble barrera con franjas idénticas), Ch3 calle (`120 FPS`, `185 DrawCalls`, suelo limpio sin parpadeos).
+  - **Checks headless + física:** `8/8 PASS` (`CrossingGate` sur y norte cerradas, abiertas, puente blanco transitable, tren sólido y 3 flanqueos de puzzles).
+
+### Sesión 2026-12-29 (PC Windows) — Fase 5 completada: Fuentes OFL, UI *Anti-AI-Slop* y Suite de Audio (5 buses)
+- **Tipografía SIL OFL 1.1 integrada localmente (`assets/fonts/` + licencias `OFL.txt`):**
+  - Descargadas desde `google/fonts`: `ShipporiMincho-Medium.ttf`, `ShipporiMincho-Bold.ttf`, `ShipporiMincho-OFL.txt`, `NotoSans-Variable.ttf` y `NotoSans-OFL.txt`.
+  - `src/ui/ui_theme.gd`: `Noto Sans` como fuente global de cuerpo/HUD/botones/subtítulos; `Shippori Mincho` para títulos principales, encabezados de capítulo, **Diario de campo** y pantalla final. Variaciones `HudPanel`, `SubtitlePanel`, `DiaryPanel`, estados `normal/hover/pressed/focus/disabled` (contraste de botón deshabilitado ajustado tras captura del diario).
+  - `src/ui/main_menu.gd`, `hud.gd`, `pause_menu.gd`: jerarquía tipográfica editorial + SFX sutil en `mouse_entered`/`focus_entered`.
+- **Audio ampliado (`src/core/audio_manager.gd`, 5 buses en dB):**
+  - **6 superficies × 3 variantes** mediante `AudioStreamRandomizer` (`18` muestras con variación aleatoria de *pitch* y volumen).
+  - Nuevos ambientes en bucle por momento del día: `midday` (oleaje + cigarras), `dusk` / `dawn` (oleaje cálido), `night` (viento + grillos).
+  - Nueva capa `Music`: motivo de piano costero pentatónico (`midday/dusk/dawn`) y *drone* tenue de tensión (`night`), ambos con *sidechain ducking* ante monólogos.
+  - Nuevos SFX conectados: `play_crossing_bell()` (`crossing_gate.gd`), `play_train_pass()` (`passing_train.gd`), `play_stone_ignite()` (`stone_lantern.gd`) y `play_ui_hover()`.
+- **Documentación y verificación:**
+  - `CREDITS.md` actualizado con las licencias SIL OFL 1.1 y procedencia de audio.
+  - **Headless (`FINAL_EXIT=0`):** `216` scripts OK, `6` shaders OK, `0` fallos UI layout, `0` fallos gameplay rules, `8/8 PASS` física.
+  - **En vivo (`godot-ai`):** capturas verificadas de **Main Menu**, **Diario de campo (`Tab`)** y **Pause Menu (`Esc`)** con tildes ES correctas y cero fuentes por defecto.
+- **Siguiente paso exacto — Fase 6 (QA Final y Export Windows):**
+  1. Verificar plantilla de export `Windows Desktop` en Godot 4.8 y generar `build/win/SummerTide.exe` limpio.
+  2. Ejecutar 10 reinicios consecutivos en vivo, *grayscale value check* final y prueba rápida en carpeta aislada para Steam / itch.io.

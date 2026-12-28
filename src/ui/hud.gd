@@ -38,6 +38,22 @@ func _ready() -> void:
 	clue_label.visible = false
 	prompt_label.visible = false
 
+	# Anti-AI-Slop hierarchy: Shippori Mincho for titles/diary, Noto Sans for HUD/subtitles
+	subtitle_panel.theme_type_variation = &"SubtitlePanel"
+	$Root/StatusPanel.theme_type_variation = &"HudPanel"
+	chapter_label.add_theme_font_override("font", UIThemeFactory.display_font())
+	chapter_label.add_theme_font_size_override("font_size", 20)
+	diary_title.add_theme_font_override("font", UIThemeFactory.display_font())
+	diary_title.add_theme_font_size_override("font_size", 26)
+	diary_body.add_theme_font_override("font", UIThemeFactory.serif_body_font())
+	diary_body.add_theme_font_size_override("font_size", 18)
+	finale_title.add_theme_font_override("font", UIThemeFactory.display_font())
+	finale_title.add_theme_font_size_override("font_size", 34)
+	finale_body.add_theme_font_override("font", UIThemeFactory.serif_body_font())
+	finale_body.add_theme_font_size_override("font_size", 18)
+	for btn: Button in [diary_prev_btn, diary_next_btn, diary_close_btn, finale_replay_btn]:
+		btn.mouse_entered.connect(AudioManager.play_ui_hover)
+
 	diary_prev_btn.pressed.connect(func() -> void: _flip_page(-1))
 	diary_next_btn.pressed.connect(func() -> void: _flip_page(1))
 	diary_close_btn.pressed.connect(_close_diary)

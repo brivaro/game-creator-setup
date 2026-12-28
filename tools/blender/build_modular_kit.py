@@ -100,6 +100,14 @@ def add_sphere(name, radius, loc, mat, scale=(1.0, 1.0, 1.0), segments=20, rings
     return obj
 
 
+def set_smooth_objects(names):
+    name_set = set(names)
+    for obj in bpy.data.objects:
+        if obj.type == "MESH" and obj.name in name_set:
+            for poly in obj.data.polygons:
+                poly.use_smooth = True
+
+
 def join_keep(keep_names=()):
     """Join all mesh objects except named runtime-referenced parts into 1 multi-material mesh.
     Cuts Godot draw calls dramatically while preserving material slots and animated/highlighted nodes."""
@@ -170,9 +178,10 @@ def build_red_mailbox(out_dir):
     red = make_material("Mat_Mailbox_Red", (0.78, 0.12, 0.10), roughness=0.38, metallic=0.35)
     dark = make_material("Mat_Mailbox_Slot", (0.06, 0.06, 0.07), roughness=0.6)
     add_cyl("Base", 0.27, 0.12, (0.0, 0.0, 0.06), dark)
-    add_cyl("Body", 0.22, 1.05, (0.0, 0.0, 0.64), red, verts=20)
-    add_sphere("DomeCap", 0.22, (0.0, 0.0, 1.16), red)
+    add_cyl("Body", 0.22, 1.05, (0.0, 0.0, 0.64), red, verts=28)
+    add_sphere("DomeCap", 0.22, (0.0, 0.0, 1.16), red, segments=28, rings=16)
     add_box("SlotFrame", (0.24, 0.08, 0.08), (0.0, -0.20, 0.96), dark, bevel=0.01)
+    set_smooth_objects(("Body", "DomeCap"))
     bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "japanese_mailbox_red.glb")
 
@@ -251,11 +260,12 @@ def build_convex_mirror(out_dir):
     pole = make_material("Mat_Mirror_Pole", (0.52, 0.54, 0.56), roughness=0.45, metallic=0.75)
     orange = make_material("Mat_Mirror_Rim", (0.90, 0.34, 0.08), roughness=0.40, metallic=0.15)
     glass = make_material("Mat_Mirror_Glass", (0.86, 0.91, 0.94), roughness=0.06, metallic=0.96)
-    add_cyl("Pole", 0.055, 2.65, (0.0, 0.0, 1.325), pole, verts=14)
+    add_cyl("Pole", 0.055, 2.65, (0.0, 0.0, 1.325), pole, verts=16)
     add_box("Bracket", (0.08, 0.22, 0.14), (0.0, -0.10, 2.38), pole, bevel=0.01)
-    add_cyl("Housing", 0.42, 0.10, (0.0, -0.22, 2.40), orange, verts=28, rot=(math.pi / 2.0, 0.0, 0.0))
-    add_sphere("ConvexFace", 0.37, (0.0, -0.23, 2.40), glass, scale=(1.0, 0.28, 1.0), segments=28, rings=14)
+    add_cyl("Housing", 0.42, 0.10, (0.0, -0.22, 2.40), orange, verts=36, rot=(math.pi / 2.0, 0.0, 0.0))
+    add_sphere("ConvexFace", 0.37, (0.0, -0.23, 2.40), glass, scale=(1.0, 0.28, 1.0), segments=48, rings=24)
     add_box("TopVisor", (0.56, 0.24, 0.04), (0.0, -0.28, 2.81), orange, bevel=0.008, rot=(math.radians(10), 0.0, 0.0))
+    set_smooth_objects(("Pole", "Housing", "ConvexFace"))
     bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "convex_mirror_corner.glb", keep_names=("ConvexFace",))
 
@@ -269,9 +279,10 @@ def build_furin_chime(out_dir):
     # Pivot rests at base of the vertical wooden hanger stand (optional modular prop)
     add_box("TopBeam", (0.36, 0.04, 0.04), (0.0, 0.0, 0.72), wood, bevel=0.005)
     add_cyl("UpperCord", 0.004, 0.12, (0.0, 0.0, 0.64), string_mat, verts=8)
-    add_sphere("GlassDome", 0.068, (0.0, 0.0, 0.54), glass, scale=(1.0, 1.0, 0.92), segments=20, rings=12)
+    add_sphere("GlassDome", 0.068, (0.0, 0.0, 0.54), glass, scale=(1.0, 1.0, 0.92), segments=28, rings=16)
     add_cyl("LowerCord", 0.003, 0.18, (0.0, 0.0, 0.40), string_mat, verts=8)
     add_box("TanzakuSlip", (0.065, 0.005, 0.28), (0.0, 0.0, 0.17), paper, bevel=0.0)
+    set_smooth_objects(("GlassDome",))
     bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "furin_chime.glb", keep_names=("GlassDome",))
 
@@ -413,13 +424,14 @@ def build_chochin_lantern(out_dir):
         emission=(1.0, 0.68, 0.28),
         emission_strength=1.1,
     )
-    add_cyl("RimBottom", 0.062, 0.022, (0.0, 0.0, 0.011), wood, verts=16)
-    add_sphere("PaperBody", 0.072, (0.0, 0.0, 0.105), paper, scale=(1.0, 1.0, 1.28), segments=20, rings=12)
+    add_cyl("RimBottom", 0.062, 0.022, (0.0, 0.0, 0.011), wood, verts=24)
+    add_sphere("PaperBody", 0.072, (0.0, 0.0, 0.105), paper, scale=(1.0, 1.0, 1.28), segments=32, rings=16)
     for rz in (0.055, 0.088, 0.122, 0.155):
         r_rib = 0.0735 if 0.08 < rz < 0.13 else 0.066
-        add_cyl(f"Rib_{rz}", r_rib, 0.008, (0.0, 0.0, rz), rib, verts=18)
-    add_cyl("RimTop", 0.062, 0.022, (0.0, 0.0, 0.198), wood, verts=16)
-    add_cyl("BailHandle", 0.006, 0.09, (0.0, 0.0, 0.245), wood, verts=8)
+        add_cyl(f"Rib_{rz}", r_rib, 0.008, (0.0, 0.0, rz), rib, verts=28)
+    add_cyl("RimTop", 0.062, 0.022, (0.0, 0.0, 0.198), wood, verts=24)
+    add_cyl("BailHandle", 0.006, 0.09, (0.0, 0.0, 0.245), wood, verts=10)
+    set_smooth_objects(("PaperBody", "RimBottom", "RimTop"))
     bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "chochin_lantern.glb", keep_names=("PaperBody",))
 
@@ -446,7 +458,8 @@ def build_anomaly_silhouette(out_dir):
     add_cyl("Neck", 0.055, 0.18, (0.0, -0.08, 1.98), body, verts=12, rot=(math.radians(14), 0.0, 0.0))
     add_sphere("Head", 0.145, (0.0, -0.11, 2.20), body, scale=(0.82, 0.92, 1.25), segments=18, rings=12)
     # Subtle inner cold cyan collar wisp for non-color-only silhouette cue in darkness
-    add_cyl("RimWisp", 0.11, 0.06, (0.0, -0.09, 2.02), rim, verts=14)
+    add_cyl("RimWisp", 0.11, 0.06, (0.0, -0.09, 2.02), rim, verts=16)
+    set_smooth_objects(("Torso", "Shoulders", "Neck", "Head", "LegL", "LegR", "ArmL", "ArmR"))
     bpy.ops.object.select_all(action="SELECT")
     export_selected_glb(out_dir, "anomaly_silhouette.glb")
 
@@ -503,6 +516,75 @@ def build_cedar_tree(out_dir):
     export_selected_glb(out_dir, "cedar_tree_stylized.glb")
 
 
+def build_mamachari_bike(out_dir):
+    clear_scene()
+    frame_mat = make_material("Mat_Bike_Frame", (0.24, 0.42, 0.48), roughness=0.38, metallic=0.35)
+    tire_mat = make_material("Mat_Bike_Tire", (0.08, 0.08, 0.09), roughness=0.88)
+    metal_mat = make_material("Mat_Bike_Metal", (0.68, 0.70, 0.72), roughness=0.32, metallic=0.82)
+    basket_mat = make_material("Mat_Bike_Basket", (0.32, 0.34, 0.36), roughness=0.52, metallic=0.65)
+    seat_mat = make_material("Mat_Bike_Seat", (0.22, 0.14, 0.10), roughness=0.78)
+
+    # Side-view along X, wheels resting flush on z=0 (wheel radius 0.33m)
+    wheel_r = 0.33
+    for wx in (-0.54, 0.54):
+        add_cyl(f"Tire_{wx}", wheel_r, 0.045, (wx, 0.0, wheel_r), tire_mat, verts=20, rot=(math.pi / 2.0, 0.0, 0.0))
+        add_cyl(f"Hub_{wx}", 0.04, 0.075, (wx, 0.0, wheel_r), metal_mat, verts=10, rot=(math.pi / 2.0, 0.0, 0.0))
+        add_cyl(f"Rim_{wx}", 0.25, 0.02, (wx, 0.0, wheel_r), metal_mat, verts=18, rot=(math.pi / 2.0, 0.0, 0.0))
+    # Frame tubes (low step-through mamachari silhouette)
+    add_cyl("SeatTube", 0.022, 0.62, (-0.12, 0.0, 0.60), frame_mat, verts=10, rot=(0.0, math.radians(-16), 0.0))
+    add_cyl("DownTube", 0.022, 0.64, (0.14, 0.0, 0.52), frame_mat, verts=10, rot=(0.0, math.radians(52), 0.0))
+    add_cyl("Fork", 0.020, 0.68, (0.44, 0.0, 0.64), frame_mat, verts=10, rot=(0.0, math.radians(-16), 0.0))
+    add_cyl("StayRear", 0.016, 0.54, (-0.33, 0.0, 0.36), frame_mat, verts=8, rot=(0.0, math.radians(80), 0.0))
+    # Saddle, handlebars, front basket, rear rack
+    add_box("Saddle", (0.24, 0.16, 0.06), (-0.21, 0.0, 0.90), seat_mat, bevel=0.018)
+    add_cyl("Handlebar", 0.018, 0.54, (0.36, 0.0, 1.02), metal_mat, verts=10, rot=(math.pi / 2.0, 0.0, 0.0))
+    add_box("Basket", (0.24, 0.34, 0.24), (0.50, 0.0, 0.88), basket_mat, bevel=0.015)
+    add_box("RearRack", (0.38, 0.16, 0.03), (-0.48, 0.0, 0.70), metal_mat, bevel=0.008)
+    export_selected_glb(out_dir, "mamachari_bike.glb")
+
+
+def build_noren_curtain(out_dir):
+    clear_scene()
+    indigo = make_material("Mat_Noren_Indigo", (0.14, 0.20, 0.38), roughness=0.92)
+    hem = make_material("Mat_Noren_Hem", (0.86, 0.82, 0.74), roughness=0.90)
+    bamboo = make_material("Mat_Noren_Bamboo", (0.44, 0.32, 0.18), roughness=0.72)
+    # 3-panel split doorway curtain (~1.6m wide, pivot at bottom edge offset so mounted at y=1.35)
+    add_cyl("Rod", 0.022, 1.78, (0.0, 0.0, 0.86), bamboo, verts=12, rot=(0.0, math.pi / 2.0, 0.0))
+    for i, px in enumerate((-0.52, 0.0, 0.52)):
+        add_box(f"Panel_{i}", (0.46, 0.025, 0.82), (px, 0.0, 0.44), indigo, bevel=0.004)
+        add_box(f"Band_{i}", (0.32, 0.032, 0.09), (px, 0.0, 0.16), hem, bevel=0.002)
+    export_selected_glb(out_dir, "noren_curtain.glb")
+
+
+def build_higanbana_cluster(out_dir):
+    clear_scene()
+    stem = make_material("Mat_Higanbana_Stem", (0.16, 0.32, 0.14), roughness=0.82)
+    petal = make_material(
+        "Mat_Higanbana_Red",
+        (0.84, 0.10, 0.12),
+        roughness=0.58,
+        emission=(0.35, 0.03, 0.03),
+        emission_strength=0.25,
+    )
+    # 5 crimson spider-lily stems fanning slightly for stair edges (env_03)
+    specs = [
+        (0.0, 0.0, 0.52, 0.0),
+        (-0.18, 0.08, 0.44, 0.18),
+        (0.17, -0.06, 0.47, -0.15),
+        (-0.08, -0.16, 0.38, 0.12),
+        (0.12, 0.16, 0.41, -0.20),
+    ]
+    for i, (x, y, h, tilt) in enumerate(specs):
+        add_cyl(f"Stem_{i}", 0.010, h, (x, y, h * 0.5), stem, verts=6, rot=(tilt * 0.6, tilt, 0.0))
+        top_z = h
+        for p_i in range(5):
+            ang = p_i * (2.0 * math.pi / 5.0) + i * 0.5
+            px = x + math.cos(ang) * 0.065
+            py = y + math.sin(ang) * 0.065
+            add_box(f"Petal_{i}_{p_i}", (0.11, 0.018, 0.025), (px, py, top_z + 0.02), petal, bevel=0.0, rot=(0.0, math.radians(-22), ang))
+    export_selected_glb(out_dir, "higanbana_cluster.glb")
+
+
 BUILDERS = {
     "torii_gate": build_torii,
     "stone_lantern_toro": build_stone_lantern,
@@ -520,6 +602,9 @@ BUILDERS = {
     "anomaly_silhouette": build_anomaly_silhouette,
     "kawara_house_module": build_kawara_house,
     "cedar_tree_stylized": build_cedar_tree,
+    "mamachari_bike": build_mamachari_bike,
+    "noren_curtain": build_noren_curtain,
+    "higanbana_cluster": build_higanbana_cluster,
 }
 
 
