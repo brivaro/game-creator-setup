@@ -1,59 +1,89 @@
 # DOCUMENTO 2 — `02_HERRAMIENTAS_SKILLS_Y_CONFIG_2026.md`
-## Ecosistema actual (Dic 2026): qué instalar, configurar y qué Skills dar a tus agentes
+## Ecosistema actual (Diciembre 2026): modelos, skills, MCPs y herramientas de producción
 
-### 2.1. Modelos y agentes de código líderes en diciembre de 2026
-- **Claude Code (Terminal/IDE):** Principal referente para proyectos complejos multiarchivo; con **Claude Opus 5.6** y **Sonnet 5.6** (lanzados en dic 2026, 1M de contexto y razonamiento/visión espacial muy mejorados para 3D, simulaciones y depuración visual). *Truco de coste:* usa Opus 5.6 para arquitectura, shaders y diseño espacial; Sonnet 5.6 para volumen y refactorizaciones.
-- **OpenAI Codex CLI (Rust, Apache-2.0) / Codex Cloud:** Muy eficiente en tokens y potente en ejecución autónoma prolongada (con modelos GPT-6 Sol/Luna).
-- **Cursor (IDE visual basado en VS Code) / Google Antigravity (IDE multiagente que sustituyó a Gemini CLI / Code Assist en junio 2026):** Excelentes si prefieres interfaz visual o lanzar agentes en paralelo.
+---
 
-### 2.2. Los mejores repositorios de Skills para Agentes de Videojuegos
-Un **Skill** es una carpeta con un `SKILL.md` (formato abierto compatible con Claude Code, Codex, Cursor, Copilot, Antigravity/Gemini CLI, Kiro) que se carga solo cuando hace falta (**divulgación progresiva**) para no ensuciar el contexto.
+### 2.1. Modelos y agentes de código líderes (Dic 2026)
 
-| Repo / Skill | Para qué sirve | Cómo instalarlo / usarlo |
+| Agente / Plataforma | Modelos actuales (Dic 2026) | Cuándo elegirlo para videojuegos |
 |---|---|---|
-| **`gamedev-skills/awesome-gamedev-agent-skills`** *(tu link 1)* | **Imprescindible.** 82 skills en 12 motores (Godot 4.8, Unity 6.3/6.7 LTS, Unreal 5.9, Three.js r187, Phaser 4.3, PixiJS 8.23, Bevy 0.20, Roblox, Defold, etc.) + **`router`** automático + **`game-loop`** (construye, juega, itera y guarda un diario para retomar sesiones). | `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` y añade a tu `CLAUDE.md`/`AGENTS.md`: *"For any game-development task, load the `router` skill first and follow the skill it points to."* |
-| **`vercel-labs/skills` → `find-skills`** *(tu link 2)* | Meta-skill buscador del ecosistema `skills.sh`. Permite al agente buscar, **verificar seguridad/estrellas/descargas** e instalar skills nuevos. | `npx skills add vercel-labs/skills --skill find-skills` (y luego `npx skills find [tema]`). |
-| **`Donchitos/Claude-Code-Game-Studios`** | 49 agentes y 75 skills que simulan un estudio entero (director creativo, diseño, arte, QA, productor). **Ojo:** genial para juegos medianos/grandes estructurados; excesivo si solo quieres prototipar rápido 1 mecánica. | `git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git mi-juego`. |
-| **`EL4CTEO/blender-skills`** y **`majidmanzarpour/blender-game-skills`** | Flujos profesionales de Blender (5.2+/5.3+ o 4.2+): modelado, UVs, PBR, baking, rigging, animación, exportación GLB/FBX y QA medido contra referencias. | `npx skills add majidmanzarpour/blender-game-skills --skill blender-image-to-3d -a claude-code` o `npx @el4cteo/blender-skills`. |
+| **Claude Code** (Terminal / Desktop / IDE) | **Claude Opus 5.6** ($4/$20 MTok, 1M ctx, 128K out — lanzado 21 dic 2026), **Sonnet 5.6** ($2/$10 — nuevo estándar diario rápido), **Fable 5.2** ($8/$40 — razonamiento largo extremo) y **Haiku 5.5**. | Referente principal multiarchivo. Opus 5.6 dio un gran salto en **visión espacial, 3D y simulaciones** (incluye artefactos *Claude 3D Builds*). Usa Opus/Fable para arquitectura, físicas y shaders; Sonnet 5.6 para volumen y refactors. |
+| **OpenAI Codex CLI / App / Cloud** (Rust, Apache-2.0) | **GPT-6.3 Astra** (lanzado 11 dic 2026; soporte de **audio y vídeo** y **Persistent Mode** para tareas de horas) + flag `--effort` en `codex exec` / `codex review`. | Muy robusto en ejecución sandbox autónoma larga (`codex -m gpt-6.3-astra`), *code review* automatizado y tiene **plugin oficial de Unity con 31 skills**. |
+| **Google Antigravity** (Desktop App, IDE, CLI con ACP, 6 extensiones de IDE) | **Gemini 4 Carbon** (horizonte largo), **Gemini 4 Neon** (planificación) y **Gemini 4 Hydrogen** (ejecución 2.5× rápida) + *Orchestrator* y flotas `/swarm` / `/teamwork`. | Genial si quieres enrutamiento dinámico de modelos, edición visual en IDE (VS Code, JetBrains, Xcode, Zed, etc.) y trabajo en paralelo con subagentes. |
+| **Cursor / OpenCode / DeepSeek TUI / Windsurf** | Multi-modelo (Opus 5.6, Astra, Gemini 4, DeepSeek V4.1, etc.). | Cursor destaca en inspección visual rápida y diffs inline; todos leen el estándar abierto `SKILL.md` y MCP. |
 
-**Niveles de `Game Loop` de `awesome-gamedev-agent-skills`** (útil en tus prompts):
-- `Quick Play` (≤3 pasadas): dejar controles y reintento clavados.
-- `Arcade` *(por defecto, ≤8 pasadas)*: ajustar reto, arte y sonido.
-- `Overdrive` (≤16 pasadas): rutas, cámaras y ritmo.
-- `Insane` (≤32 pasadas): pulido de *late-game* y optimización.
-- `Ultra` (sin límite — pon SIEMPRE límite de horas o pasadas para no quemar tokens). Se combina con `/goal` en sesiones largas.
+---
 
-> **Seguridad de Skills:** Un Skill tiene los mismos permisos que el agente que lo ejecuta. Revisa siempre el `SKILL.md` y sus scripts antes de instalar nada de autores desconocidos. Prioriza repos auditados con >1K instalaciones / estrellas.
+### 2.2. Repositorios y Plugins de Skills imprescindibles (Dic 2026)
 
-### 2.3. Qué instalar en tu ordenador para que la IA **interactúe directamente** con cada motor (MCP + CLI)
+Un **Skill** es una carpeta con `SKILL.md` (compatible con Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini CLI, OpenCode) que usa **carga progresiva** para no saturar la ventana de contexto.
 
-#### Prerrequisitos base universales (instalar una sola vez)
-1. **Git** (en Windows, Git para Windows te da también Git Bash para ejecutar hooks).
-2. **Node.js 22+ LTS** (para `npx skills`, servidores MCP en JS/TS, Vite y juegos web).
-3. **Python 3.10+ y `uv`** (`curl -LsSf https://astral.sh/uv/install.sh | sh` o en Windows PowerShell: `irm https://astral.sh/uv/install.ps1 | iex`). **Muchísimos fallos de MCP vienen de no tener `uv` instalado**.
-4. **Google Chrome o Chromium** (para que el agente abra, juegue y haga capturas de juegos web con Playwright).
-5. **Tu agente CLI** (ej. Claude Code, Codex CLI) + carpeta del proyecto en disco local (**desactiva OneDrive/Dropbox** en esa carpeta para evitar bloqueos y cuelgues de MCP).
+| Repo / Plugin | Qué incluye | Instalación exacta |
+|---|---|---|
+| **`gamedev-skills/awesome-gamedev-agent-skills` v3.1.0** *(Apache-2.0)* | **82 skills en 12 motores** (Godot 4.8, Unity 6.7/6.3 LTS, Unreal 5.9, Three.js r187+, Phaser 4.3, PixiJS 8.23, Bevy 0.20, Defold 1.14, Roblox, etc.) + **`router`** automático + **`game-loop`** (reanudable por diario) + **`game-docs`** (GDD modular y validador `check_docs.py`). | `npx skills add gamedev-skills/awesome-gamedev-agent-skills -y` + añadir la línea del `router` en `CLAUDE.md`/`AGENTS.md`/`GEMINI.md`. |
+| **Plugin Oficial de Unity** *(Sept 2026, gratis)* | **29 skills en Claude Code** / **31 skills en Codex** escritos por los propios equipos de Unity (URP Render Graph, Shader Graph, UI Toolkit, 2D Pixel-Perfect/Tilemaps, Audio Mixers, Multiplayer, Localization, LevelPlay/IAP) + Unity CLI. | Claude Code: `/plugin marketplace add Unity-Technologies/unity-agent-plugin` → `/plugin install unity@unity-agent-plugin`. |
+| **Skills especializados de Unreal Engine 5.8 / 5.9** | **`ehartye/agent-unreal`** (UE 5.8/C++/UEFN) y skills UE 5.9 verificados contra Epic (`ue-release-overview`, `nanite-geometry`, `lumen-lighting`, `megalights-shadows`, `substrate-materials`, `shader-compilation-pso`, `tsr-upscaling-post`, `animation-systems`, `metahuman-characters`, `niagara-vfx`) que evitan que la IA use cvars/APIs obsoletas. | Instalar como skill en `.claude/skills/` o vía repo correspondiente (iniciar siempre por `ue-release-overview`). |
+| **`nexu-io/opengame`** *(Apache-2.0)* | **100+ plantillas jugables** + *One-Click Remix/Re-style* + 18 manuales de 3C, animación, audio, playable ads y QA. | `npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame` (o `--skill openmotion-game`). |
+| **`vercel-labs/skills` → `find-skills`** | Buscador en **`skills.sh`** (>1.7M skills). Audita instalaciones, estrellas, autor y seguridad. | `npx skills add vercel-labs/skills --skill find-skills` |
+| **`EL4CTEO/blender-skills` & `majidmanzarpour/blender-game-skills`** | **28 skills + 45 herramientas headless** para Blender 5.2 LTS / 5.3 (modelado, UVs, PBR, baking, rigging, animación, exportación GLB/FBX y QA contra referencias). | Claude Code: `/plugin marketplace add EL4CTEO/blender-skills` → `/plugin install blender-agent-skills@blender-agent-skills` (Codex: `codex plugin marketplace add EL4CTEO/blender-skills`). |
+| **`Donchitos/Claude-Code-Game-Studios`** | 49 agentes y 75 skills que simulan un estudio completo (diseño, arte, QA, productor). *Útil para proyectos medianos/grandes estructurados; excesivo para prototipos rápidos.* | `git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git mi-juego` |
 
-#### Configuración por motor
+**Niveles de esfuerzo de `Game Loop` (`awesome-gamedev-agent-skills`):**
+`Quick Play` (≤3 pasadas, controles y reintento) · `Arcade` *(default, ≤8 pasadas, reto+arte+sonido)* · `Overdrive` (≤16, rutas/cámaras/ritmo) · `Insane` (≤32, *late-game* y rendimiento) · `Ultra` (sin límite — **pon siempre tope de horas o pasadas** y usa `/goal` para sesiones largas).
 
-| Motor / Herramienta | Versión actual (Dic 2026) | Qué instalar y activar para conectar la IA (MCP) | Notas clave |
+> **Seguridad al instalar Skills:** Un skill ejecuta con los permisos de tu agente. Revisa `SKILL.md` y sus scripts antes de instalar de desconocidos, prioriza >1K instalaciones / fuentes oficiales y **trabaja siempre en rama Git con commits frecuentes**.
+
+---
+
+### 2.3. Prerrequisitos e instalación local para que la IA opere tus motores (MCP + CLI)
+
+#### Base universal (instalar una vez en tu PC)
+1. **Git** (en Windows incluye Git Bash, necesario para muchos hooks).
+2. **Node.js 22+ LTS** (`npx skills`, Vite, servidores MCP JS/TS, OpenGame).
+3. **Python 3.10+ y `uv`** (`curl -LsSf https://astral.sh/uv/install.sh | sh` | Windows PowerShell: `irm https://astral.sh/uv/install.ps1 | iex`). *El 80% de fallos de MCP en Blender/Godot se deben a no tener `uv` en el `PATH`.*
+4. **Google Chrome / Chromium** (para pruebas automáticas de navegador con Playwright).
+5. **Carpeta local sin sincronización cloud** (evita OneDrive/Dropbox/iCloud en carpetas de motores: bloquean `.uid`, `Library/` o sockets MCP).
+
+#### Conexión exacta por motor y herramienta (Dic 2026)
+
+| Motor / App | Versión actual (Dic 2026) | Cómo conectar a la IA (MCP / CLI) | Novedades y advertencias críticas |
 |---|---|---|---|
-| **Godot Engine** | **Godot 4.8 stable** (10 dic 2026) *(si usas C#, instala **.NET 10 SDK**)* | **Opción A (recomendada, editor vivo):** plugin MIT **`hi-godot/godot-ai` v4** (desde la Asset Store de Godot → activar en *Project Settings → Plugins* → elegir tu cliente en el panel). Requiere `uv` y Godot 4.7+.<br>**Opción B (universal/headless):** **`Coding-Solo/godot-mcp`** (`@coding-solo/godot-mcp`) con variable `GODOT_PATH` apuntando al ejecutable. | Godot 4.8 trae **Jolt Physics por defecto**, **Trail3D**, **Texture Streaming** (Forward+/Mobile), **screen-space contact shadows**, **multi-bounce AO** y pruebas `godot --headless`. |
-| **Unreal Engine** | **UE 5.8 / 5.9** | **Oficial de Epic (integrado desde UE 5.8):** *Edit → Plugins* → activar **Unreal MCP** y **All Toolsets** → reiniciar. En *Editor Preferences → Model Context Protocol* activar **Auto Start Server** (ruta `/mcp`, puerto `8000`).<br>Conectar Claude Code: `claude mcp add --scope user --transport http unreal-engine http://127.0.0.1:8000/mcp`. | Para Claude Desktop usa `mcp-remote@latest --transport http-only --protocol auto`. Requiere buena GPU/RAM y compilar con C++ / Visual Studio 2022/2026 si usas código nativo. |
-| **Unity** | **Unity 6.3 LTS / 6.7 LTS** | **Oficial (gratis):** en Unity 6+, usa el **servidor MCP oficial vía Unity CLI** (sustituye al antiguo integrado en AI Assistant).<br>**Alternativa open-source:** **`CoplayDev/unity-mcp`** (especialmente si estás en Unity 2021/2022) o `IvanMurzak/Unity-MCP`. | Revisa la disciplina `.meta`/GUID: **nunca borres ni muevas assets fuera de Unity** sin mover su `.meta`. |
-| **Blender** | **Blender 4.2+ / 5.2 LTS / 5.3** | **Opción oficial:** **Blender Lab MCP** (verificado en el directorio de Claude Desktop/Code).<br>**Opción comunidad:** **`ahujasid/blender-mcp`** (además permite traer assets CC0 de Poly Haven, buscar en Sketchfab y llamar a Rodin/Hunyuan3D). | **¡Guarda siempre tu `.blend` antes!** Ambos servidores ejecutan Python arbitrario (`bpy`). Solo uses uno a la vez. |
-| **Web 2D / 3D** | **Three.js r187**, **Phaser 4.3**, **PixiJS 8.23**, **Rapier** (WASM) | `npm` + **Vite** + **TypeScript** + **Playwright** (o el skill `web-game-playtest` de `awesome-gamedev-agent-skills`). | **No necesita motor pesado.** La IA escribe, compila, abre en navegador, pulsa teclas y saca capturas en segundos. |
+| **Godot Engine** | **Godot 4.8 stable** (10 dic 2026; si usas C#, requiere **.NET 10 SDK**) | **Opción A — Editor vivo + Playtest visual (`hi-godot/godot-ai` v4.6.2+, MIT):** requiere Godot 4.7+ y `uv`. Instálalo desde el tab **Asset Store** de Godot → *Project Settings → Plugins* → abre el dock *Godot AI → Clients & Tools* y pulsa *Configure* para Claude/Codex/Antigravity (46–47 herramientas: árbol vivo, scripts, capturas y envío de teclas).<br>**Opción B — Headless CLI (`Coding-Solo/godot-mcp`, MIT):** cualquier Godot 4.x (`claude mcp add godot -- npx @coding-solo/godot-mcp` con `GODOT_PATH`; mejor compilar desde GitHub porque npm 0.1.1 va atrasado).<br>**Opción C — Sin Node (`yurineko73/Godot-MCP-Native`):** puro GDScript. | **Sin MCP oficial** de Godot Foundation. `godot-ai` usa token local y telemetría activada por defecto (puedes apagarla). Verifica scripts sin editor con `godot --headless --path . --check-only --script ...`. Godot 4.8 trae **Jolt Physics por defecto** (desde 4.6), **`Trail3D`**, **Texture Streaming** (Forward+/Mobile), **screen-space contact shadows**, **multi-bounce AO**, **decals en Web/Compatibility** y edición 2D/UI en *Game View*. |
+| **Unreal Engine** | **UE 5.9** (10 dic 2026) / UE 5.8 | **Oficial integrado:** En **UE 5.9**, **Unreal MCP** arranca automáticamente con el editor en `http://127.0.0.1:8000/mcp` y mantiene sesiones tras reinicios. En UE 5.8 activa *Unreal MCP + All Toolsets* y *Auto Start Server*.<br>**Dentro del editor:** usa el nuevo panel **Unreal Assistant** para correr Claude Code, Codex, Cursor u OpenCode directamente.<br>Conectar Claude Code externo: `claude mcp add --scope user --transport http unreal-engine http://127.0.0.1:8000/mcp` (Codex usa `.codex/config.toml` generado por el editor). | Para UE 5.0–5.7 usa **`Ue-mcp`** o **`EngineWire`** (MIT). UE 5.9 añade **Unreal Canvas** (concept art, imagen/vídeo/mallas 3D con GPU ≥8 GB), **target Web**, Python 3.13.17 expandido (MetaSounds, PCG, Niagara, Sequencer, MetaHuman Animator) y *Agent-driven* Animator. |
+| **Unity** | **Unity 6.7 LTS** (9 dic 2026) / 6.3 LTS | **Oficial (gratis, recomendado 6+):** usa **Unity CLI** (`unity pipeline install` + `unity mcp configure <cliente>`) junto al **Plugin Oficial (29/31 skills)**. Las llamadas directas `unity command` y `unity eval` son más rápidas y gastan menos tokens que MCP.<br>**Alternativa open-source (2021.3–6.x):** **`CoplayDev/unity-mcp`** (MIT). | ⚠️ **No mezcles `com.unity.ai.assistant` (ya deprecado para MCP) con `CoplayDev/unity-mcp`**: causan conflictos de `System.Collections.Immutable` y bloqueos en `AssetDatabase` en Unity 6.3–6.5. Nunca borres/muevas assets sin su `.meta`. |
+| **Blender** | **Blender 5.2 LTS / 5.3** (o 4.5 LTS) | **Oficial (`Blender Lab MCP` v1.0.3+, GPL-3.0):** Blender 5.1+, 26 tools, conector oficial en Claude; ideal para analizar escenas, nodos, batches y API Python.<br>**Comunidad (`ahujasid/mcp-for-blender`, antes `blender-mcp`, MIT):** `uvx mcp-for-blender`, permite inspeccionar viewport, importar CC0 (Poly Haven/ambientCG) y generar vía Tripo/Meshy/Rodin/Hunyuan/TRELLIS.2/World Labs Atlas. | **Guarda siempre tu `.blend` antes** (ejecuta Python `bpy` arbitrario; usa `BLENDER_MCP_SAFE_MODE=1` si quieres restricciones). No actives dos servidores a la vez. |
+| **Blockbench** *(Low-poly / Voxel)* | Desktop actual | **`jasonjgardner/blockbench-mcp-plugin`** (v1.10+, carga URL en *File → Plugins*) o **`sosadly/blockbench-mcp`** (86 tools con quality gates). | Permite a la IA crear cubos/mallas, pintar texturas pixel a pixel, hacer rigs, animar keyframes y tomar capturas de control. |
+| **Web 2D / 3D** | **Three.js r188** (21 dic 2026) · **Phaser 4.3** · **PixiJS 8.23** · **Rapier** | `npm` + **Vite** + **TS** + **`microsoft/playwright-mcp`** (`@playwright/mcp` para ver capturas, accesibilidad y testear teclado/ratón/táctil). | ⚠️ **En Three.js r188** usa `WebGPURenderer` + TSL (`LOD.transition`, `GPUTimer`), pero **NO importes `GTAOPass`, `SSAOPass`, `SSRPass` ni `Water2`** (eliminados sin aviso en r188). |
+| **Docs & Contexto** | Siempre actualizado | **`upstash/context7`** (`@upstash/context7-mcp`). | Evita alucinaciones trayendo la documentación exacta de la versión instalada de Godot/Three.js/Phaser/Unity. |
 
-### 2.4. Herramientas especializadas de Assets, Animación, VFX y Audio (Dic 2026)
-La IA de código **no genera buenas mallas complejas ni audio final por sí sola**; combínala con estas herramientas:
-- **Modelos 3D (IA → juego):**
-  - **Tripo AI:** la mejor topología *quad* limpia (P2) y auto-rigging para personajes/NPCs.
-  - **Meshy:** ideal para *props* rápidos (fija siempre un ID de modelo explícito en pipelines).
-  - **Hyper3D Rodin:** mejor fidelidad para *hero assets* estáticos.
-  - **Ludo.ai / 3D AI Studio:** suites integradas con rigs nombrados por motor.
-  - **Blender MCP:** insuperable para **kits modulares, arquitectura *hard-surface* y limpieza** (escala real, pivote en la base, colisión simple, reducción de triángulos).
-  - *Regla de oro:* «generado» **no es** «game-ready». Pasa todo asset por presupuesto de polígonos, revisión de UVs, texturas a 1024-2048 px (salvo héroes) y licencia comercial. (Ojo: modelos locales como Hunyuan3D 2.1 tienen restricciones territoriales en la UE para uso comercial).
-- **Sprites 2D, Iconos, Tilesets y UI:** **Sprixen** (tiene MCP, genera kits enteros con estilo consistente), **PixelLab** (MCP, rey en pixel art), **Retro Diffusion**, **SpriteCook**.
-- **Animación 3D:** **Cascadeur** (animación asistida por física e IA para combate/arcos/contactos), **Mixamo** (librería rápida humanoide), **DeepMotion / Plask / Rokoko Video** (video-to-motion desde un vídeo grabado con el móvil).
-- **VFX:** **Effekseer** (3D multi-motor gratis), **ParticleFX Studio** (2D/pixel art con MCP y spritesheets), **Niagara** (UE5), **Trail3D + GPUParticles3D** (Godot 4.8).
-- **Audio y Música:** **ElevenLabs Sound Effects** (loops sin corte, licencia comercial en planes de pago, tiene servidor MCP), **Stable Audio** (licencia comercial para juegos incluso en plan gratuito), **Daydream** (música con tempo/tonalidad fijada, loops sin corte y *stems* para música adaptativa), **AIVA Pro** (copyright propio + MIDI). *Truco:* evita herramientas que no dejen descargar ni usar comercialmente en juegos (como Udio actualmente).
+---
+
+### 2.4. Herramientas de Assets, Mundos 3D, Animación, VFX y Audio (Dic 2026)
+
+La IA de código **no debe generar a mano mallas orgánicas complejas ni audio final**. Combínala con este pipeline especializado:
+
+* **Mundos 3D completos / Entornos explorables:**
+  * **World Labs Marble:** convierte texto, imágenes, panoramas, vídeo o un *blockout* en **Chisel** en entornos 3D espacialmente consistentes exportables como **Gaussian Splats** (hasta 2M de puntos) o mallas **GLB** para motores. (Three.js r186–r188 ya soporta `KHR_gaussian_splatting` glTF y `Gaussian Splat Lite v2`).
+* **Modelos y Props 3D:**
+  * **Tripo AI (v3.1 / P1 / H3.5):** excelente topología *quad* y opción **Tripo P1** para assets *low-poly* ligeros de juego + auto-rigging.
+  * **Hyper3D Rodin (Gen-2.5):** máxima fidelidad y PBR 4K en *hero assets* estáticos.
+  * **Meshy (7.1/7.5):** muy rápido para *props* y texturizado (*elige plan de pago para derechos comerciales; el gratis es CC-BY*).
+  * **Microsoft TRELLIS.2 (MIT):** open-source local/cloud que genera `.glb` con mapas PBR y uso comercial permitido. *(Ojo: Hunyuan3D 2.1 tiene restricción de licencia en la UE/Reino Unido; si lo usas, revisa Hunyuan 3.1 Pro alojado o usa TRELLIS.2/Tripo/Rodin)*.
+  * **Sloyd:** generación paramétrica limpia ideal para *props low-poly* optimizados.
+  * **Blockbench MCP / Blender MCP:** insustituibles para arquitectura modular, armas *hard-surface*, diorama voxel/low-poly y limpieza final (escala real 1u = 1m, pivote en la base, colisión simple, decimado de triángulos).
+* **Sprites 2D, Pixel Art, Tilesets y UI:**
+  * **PixelLab** (MCP oficial + extensión Aseprite + generador de VFX pixel art en spritesheet), **Sprixen** (`api.sprixen.com/v1/mcp`, bloqueo de estilo en todo el proyecto y exportación para Godot/Phaser/Unity), **Ludo.ai** (`mcp.ludo.ai/mcp`, spritesheets con 641 presets en 8 direcciones, tilesets de 16 tiles Godot/Tiled, *normal maps* pixel-accurate), **Retro Diffusion**, **Mable MCP** (`studio.mable.gg/mcp` — además de sprites/VFX/audio, publica juegos HTML5 con analíticas de retención >30s).
+* **Animación 3D:**
+  * **Cascadeur 2026.1:** animación asistida por IA y física (AutoPosing, AutoPhysics, Root Motion tool, limpieza de penetraciones, cuadrúpedos, LiveLink con UE5). **Ojo:** el plan gratuito solo exporta `.casc`; para exportar FBX/USD comercialmente hace falta Indie/Pro (*rent-to-own* anual).
+  * **Reallusion AccuRig + Adobe Mixamo:** auto-rigging humanoide gratuito y librerías rápidas de locomoción.
+  * **Motorica:** síntesis de locomoción reactiva multi-estilo sin *foot sliding*.
+  * **Video-to-Mocap sin traje:** **DeepMotion**, **Plask**, **Rokoko Video**, **Autodesk Flow Studio**.
+* **VFX:**
+  * **Effekseer 1.7/1.8** (`effekseer/EffekseerForGodot4` + skill `effekseer-vfx`), **ParticleFX Studio MCP** (`mcp.particlefx.studio/mcp` — efectos 2D listos para `SpriteFrames` de Godot 4, Phaser o Unity), **Niagara** (UE 5.9), **`Trail3D` + `GPUParticles3D`** (Godot 4.8).
+* **Audio, Voces y Música:**
+  * **ElevenLabs MCP** (`elevenlabs/elevenlabs-mcp` — Voice Design v4, Eleven Music v2 con BPM/tonalidad/intensidad por tiempos, y SFX hasta 30 s libres de regalías en planes de pago).
+  * **Daydream MCP:** música adaptativa por *stems*, tempo/tonalidad fijos, loops sin corte + SFX hasta 30 s.
+  * **GameSFX MCP** (`gamesfx.dev/mcp`): biblioteca + generador comercial gratuito para juegos.
+  * **Stable Audio Open:** generación local hasta 47 s.
+
+> **Nota legal (Steam / Tiendas 2026):** Las ayudas de programación con IA no suelen requerir aviso especial, pero **los assets visuales/sonoros pre-generados por IA que empaquetas en el juego final sí exigen transparencia en Steam** y licencias comerciales limpias (evita outputs *free/CC-BY* o con restricciones regionales en juegos de pago).
