@@ -1,48 +1,76 @@
-# 03 — 3C (Cámara, Personaje, Controles), Diario y Game Feel
+# 03 — Controles, cámara y mecánicas
 
-## 1. Sensación Física: 1.ª Persona Pesada y Táctica
-Queremos **presencia corporal real** (no una cámara flotante de *walking sim* ni un movimiento torpe):
-- Aceleración e inercia amortiguadas (se nota el arranque y el frenado al caminar).
-- **Cadencia en escaleras:** velocidad y ritmo de paso ligeramente distintos al subir/bajar escaleras empinadas.
-- **Agacharse (`C`/`Ctrl`)** reduce ruido de pasos y silueta frente a amenazas; **trote corto (`Shift`)** gasta estamina en calles/escaleras y eleva el ruido.
-- **Asomarse (`Q`/`E`)** inclina cámara + cuerpo ~15° para espiar esquinas, espejos convexos y patios sin exponerse.
-- **Enfocar / Zoom (`Clic derecho`)** cierra FOV ligeramente para leer señales japonesas, campanas o detalles lejanos.
+## Controles
 
-## 2. Mapa de Controles (Sin conflictos + Mando completo)
-| Acción | Teclado / Ratón | Mando (Xbox/PS) | Accesibilidad |
-|---|---|---|---|
-| Moverse | `WASD` | Stick Izq. | Deadzone ajustable |
-| Mirar | Ratón | Stick Der. | Sensibilidad + Invertir Y |
-| Asomarse (Lean izq./der.) | `Q` / `E` | `LB` / `RB` | Hold / Toggle |
-| Interactuar / Examinar | `Clic izquierdo` | `A` / Cruz | — |
-| Enfocar / Zoom | `Clic derecho` | `LT` / `L2` | Hold / Toggle |
-| Farolillo cálido (on/off) | `F` | `X` / Cuadrado | — |
-| Diario / Carta del familiar | `Tab` | `Y` / Triángulo | — |
-| Agacharse (sigilo) | `C` o `Ctrl` | `B` / Círculo | Hold / Toggle |
-| Trote corto | `Shift` | `L3` | Hold / Toggle |
-| Pausa | `Esc` | `Start` / Menu | — |
-| Debug Dev *(solo dev)* | `F3` | — | — |
+| Acción | Teclado y ratón | Mando |
+|---|---|---|
+| Andar y mirar | `WASD`, ratón | Sticks |
+| Correr | `Mayús` | `L3` |
+| Agacharse | `C` o `Ctrl` | `B` |
+| Asomarse | `Q`, `E` | `LB`, `RB` |
+| Tocar, coger, leer, montar y bajar | Clic izquierdo | `A` |
+| Fijar la vista | Clic derecho | `LT` |
+| Farolillo | `F` | `X` |
+| Dejar el farolillo en el suelo | `G` | Cruceta izquierda |
+| Lanzar piedra | `R` | Cruceta abajo |
+| Silbato, o timbre en la bici | `V` | Cruceta arriba |
+| Cuaderno | `Tab` | `Y` |
+| Pausa | `Esc` | `Start` |
+| Panel de desarrollo | `F3` | |
 
-## 3. El Diario / Carta (UI Diegética Principal)
-- Es un objeto físico sostenido en mano (baja la mirada o ábrelo con `Tab` en tiempo real; nunca pausa bruscamente si estás bajo peligro nocturno — aunque sí existe opción accesible de ralentización leve en ajustes si fuera necesario).
-- Contiene: **la carta inicial del familiar**, **mapa dibujado a mano**, **postales/bocetos antiguos** para comparar con el entorno real y **notas recolectadas**.
-- **Mecánica de contraste:** algunas páginas muestran el pueblo *como era antes*; cuando algo difiere al anochecer (un símbolo ausente, un farol de más, una hora equivocada), el protagonista reacciona con un breve monólogo interno y se desbloquea una pista/paso.
+Agacharse, asomarse y correr se pueden mantener o alternar.
 
-## 4. El Farolillo Cálido (`F`) y Tensión de Sigilo
-- **Función estética:** fuente de luz *practical* cálida (`~2700K`), radio corto y caída cuadrática suave para conservar la atmósfera nocturna (jamás un foco LED plano).
-- **Función táctica (riesgo-recompensa):** llevarlo encendido ilumina cerraduras, notas y suelos mojados, pero **duplica la distancia a la que te detecta la amenaza puntual** en Cap. 4 y Cap. 5. Apagarlo te funde con la sombra y baja el pulso, dejándote guiarte solo por farolas fijas y sonidos.
+## Cuerpo
 
-## 5. Valores Iniciales de Tuning (`res://config/tuning.gd`)
-*(Ajustables en tiempo real con `F3`; nunca hardcodeados en scripts.)*
-- `walk_speed_mps = 2.6` · `crouch_speed_mps = 1.35` · `sprint_speed_mps = 4.4`
-- `accel_rate = 7.5` · `decel_rate = 9.0` · `stair_speed_mult = 0.82`
-- `camera_fov_base = 70.0` · `camera_fov_focus = 50.0` · `camera_fov_sprint_kick = 3.0`
-- `lean_angle_deg = 15.0` · `lean_offset_m = 0.35` · `lean_smooth = 10.0`
-- `head_bob_amplitude = 0.035` *(multiplicado por slider accesibilidad 0.0–1.0)*
-- `lantern_energy = 1.6` · `lantern_range_m = 6.5` · `lantern_stealth_mult = 2.1`
-- `interact_ray_m = 2.6` · `crouch_height_m = 1.05` · `stand_height_m = 1.72`
-- `screen_shake_max = 0.04` *(multiplicado por slider 0.0–1.0)*
+Andar pesa: arranca y frena con inercia, baja el ritmo en las escaleras, la cámara se balancea poco y todo se puede reducir en ajustes. Los números están en `config/tuning.gd` y se cambian en vivo con `F3`.
 
-## 6. Feedback (*Juice* Diegético)
-- **Pasos por superficie:** Raycast/área inferior detecta `asfalto`, `adoquin`, `grava_via`, `madera_hueca`, `metal_estacion`, `agua_somera` → **3+ variantes SFX** con ±5–12% *pitch/volume*, más micro-ondulación en el agua y polvo sutil en grava.
-- **Acciones:** pasar página del diario (animación + sonido de papel), expendedora (moneda + mecánico + lata rodando + neón), campanas `furin` (oscilación física + tintineo cristal), estado de peligro puntual (respiración del protagonista + leve viñeta y caída grave en `Ambience`, nunca *jump-scare* estridente).
+| Valor | Ahora | Para qué |
+|---|---|---|
+| Andar, agachado, correr | 2,6 · 1,35 · 4,4 m/s | El Revisor persigue a 3,1: corriendo se le deja atrás, andando no |
+| Campo de visión | 70°, 50° al fijar la vista | |
+| Farolillo | 9,5 m de alcance | Multiplica por 2,1 la distancia a la que te ve |
+| Alcance de la mano | 2,6 m | |
+| Bici | 4,6 m/s | Como correr, sin cansarse. No más, para no saltarse los detalles |
+| Vagoneta | 5,4 m/s, tarda en arrancar | Él corre a 4,9 detrás del ruido: el susto está en los primeros metros |
+
+## Mecánicas, en el orden en que se aprenden
+
+1. **Mirar y tocar**, sentado en el tren, sin instrucciones.
+2. **Comparar con el cuaderno.** La lámina enseña el sitio como era. En seis lugares falta un objeto: se toca el hueco y vuelve un recuerdo.
+3. **Contar y ordenar.** Relojes, ruedas con números, palancas y campanas.
+4. **Montar en bici**, de la estación al mirador. Va a donde miras, tiene timbre y se queda donde la dejas. En el mirador hay que seguir a pie, pero se puede volver con ella a explorar los arrozales.
+5. **Usar la moneda** en el telescopio.
+6. **Esconderse sin luz**, en el baño público. La primera vez que comparte sitio contigo: ronda en círculo, el vapor te tapa agachado y una radio lo distrae.
+7. **El farolillo**, a mitad de partida, en casa de Mio. Al cogerlo, él entra. Hay que apagarlo, meterse en el armario y verlo registrar el cuarto.
+8. **Encender para salir.** En el laberinto hay que prender tres faroles y cada uno le dice dónde estás.
+9. **Distraer.** Las piedras lo mandan a mirar el ruido, pero a la tercera ya mira de dónde vienen. El silbato de Mio lo pone firme cuatro segundos y medio, y después viene hacia ti. El amuleto te salva una vez. El farolillo en el suelo es el mejor cebo: va a apagarlo, y mientras tanto tú estás a oscuras.
+10. **Pasar agachado.** Las cuerdas con carracas de bambú suenan si las cruzas de pie.
+11. **Llevarlo a su sitio.** En el túnel, una barrera se abre solo si él se detiene en su marca. Una piedra lo lleva; el silbato lo para. Tú esperas en un hueco, a metro y medio.
+12. **Huir en vagoneta.** Corre más que él, pero hace un ruido enorme.
+13. **Elegir**, con un gesto, al final. Con los seis recuerdos aparece una tercera opción.
+
+## Entre partidas
+
+| Cambia | Cómo |
+|---|---|
+| Cerradura, palancas y canción | Otra solución, y el cuaderno, la chapa y el teléfono dicen la nueva |
+| Llave del reloj y amuleto | Otro escondite |
+| Faroles del laberinto y carracas | Otros puestos |
+| Lluvia | Puerto, santuario, arrozales o laberinto |
+| Revisor | Paciente, inquieto o astuto |
+| Sustos | Salta uno distinto de cada grupo |
+| Frases y notas | El protagonista empieza a sospechar que ya ha estado aquí |
+
+## Ayuda sin flechas
+
+- **La gata** espera junto a lo siguiente. Si pasan 75 segundos sin avanzar, camina hasta la pista. Se eriza si el Revisor está cerca.
+- El personaje comenta lo que mira, con frases cortas.
+- El cuaderno se abre por la página útil.
+
+## Respuesta a cada acción
+
+Todo lo que se toca responde con sonido y movimiento. Un puzle que falla suena y se reinicia, sin castigo. Cuando se abre algo, se ve y se oye abrirse.
+
+## Accesibilidad
+
+Subtítulos con nombre y color, avisos de alto contraste, balanceo y sacudida de 0 a 100 %, tiempo lento al leer, eje invertido, brillo, sustos suaves (sin grito, primer plano ni sacudida) y tres dificultades: en **tranquilo** el Revisor aparece igual, pero nunca te atrapa. Ninguna pista depende solo del color ni solo del sonido: cada campana tiene color, nota y dibujo propios (hoja, ola, sol, flor), y el peligro oscurece los bordes además de sonar.

@@ -1,0 +1,335 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/regions/tunel.glb" id="1"]
+[ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
+[ext_resource type="Script" path="res://src/interact/lore_note.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/world/props/note.glb" id="4"]
+[ext_resource type="Script" path="res://src/stealth/hide_spot.gd" id="5"]
+[ext_resource type="PackedScene" path="res://src/stealth/conductor.tscn" id="6"]
+[ext_resource type="Script" path="res://src/interact/interactable.gd" id="7"]
+[ext_resource type="Script" path="res://src/interact/signal_mark.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/world/props/signal_mark.glb" id="9"]
+[ext_resource type="Script" path="res://src/world/flag_mover.gd" id="10"]
+[ext_resource type="PackedScene" path="res://assets/world/props/crossing_bar.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/world/props/notice.glb" id="12"]
+[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="13"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="14"]
+[ext_resource type="Script" path="res://src/vehicles/handcar.gd" id="15"]
+[ext_resource type="PackedScene" path="res://assets/world/props/handcar.glb" id="16"]
+[ext_resource type="Script" path="res://src/stealth/scare.gd" id="17"]
+[ext_resource type="PackedScene" path="res://assets/world/props/suitcase.glb" id="18"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(4.4, 3.0, 4.4)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(1.6, 1.4, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(1.7, 2.0, 1.4)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(5.0, 3.0, 5.0)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(5.0, 1.0, 0.9)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(2.0, 1.6, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(3.6, 1.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(0.7, 0.7, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(0.7, 0.5, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(1.5, 1.4, 2.0)
+
+[node name="Tunel" type="Node3D"]
+
+[node name="Geometry" parent="." instance=ExtResource("1")]
+
+
+[node name="Lights" type="Node3D" parent="."]
+
+
+[node name="Light1" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 674.87458, 14.85333, -242.76335)
+light_color = Color(1.0, 0.6, 0.28, 1.0)
+light_energy = 0.9
+omni_range = 7.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 710.2214, 10.45, -225.92734)
+light_color = Color(1.0, 0.6, 0.28, 1.0)
+light_energy = 0.9
+omni_range = 7.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="TunnelStart" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 656.47059, 15.24706, -248.55882)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch8.tunnel")
+
+[node name="Shape" type="CollisionShape3D" parent="TunnelStart"]
+shape = SubResource("Box_1")
+
+[node name="Behind" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 671.46667, 13.49333, -242.43333)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch8.behind")
+sets_flag = "tunnel_chase"
+
+[node name="Shape" type="CollisionShape3D" parent="Behind"]
+shape = SubResource("Box_1")
+
+[node name="TunnelPaint" type="Area3D" parent="."]
+transform = Transform3D(0.92551, 0.0, -0.37873, 0.0, 1.0, 0.0, 0.37873, 0.0, 0.92551, 668.72555, 14.58418, -245.9405)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+note_key = "note.tunnel"
+action_key = "ui.action.read"
+
+[node name="Shape" type="CollisionShape3D" parent="TunnelPaint"]
+shape = SubResource("Box_2")
+
+[node name="Visual" parent="TunnelPaint" instance=ExtResource("4")]
+transform = Transform3D(0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0)
+
+[node name="Niche1" type="Area3D" parent="."]
+transform = Transform3D(0.92647, 0.0, -0.37638, 0.0, 1.0, 0.0, 0.37638, 0.0, 0.92647, 662.77631, 14.41176, -247.88602)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Niche1"]
+shape = SubResource("Box_3")
+
+[node name="Niche2" type="Area3D" parent="."]
+transform = Transform3D(0.92502, 0.0, -0.37992, 0.0, 1.0, 0.0, 0.37992, 0.0, 0.92502, 673.60181, 12.95333, -239.66455)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Niche2"]
+shape = SubResource("Box_3")
+
+[node name="Niche3" type="Area3D" parent="."]
+transform = Transform3D(0.92502, 0.0, -0.37992, 0.0, 1.0, 0.0, 0.37992, 0.0, 0.92502, 687.06486, 11.48, -237.91878)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Niche3"]
+shape = SubResource("Box_3")
+
+[node name="Niche4" type="Area3D" parent="."]
+transform = Transform3D(0.94386, 0.0, -0.33035, 0.0, 1.0, 0.0, 0.33035, 0.0, 0.94386, 697.98439, 10.0125, -230.05137)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Niche4"]
+shape = SubResource("Box_3")
+
+[node name="Niche5" type="Area3D" parent="."]
+transform = Transform3D(0.94386, 0.0, -0.33035, 0.0, 1.0, 0.0, 0.33035, 0.0, 0.94386, 711.32811, 8.55, -229.08925)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Niche5"]
+shape = SubResource("Box_3")
+
+[node name="Niche6" type="Area3D" parent="."]
+transform = Transform3D(0.96213, 0.0, -0.2726, 0.0, 1.0, 0.0, 0.2726, 0.0, 0.96213, 722.49069, 7.1, -221.54208)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Niche6"]
+shape = SubResource("Box_3")
+
+[node name="Niche7" type="Area3D" parent="."]
+transform = Transform3D(0.96213, 0.0, -0.2726, 0.0, 1.0, 0.0, 0.2726, 0.0, 0.96213, 736.02544, 5.8, -221.34501)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Niche7"]
+shape = SubResource("Box_3")
+
+[node name="ConductorTunnel" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 653.5978, 14.37025, -249.72589)
+graph_id = "tunnel"
+active_flag = "tunnel_chase"
+stop_flag = "tunnel_left"
+blocked_from = 14
+blocked_until = "signal_open"
+
+[node name="TunnelExit" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 753.97812, 4.21522, -214.71741)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch8.exit")
+sets_flag = "tunnel_left"
+
+[node name="Shape" type="CollisionShape3D" parent="TunnelExit"]
+shape = SubResource("Box_4")
+
+[node name="Luggage" type="Area3D" parent="."]
+transform = Transform3D(0.92647, 0.0, -0.37638, 0.0, 1.0, 0.0, 0.37638, 0.0, 0.92647, 659.06806, 14.23529, -249.5544)
+script = ExtResource("7")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch8.luggage")
+
+[node name="Shape" type="CollisionShape3D" parent="Luggage"]
+shape = SubResource("Box_5")
+
+[node name="DrawingTrain" type="Area3D" parent="."]
+transform = Transform3D(0.93781, 0.0, -0.34716, 0.0, 1.0, 0.0, 0.34716, 0.0, 0.93781, 691.27375, 11.00056, -232.06741)
+script = ExtResource("7")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch8.drawing_train")
+
+[node name="Shape" type="CollisionShape3D" parent="DrawingTrain"]
+shape = SubResource("Box_6")
+
+[node name="DrawingHands" type="Area3D" parent="."]
+transform = Transform3D(0.96213, 0.0, -0.2726, 0.0, 1.0, 0.0, 0.2726, 0.0, 0.96213, 740.78237, 5.4, -215.99566)
+script = ExtResource("7")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch8.drawing_hands")
+
+[node name="Shape" type="CollisionShape3D" parent="DrawingHands"]
+shape = SubResource("Box_6")
+
+[node name="SignalMark" type="Node3D" parent="."]
+transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 698.5625, 9.0125, -231.70313)
+script = ExtResource("8")
+sets_flag = "signal_open"
+solved_vo = "vo.ch8.gate_open"
+lens_offset = Vector3(1.55, 1.8375, -4.96632)
+
+[node name="Visual" parent="SignalMark" instance=ExtResource("9")]
+
+
+[node name="SignalBar" type="Node3D" parent="."]
+transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 702.73796, 9.5, -228.59952)
+script = ExtResource("10")
+flag = "signal_open"
+turn_deg = Vector3(0.0, 0.0, -78.0)
+duration = 2.4
+sfx = "barrier"
+
+[node name="Visual" parent="SignalBar" instance=ExtResource("11")]
+transform = Transform3D(0.62, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="Body" type="AnimatableBody3D" parent="SignalBar"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -1.7, -0.2, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="SignalBar/Body"]
+shape = SubResource("Box_7")
+
+[node name="SignalNote" type="Area3D" parent="."]
+transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 702.71908, 9.9, -228.60613)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+note_key = "note.signal"
+action_key = "ui.action.read"
+
+[node name="Shape" type="CollisionShape3D" parent="SignalNote"]
+shape = SubResource("Box_8")
+
+[node name="Visual" parent="SignalNote" instance=ExtResource("12")]
+transform = Transform3D(0.62, 0.0, 0.0, 0.0, 0.62, 0.0, 0.0, 0.0, 0.62, 0.0, 0.0, 0.0)
+
+[node name="GateSeen" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 696.6875, 10.4375, -232.35938)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch8.gate")
+
+[node name="Shape" type="CollisionShape3D" parent="GateSeen"]
+shape = SubResource("Box_1")
+
+[node name="Pebbles_tunnel" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 683.01113, 10.84, -236.01622)
+script = ExtResource("13")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.pebbles"
+
+[node name="Shape" type="CollisionShape3D" parent="Pebbles_tunnel"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.0)
+shape = SubResource("Box_9")
+
+[node name="Visual" parent="Pebbles_tunnel" instance=ExtResource("14")]
+
+
+[node name="Handcar" type="Area3D" parent="."]
+transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 707.0, 8.03, -228.75)
+script = ExtResource("15")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.handcar"
+path = PackedVector3Array(707.0, 8.03, -228.75, 707.9375, 7.9175, -228.42188, 708.875, 7.805, -228.09375, 709.8125, 7.6925, -227.76563, 710.75, 7.58, -227.4375, 711.6875, 7.4675, -227.10938, 712.625, 7.355, -226.78125, 713.5625, 7.2425, -226.45313, 714.5, 7.13, -226.125, 715.4375, 7.0175, -225.79688, 716.375, 6.905, -225.46875, 717.3125, 6.7925, -225.14063, 718.25, 6.68, -224.8125, 719.1875, 6.5675, -224.48438, 720.125, 6.455, -224.15625, 721.0625, 6.3425, -223.82813, 722.0, 6.23, -223.5, 722.96774, 6.13, -223.22581, 723.93548, 6.03, -222.95161, 724.90323, 5.93, -222.67742, 725.87097, 5.83, -222.40323, 726.83871, 5.73, -222.12903, 727.80645, 5.63, -221.85484, 728.77419, 5.53, -221.58065, 729.74194, 5.43, -221.30645, 730.70968, 5.33, -221.03226, 731.67742, 5.23, -220.75806, 732.64516, 5.13, -220.48387, 733.6129, 5.03, -220.20968, 734.58065, 4.93, -219.93548, 735.54839, 4.83, -219.66129, 736.51613, 4.73, -219.3871, 737.48387, 4.63, -219.1129, 738.45161, 4.53, -218.83871, 739.41935, 4.43, -218.56452, 740.3871, 4.33, -218.29032, 741.35484, 4.23, -218.01613, 742.32258, 4.13, -217.74194, 743.29032, 4.03, -217.46774, 744.25806, 3.93, -217.19355, 745.22581, 3.83, -216.91935, 749.09677, 3.43, -215.82258, 750.06452, 3.33, -215.54839, 751.03226, 3.23, -215.27419, 752.0, 3.13, -215.0, 753.0, 3.08714, -214.85714, 754.0, 3.04429, -214.71429, 755.0, 3.00143, -214.57143, 756.0, 2.95857, -214.42857, 757.0, 2.91571, -214.28571, 758.0, 2.87286, -214.14286, 759.0, 2.83, -214.0, 760.0, 2.78714, -213.85714, 761.0, 2.74429, -213.71429, 762.0, 2.70143, -213.57143, 763.0, 2.65857, -213.42857, 764.0, 2.61571, -213.28571, 765.0, 2.57286, -213.14286, 766.0, 2.53, -213.0, 767.0, 2.51333, -213.0, 768.0, 2.49667, -213.0, 769.0, 2.48, -213.0, 770.0, 2.46333, -213.0)
+start_vo = "vo.ch8.handcar"
+eye_m = 1.52
+
+[node name="Shape" type="CollisionShape3D" parent="Handcar"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.7, 0.0)
+shape = SubResource("Box_10")
+
+[node name="Visual" parent="Handcar" instance=ExtResource("16")]
+
+
+[node name="TunnelDark" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 710.75, 8.55, -227.4375)
+script = ExtResource("17")
+kind = "lights"
+pool = "tunnel"
+pool_size = 2
+pool_index = 0
+trigger_m = 5
+
+[node name="TunnelCase" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 681.73333, 11.04667, -236.61667)
+script = ExtResource("17")
+kind = "fall"
+pool = "tunnel"
+pool_size = 2
+pool_index = 1
+trigger_m = 4
+sfx = "thud"
+
+[node name="Visual" parent="TunnelCase" instance=ExtResource("18")]
+

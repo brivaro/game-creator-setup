@@ -1,0 +1,505 @@
+[gd_scene load_steps=34 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/regions/santuario.glb" id="1"]
+[ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
+[ext_resource type="Script" path="res://src/interact/interactable.gd" id="3"]
+[ext_resource type="Script" path="res://src/interact/lore_note.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/world/props/note.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/world/props/bell_rope.glb" id="6"]
+[ext_resource type="Script" path="res://src/stealth/apparition.gd" id="7"]
+[ext_resource type="Script" path="res://src/world/flag_mover.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/world/props/gate_wide.glb" id="9"]
+[ext_resource type="Script" path="res://src/interact/sketch_spot.gd" id="10"]
+[ext_resource type="PackedScene" path="res://assets/world/props/jizo_child.glb" id="11"]
+[ext_resource type="Script" path="res://src/world/spinner.gd" id="12"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pinwheel_a.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pinwheel_b.glb" id="14"]
+[ext_resource type="Script" path="res://src/world/announcement.gd" id="15"]
+[ext_resource type="Script" path="res://src/interact/stamp_stand.gd" id="16"]
+[ext_resource type="PackedScene" path="res://assets/world/props/stamp_stand.glb" id="17"]
+[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="18"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="19"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(6.0, 3.0, 4.0)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(1.4, 1.0, 2.0)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(0.9, 1.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.9, 3.2, 0.9)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(5.4, 2.4, 0.16)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(4.0, 3.0, 5.0)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(10.0, 3.0, 9.0)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(1.2, 1.6, 1.2)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(5.0, 3.0, 5.0)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(9.0, 3.4, 9.0)
+
+[sub_resource type="BoxShape3D" id="Box_11"]
+size = Vector3(6.0, 3.0, 6.0)
+
+[sub_resource type="BoxShape3D" id="Box_12"]
+size = Vector3(0.8, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_13"]
+size = Vector3(0.62, 0.8, 0.42)
+
+[sub_resource type="BoxShape3D" id="Box_14"]
+size = Vector3(0.7, 0.5, 0.7)
+
+[node name="Santuario" type="Node3D"]
+
+[node name="Geometry" parent="." instance=ExtResource("1")]
+
+
+[node name="Lights" type="Node3D" parent="."]
+
+
+[node name="Light1" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 589.5, 43.15, -335.1)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 2.4
+omni_range = 11.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 589.5, 42.75, -331.5)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.4
+omni_range = 7.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light3" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 613.0, 42.55, -326.8)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 2.6
+omni_range = 12.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light4" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 595.2, 41.4, -358.5)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 2.0
+omni_range = 8.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light5" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 601.6, 41.4, -358.5)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 2.0
+omni_range = 8.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light6" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 592.2, 41.4, -348.9)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 2.0
+omni_range = 8.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light7" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 598.9, 41.4, -343.4)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 2.0
+omni_range = 8.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="ShrineEnter" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 598.0, 41.2, -359.0)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch7.shrine")
+sets_flag = "maze_left"
+
+[node name="Shape" type="CollisionShape3D" parent="ShrineEnter"]
+shape = SubResource("Box_1")
+
+[node name="Temizuya" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 605.6, 40.9, -353.5)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.drink"
+vo_lines = PackedStringArray("vo.ch7.water")
+sfx = "water"
+
+[node name="Shape" type="CollisionShape3D" parent="Temizuya"]
+shape = SubResource("Box_2")
+
+[node name="Ema" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 580.0, 41.0, -349.5)
+script = ExtResource("4")
+collision_layer = 4
+collision_mask = 0
+note_key = "note.ema"
+action_key = "ui.action.read"
+
+[node name="Shape" type="CollisionShape3D" parent="Ema"]
+shape = SubResource("Box_3")
+
+[node name="Visual" parent="Ema" instance=ExtResource("5")]
+transform = Transform3D(0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0)
+
+[node name="ShrineBell" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 589.5, 43.85, -335.35)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.ring"
+sets_flag = "bell_rung"
+one_shot = true
+sfx = "shrine_bell"
+swing = true
+speaker_key = "speaker.mio"
+vo_lines = PackedStringArray("vo.ch7.bell_1", "vo.ch7.bell_2")
+reply_vo = "vo.ch7.bell_3"
+
+[node name="Shape" type="CollisionShape3D" parent="ShrineBell"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, -1.4, 0.0)
+shape = SubResource("Box_4")
+
+[node name="Visual" parent="ShrineBell" instance=ExtResource("6")]
+
+
+[node name="AtTheTorii" type="Node3D" parent="."]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 598.0, 39.98, -365.6)
+script = ExtResource("7")
+flag = "bell_rung"
+travel = Vector3(0.0, 0.0, 0.0)
+duration = 26
+vanish_when_close = 9
+
+[node name="ShrineGate" type="Node3D" parent="."]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 622.0, 39.95, -341.1)
+script = ExtResource("8")
+flag = "bell_rung"
+move_offset = Vector3(5.2, 0.0, 0.0)
+duration = 3.4
+sfx = "stone"
+
+[node name="Visual" parent="ShrineGate" instance=ExtResource("9")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="ShrineGate"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.1, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="ShrineGate/Body"]
+shape = SubResource("Box_5")
+
+[node name="ShrineGateOpen" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 618.0, 41.2, -341.0)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch7.gate")
+requires_flag = "bell_rung"
+
+[node name="Shape" type="CollisionShape3D" parent="ShrineGateOpen"]
+shape = SubResource("Box_6")
+
+[node name="Memory6" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 593.0, 41.2, -343.0)
+script = ExtResource("10")
+collision_layer = 0
+collision_mask = 2
+memory_id = 6
+page = 7
+
+[node name="Shape" type="CollisionShape3D" parent="Memory6"]
+shape = SubResource("Box_7")
+
+[node name="Target" type="Area3D" parent="Memory6"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -2.1, -1.22, 3.4)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.memory"
+one_shot = true
+
+[node name="Shape" type="CollisionShape3D" parent="Memory6/Target"]
+shape = SubResource("Box_8")
+
+[node name="Visual" parent="Memory6/Target" instance=ExtResource("11")]
+
+
+[node name="Pinwheel1" type="Node3D" parent="."]
+transform = Transform3D(0.30086, 0.0, -0.95367, 0.0, 1.0, 0.0, 0.95367, 0.0, 0.30086, 639.22833, 34.68448, -316.73936)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.55
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel1" instance=ExtResource("13")]
+
+
+[node name="Pinwheel2" type="Node3D" parent="."]
+transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 640.2855, 33.91433, -313.44443)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.69
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel2" instance=ExtResource("14")]
+
+
+[node name="Pinwheel3" type="Node3D" parent="."]
+transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 640.69228, 33.05545, -310.15307)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.83
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel3" instance=ExtResource("13")]
+
+
+[node name="Pinwheel4" type="Node3D" parent="."]
+transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 641.64705, 32.30816, -306.97707)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.97
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel4" instance=ExtResource("14")]
+
+
+[node name="Pinwheel5" type="Node3D" parent="."]
+transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 642.05383, 31.45633, -303.68571)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.55
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel5" instance=ExtResource("13")]
+
+
+[node name="Pinwheel6" type="Node3D" parent="."]
+transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 643.0086, 30.74257, -300.50971)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.69
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel6" instance=ExtResource("14")]
+
+
+[node name="Pinwheel7" type="Node3D" parent="."]
+transform = Transform3D(-0.048, 0.0, -0.99885, 0.0, 1.0, 0.0, 0.99885, 0.0, -0.048, 643.37582, 29.84614, -296.84963)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.83
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel7" instance=ExtResource("13")]
+
+
+[node name="Pinwheel8" type="Node3D" parent="."]
+transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 643.32788, 29.02904, -293.46625)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.97
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel8" instance=ExtResource("14")]
+
+
+[node name="Pinwheel9" type="Node3D" parent="."]
+transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 642.68666, 28.16336, -290.23074)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.55
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel9" instance=ExtResource("13")]
+
+
+[node name="Pinwheel10" type="Node3D" parent="."]
+transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 642.60201, 27.42703, -286.93339)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.69
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel10" instance=ExtResource("14")]
+
+
+[node name="Pinwheel11" type="Node3D" parent="."]
+transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 641.96079, 26.53613, -283.69789)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.83
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel11" instance=ExtResource("13")]
+
+
+[node name="Pinwheel12" type="Node3D" parent="."]
+transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 641.87614, 25.6357, -280.40054)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.97
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel12" instance=ExtResource("14")]
+
+
+[node name="Pinwheel13" type="Node3D" parent="."]
+transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 641.63715, 24.71965, -277.54129)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.55
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel13" instance=ExtResource("13")]
+
+
+[node name="Pinwheel14" type="Node3D" parent="."]
+transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 642.34136, 23.73171, -274.37828)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.69
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel14" instance=ExtResource("14")]
+
+
+[node name="Pinwheel15" type="Node3D" parent="."]
+transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 642.49049, 22.61431, -271.14125)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.83
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel15" instance=ExtResource("13")]
+
+
+[node name="Pinwheel16" type="Node3D" parent="."]
+transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 643.1947, 21.46856, -267.97823)
+script = ExtResource("12")
+axis = Vector3(0.0, 0.0, 1.0)
+turns_per_sec = 0.97
+shy_m = 5.5
+
+[node name="Visual" parent="Pinwheel16" instance=ExtResource("14")]
+
+
+[node name="TicketsSeen" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 638.87692, 34.16962, -311.83463)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch7.tickets_1", "vo.ch7.tickets_2")
+
+[node name="Shape" type="CollisionShape3D" parent="TicketsSeen"]
+shape = SubResource("Box_9")
+
+[node name="PinwheelsStop" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 641.10308, 28.34739, -288.92772)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch7.pinwheels")
+
+[node name="Shape" type="CollisionShape3D" parent="PinwheelsStop"]
+shape = SubResource("Box_9")
+
+[node name="Announcement6" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 633.86293, 37.78224, -326.82003)
+script = ExtResource("15")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch7.pa")
+horn_at = Vector3(632.73783, 41.22355, -322.20248)
+
+[node name="Shape" type="CollisionShape3D" parent="Announcement6"]
+shape = SubResource("Box_10")
+
+[node name="BikeEcho" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 641.98123, 30.45496, -296.83108)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch7.bike_echo")
+requires_flag = "bike_used"
+sfx = "bike_bell"
+sfx_behind_m = 9
+
+[node name="Shape" type="CollisionShape3D" parent="BikeEcho"]
+shape = SubResource("Box_11")
+
+[node name="Stamp_shrine" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 581.6, 39.98, -346.6)
+script = ExtResource("16")
+collision_layer = 4
+collision_mask = 0
+stamp_id = "shrine"
+action_key = "ui.action.stamp"
+
+[node name="Shape" type="CollisionShape3D" parent="Stamp_shrine"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.85, 0.0)
+shape = SubResource("Box_12")
+
+[node name="Visual" parent="Stamp_shrine" instance=ExtResource("17")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="Stamp_shrine"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.4, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="Stamp_shrine/Body"]
+shape = SubResource("Box_13")
+
+[node name="Pebbles3" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 643.28958, 17.88199, -259.18477)
+script = ExtResource("18")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.pebbles"
+
+[node name="Shape" type="CollisionShape3D" parent="Pebbles3"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.0)
+shape = SubResource("Box_14")
+
+[node name="Visual" parent="Pebbles3" instance=ExtResource("19")]
+

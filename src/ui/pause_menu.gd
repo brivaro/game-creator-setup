@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Pause menu with Resume, Restart Checkpoint, Settings, and Main Menu.
+## Pausa: reanudar, volver al punto guardado, ajustes y menú principal.
 
 @onready var root_control: Control = $Root
 @onready var card: Control = $Root/Card
@@ -10,6 +10,8 @@ extends CanvasLayer
 @onready var main_menu_btn: Button = $Root/Card/Panel/VBox/MainMenuBtn
 
 var _settings_panel: SettingsPanel
+var _photo_btn: Button
+var _photo: PhotoMode
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -17,9 +19,13 @@ func _ready() -> void:
 	root_control.visible = false
 	title_lbl.add_theme_font_override("font", UIThemeFactory.display_font())
 	title_lbl.add_theme_font_size_override("font_size", 30)
-	for btn: Button in [resume_btn, restart_btn, settings_btn, main_menu_btn]:
-		btn.mouse_entered.connect(AudioManager.play_ui_hover)
-		btn.focus_entered.connect(AudioManager.play_ui_hover)
+	_photo_btn = Button.new()
+	settings_btn.add_sibling(_photo_btn)
+	_photo = PhotoMode.new()
+	add_child(_photo)
+	for btn: Button in [resume_btn, restart_btn, settings_btn, _photo_btn, main_menu_btn]:
+		btn.mouse_entered.connect(func() -> void: AudioManager.play_ui("hover"))
+		btn.focus_entered.connect(func() -> void: AudioManager.play_ui("hover"))
 
 	_settings_panel = SettingsPanel.new()
 	_settings_panel.visible = false
@@ -32,24 +38,33 @@ func _ready() -> void:
 	_settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
 	resume_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
-		if get_parent() and get_parent().has_method("_toggle_pause"):
-			get_parent().call("_toggle_pause")
+		AudioManager.play_ui("click")
+		get_parent().call("toggle_pause")
 	)
 	restart_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
-		if get_parent() and get_parent().has_method("restart_checkpoint"):
-			get_parent().call("restart_checkpoint")
+		AudioManager.play_ui("click")
+		get_parent().call("restart_checkpoint")
 	)
 	settings_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
+		AudioManager.play_ui("click")
 		card.visible = false
 		_settings_panel.visible = true
 		_settings_panel.focus_first()
 	)
+	_photo_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui("click")
+		root_control.visible = false
+		EventBus.photo_mode_changed.emit(true)
+		_photo.open()
+	)
+	_photo.closed.connect(func() -> void:
+		EventBus.photo_mode_changed.emit(false)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		set_open(true)
+	)
 	main_menu_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
-		SceneFlow.go_to_main_menu()
+		AudioManager.play_ui("click")
+		SceneFlow.reload_world("menu")
 	)
 	EventBus.settings_changed.connect(_refresh_labels)
 	_refresh_labels()
@@ -68,4 +83,5 @@ func _refresh_labels() -> void:
 	resume_btn.text = Localization.tr_key("ui.pause.resume")
 	restart_btn.text = Localization.tr_key("ui.pause.restart_cp")
 	settings_btn.text = Localization.tr_key("ui.pause.settings")
+	_photo_btn.text = Localization.tr_key("ui.pause.photo")
 	main_menu_btn.text = Localization.tr_key("ui.pause.main_menu")

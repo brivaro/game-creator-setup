@@ -1,9 +1,6 @@
 class_name UIThemeFactory
 extends RefCounted
-## Cohesive coastal-dusk Anti-AI-Slop Theme using bundled SIL OFL 1.1 fonts:
-## - Display / Diary / Chapter titles: Shippori Mincho (Medium / Bold)
-## - Body / HUD / Buttons / Subtitles: Noto Sans (Variable)
-## Full ES accents & EN support, hover/pressed/focus states, safe padding, zero default Godot font.
+## Tema de la interfaz: Shippori Mincho para títulos y cuaderno, Noto Sans para lo demás (OFL 1.1).
 
 const FONT_BODY: Font = preload("res://assets/fonts/NotoSans-Variable.ttf")
 const FONT_DISPLAY_BOLD: Font = preload("res://assets/fonts/ShipporiMincho-Bold.ttf")
@@ -18,7 +15,26 @@ static func serif_body_font() -> Font:
 static func body_font() -> Font:
 	return FONT_BODY
 
+## Las letras del juego no traen todos los caracteres chinos y coreanos: se completan con las del sistema,
+## elegidas por idioma para que cada signo tenga su forma local.
+static func _apply_fallbacks() -> void:
+	var sans: Dictionary = {
+		"ja": ["Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP"],
+		"zh_CN": ["Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC"],
+		"ko": ["Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR"],
+	}
+	var fallback: Array[Font] = []
+	if sans.has(Localization.current_locale):
+		var system := SystemFont.new()
+		system.font_names = PackedStringArray(sans[Localization.current_locale] as Array)
+		fallback.append(system)
+	for font: Font in [FONT_BODY, FONT_DISPLAY_BOLD, FONT_DISPLAY_MED]:
+		font.fallbacks = fallback
+
 static func create_theme() -> Theme:
+	_apply_fallbacks()
+	if not EventBus.settings_changed.is_connected(_apply_fallbacks):
+		EventBus.settings_changed.connect(_apply_fallbacks)
 	var t := Theme.new()
 	t.default_font = FONT_BODY
 	t.default_font_size = 16

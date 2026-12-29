@@ -1,0 +1,265 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/regions/andenmar.glb" id="1"]
+[ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
+[ext_resource type="Script" path="res://src/interact/lore_note.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/world/props/letter.glb" id="4"]
+[ext_resource type="Script" path="res://src/interact/switch_puzzle.gd" id="5"]
+[ext_resource type="PackedScene" path="res://assets/world/props/lever_frame.glb" id="6"]
+[ext_resource type="Script" path="res://src/interact/switch_lever.gd" id="7"]
+[ext_resource type="PackedScene" path="res://assets/world/props/lever.glb" id="8"]
+[ext_resource type="Script" path="res://src/interact/final_choice.gd" id="9"]
+[ext_resource type="Script" path="res://src/interact/interactable.gd" id="10"]
+[ext_resource type="Script" path="res://src/world/announcement.gd" id="11"]
+[ext_resource type="Script" path="res://src/interact/stamp_stand.gd" id="12"]
+[ext_resource type="PackedScene" path="res://assets/world/props/stamp_stand.glb" id="13"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(4.0, 3.0, 7.0)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.7, 0.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(1.2, 0.5, 0.55)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.3, 1.1, 0.55)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(1.0, 1.3, 1.0)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(1.0, 0.85, 1.0)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(1.5, 2.2, 1.0)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(9.0, 3.4, 9.0)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(0.8, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(0.62, 0.8, 0.42)
+
+[node name="Andenmar" type="Node3D"]
+
+[node name="Geometry" parent="." instance=ExtResource("1")]
+
+
+[node name="Lights" type="Node3D" parent="."]
+
+
+[node name="Light1" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 785.5, 4.75, -211.6)
+light_color = Color(0.78, 0.96, 1.0, 1.0)
+light_energy = 2.0
+omni_range = 10.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 792.0, 4.75, -211.6)
+light_color = Color(0.78, 0.96, 1.0, 1.0)
+light_energy = 1.2
+omni_range = 10.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light3" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 776.09218, 3.75, -211.24572)
+light_color = Color(0.72, 0.93, 1.0, 1.0)
+light_energy = 1.3
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light4" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 808.0, 4.85, -209.95)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.8
+omni_range = 9.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="SeaStation" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 776.0, 3.55, -212.6)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch8.station")
+
+[node name="Shape" type="CollisionShape3D" parent="SeaStation"]
+shape = SubResource("Box_1")
+
+[node name="LastLetter" type="Area3D" parent="."]
+transform = Transform3D(-0.99619, 0.0, -0.08716, 0.0, 1.0, 0.0, 0.08716, 0.0, -0.99619, 788.0, 2.82, -210.2)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+note_key = "note.last"
+action_key = "ui.action.read"
+
+[node name="Shape" type="CollisionShape3D" parent="LastLetter"]
+shape = SubResource("Box_2")
+
+[node name="Visual" parent="LastLetter" instance=ExtResource("4")]
+
+
+[node name="SeaLevers" type="Node3D" parent="."]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 806.0, 2.35, -210.3)
+script = ExtResource("5")
+variant_id = "sea"
+start = PackedInt32Array(1, 0, 1)
+sets_flag = "last_train"
+hint_vo = "vo.ch8.levers"
+solved_vo = PackedStringArray("vo.ch8.train")
+
+[node name="Visual" parent="SeaLevers" instance=ExtResource("6")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="SeaLevers"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="SeaLevers/Body"]
+shape = SubResource("Box_3")
+
+[node name="Lever1" type="Area3D" parent="SeaLevers"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -0.36, 0.43, 0.0)
+script = ExtResource("7")
+collision_layer = 4
+collision_mask = 0
+states = 2
+base_deg = Vector3(26.0, 0.0, 0.0)
+step_deg = Vector3(-52.0, 0.0, 0.0)
+action_key = "ui.action.pull"
+sfx = "lever"
+
+[node name="Shape" type="CollisionShape3D" parent="SeaLevers/Lever1"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5, 0.0)
+shape = SubResource("Box_4")
+
+[node name="Visual" parent="SeaLevers/Lever1" instance=ExtResource("8")]
+
+
+[node name="Lever2" type="Area3D" parent="SeaLevers"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.43, 0.0)
+script = ExtResource("7")
+collision_layer = 4
+collision_mask = 0
+states = 2
+base_deg = Vector3(26.0, 0.0, 0.0)
+step_deg = Vector3(-52.0, 0.0, 0.0)
+action_key = "ui.action.pull"
+sfx = "lever"
+
+[node name="Shape" type="CollisionShape3D" parent="SeaLevers/Lever2"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5, 0.0)
+shape = SubResource("Box_4")
+
+[node name="Visual" parent="SeaLevers/Lever2" instance=ExtResource("8")]
+
+
+[node name="Lever3" type="Area3D" parent="SeaLevers"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.36, 0.43, 0.0)
+script = ExtResource("7")
+collision_layer = 4
+collision_mask = 0
+states = 2
+base_deg = Vector3(26.0, 0.0, 0.0)
+step_deg = Vector3(-52.0, 0.0, 0.0)
+action_key = "ui.action.pull"
+sfx = "lever"
+
+[node name="Shape" type="CollisionShape3D" parent="SeaLevers/Lever3"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5, 0.0)
+shape = SubResource("Box_4")
+
+[node name="Visual" parent="SeaLevers/Lever3" instance=ExtResource("8")]
+
+
+[node name="FinalChoice" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 793.0, 2.35, -215.2)
+script = ExtResource("9")
+flag = "train_waiting"
+
+[node name="Give" type="Area3D" parent="FinalChoice"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 4.0, 0.75, 0.6)
+script = ExtResource("10")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.give"
+one_shot = true
+
+[node name="Shape" type="CollisionShape3D" parent="FinalChoice/Give"]
+shape = SubResource("Box_5")
+
+[node name="Ask" type="Area3D" parent="FinalChoice"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 4.0, 1.85, 0.6)
+script = ExtResource("10")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.ask"
+one_shot = true
+
+[node name="Shape" type="CollisionShape3D" parent="FinalChoice/Ask"]
+shape = SubResource("Box_6")
+
+[node name="Board" type="Area3D" parent="FinalChoice"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -1.0, 1.1, -0.9)
+script = ExtResource("10")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.board"
+one_shot = true
+
+[node name="Shape" type="CollisionShape3D" parent="FinalChoice/Board"]
+shape = SubResource("Box_7")
+
+[node name="Announcement7" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 772.04998, 3.69917, -213.0)
+script = ExtResource("11")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch8.pa")
+horn_at = Vector3(784.04957, 7.95, -209.4)
+
+[node name="Shape" type="CollisionShape3D" parent="Announcement7"]
+shape = SubResource("Box_8")
+
+[node name="Stamp_sea" type="Area3D" parent="."]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 784.2, 2.35, -210.2)
+script = ExtResource("12")
+collision_layer = 4
+collision_mask = 0
+stamp_id = "sea"
+action_key = "ui.action.stamp"
+
+[node name="Shape" type="CollisionShape3D" parent="Stamp_sea"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.85, 0.0)
+shape = SubResource("Box_9")
+
+[node name="Visual" parent="Stamp_sea" instance=ExtResource("13")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="Stamp_sea"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.4, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="Stamp_sea/Body"]
+shape = SubResource("Box_10")

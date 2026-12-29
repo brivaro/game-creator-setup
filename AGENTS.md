@@ -1,55 +1,60 @@
-# Project Rules — Summer Tide (working title / codename: SummerTide)
+# Project Rules — Summer Tide
 
-For any game-development task, load the `router` skill first and follow the skill it points to.
-Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` (plus the active `game/*.md` doc for your current phase), inspect reference images in `game/refs/` (if present), and consult `docs/04_DICCIONARIO_PULIDO_ESTILOS_Y_OPTIMIZACION.md`.
+For any game-development task, load the `router` skill first and follow the skill it points to. Skills live in `.agents/skills/`; if your client does not list them, open `.agents/skills/<name>/SKILL.md` directly.
+
+**Default working loop: `.agents/skills/godot-seamless-world/`.** Use it for every visual, level, model or shader change, and whenever you need to see or check something: it builds, validates and photographs the real world with WebGL in seconds, from one command and one image. Reach for the Godot or Blender MCP servers only for what they alone can answer (play feel, collisions in motion, frame time, audio, hand sculpting). Read its `references/probar-con-webgl.md` before the first capture.
+
+Before changing gameplay or visuals, read `game/00_GDD_RESUMEN.md`, the `game/*.md` doc for the area, and the images in `game/refs/`.
 
 ## Vision & Scope
-- Genre / Core Verb: Linear scenic first-person narrative mystery & suspense (rural/coastal Japan, midday -> dusk -> night) with occasional stealth/hiding threats. Core verbs: Observe/compare diary pages against reality, interact with everyday Japanese objects, manage warm lantern light, and sneak past isolated anomalies.
-- Engine & Pinned Version: Godot 4.8-stable (Standard / GDScript static typing, MIT, Forward+, Direct3D 12 default on Windows, Jolt Physics built-in). Verified on this PC: `4.8.stable.official.6b1d9928d` at `C:\Users\brian\Downloads\GODOT\Godot_v4.8-stable_win64_console.exe`; Blender `5.3.1` at `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`.
-- Target Platform & Perf Budget: PC — **Windows first (Steam + itch.io)**; Linux / Steam Deck later. Target mid-range GPUs at 1080p 60 FPS stable (<16.6 ms frame time; dev machine RTX 4060 — always profile conservatively); no ray tracing; <250 visible draw calls via MultiMesh, modular kits, and lightmaps.
-- Visual Style Preset: Dynamic hybrid (no ray tracing): Midday/Afternoon = Stylized PBR + Stylized Foliage (vibrant BotW/Shinkai-inspired palette, grounded urban/coastal textures, AgX tone mapping); Night = Cozy/Warm-vs-Cool atmospheric suspense (~2700K practical lights vs deep indigo night, selective HDR bloom, wet harbor reflections).
-- Riskiest Assumption / Core Fun Hypothesis: Does heavy, grounded first-person walking + everyday diegetic puzzles + transitioning from bright summer heat to tense lantern-off stealth suspense feel compelling in a single linear slice (zero combat, zero cheap jump-scares)?
-- Non-goals (Anti-Scope Creep): No combat/weapons, no crafting or RPG inventory, no open-world hub/backtracking, no multiplayer, no NPC crowds/facial animation rigs, no ray tracing, no paid external APIs/assets during prototype, no real Japanese brand trademarks/logos.
+- Linear first-person narrative mystery in a fictional Japanese coastal village, from sunny train ride to night to dawn. One continuous world, eight chapters, about one hour. No combat.
+- Core verbs: walk, ride, look, compare the notebook with the place, count and order, manage the lantern, hide, lure.
+- Engine: Godot 4.8-stable, typed GDScript, Forward+, Direct3D 12 on Windows, Jolt Physics. No ray tracing.
+- Target: Windows first (Steam and itch.io), 1080p at 60 FPS on a mid-range GPU (16.6 ms). Profile conservatively; the dev machine is an RTX 4060.
+- Non-goals: combat, RPG inventory, crafting, open world, crowds, facial rigs, multiplayer, cheap jump-scares, real brands or logos, paid tools or assets without asking.
 
-## Planning Source of Truth (`game/`)
-- `game/00_GDD_RESUMEN.md`: Vision, core loop, non-goals, and master phase checklist.
-- `game/01_ARQUITECTURA_Y_STACK.md`: Pinned Godot 4.8, folder structure, commands, MCPs, and licensing.
-- `game/02_DIRECCION_ARTE_Y_SHADERS.md`: 60-30-10 palettes (Midday/Dusk/Night), caustic water, grass MultiMesh, lighting rules.
-- `game/03_3C_MECANICAS_Y_GAME_FEEL.md`: Heavy/tactical 1P controller, key bindings (no conflicts), lantern stealth, diary UI, tuning.
-- `game/04_ASSETS_ANIMACION_Y_AUDIO.md`: Modular Blender 5.3.1 kit, stealth silhouette, VFX, 5 audio buses, ES/EN text & subtitles plan (optional VO later).
-- `game/05_NIVELES_IA_Y_PROGRESION.md`: 5 linear chapters, spatial metrics, punctual threat AI state machine, checkpoints/save.
-- `game/06_ROADMAP_FASES_Y_QA.md`: Phase plan (`Arcade` <=8 passes for prototype first), Done criteria, and session Journal.
-- `game/refs/`: Moodboard sorted by `01_mediodia/`, `02_atardecer_transicion/`, `03_noche_suspense/`, `04_props_y_arquitectura/`.
-- Keep `game/*.md` updated at the end of every phase or milestone.
+## Source of Truth
+- `game/00` summary · `01` architecture and commands · `02` art · `03` controls and mechanics · `04` assets and audio · `05` story, chapters, the Conductor · `06` status and roadmap · `07` finishing the Conductor in Blender · `arte/` own art to reuse.
+- These files describe the game as it is now. No session logs and no previous versions: Git keeps the history. Update them in the same change that makes them wrong.
+- General knowledge lives in `docs/01`–`10`.
 
-## Exact Commands (Run to Verify Before Claiming "Done")
-- Import & quit smoke check: `godot --headless --path . --import` then `godot --headless --path . --quit`
-- Compile all scripts (with autoloads): `godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_scripts_compile.gd`
-- Compile all shaders: `godot --headless --path . --script res://src/tests/compile_shaders.gd`
-- Static project integrity: `python3 .agents/skills/godot-nodes-scenes/scripts/check_godot_project.py . --json`
-- UI layout check: `godot --headless --path . --script res://src/tests/test_ui_layout.gd`
-- Playtest / Screenshots: Live editor via `hi-godot/godot-ai` v4.6.7 MCP (connected; screenshots + input verification) or `godot --path .`
-- Export / Build: `godot --headless --export-release "Windows Desktop" build/win/SummerTide.exe` (and Linux template later)
+## The World Is Generated
+- Edit the source in `tools/world/*.mjs`, then rebuild. Never hand-edit `assets/world/`, `assets/materials/`, `config/lighting_presets/` or `src/world/regions/`. If a region scene was retouched in the editor, build with `--keep-scenes`.
+- The Conductor (bones, sculpture, poses) is `tools/world/conductor.mjs`. Never rename his bones: the game finds them by name.
+- Placement of every note, puzzle, animal and trigger is in `tools/world/story.mjs`. The route, chapters and time of day are in `tools/world/layout.mjs`.
 
-## Architecture & Tuning Rules
-- Centralize ALL gameplay tuning numbers (walk/crouch/sprint speed, inertia, stair cadence, lean angle, FOV, lantern radius, stealth detection rates, head-bob, fog transitions) in `res://config/` (`tuning.gd` + `*.tres` presets) — never magic numbers.
-- Keep `src/` decoupled: Input -> Simulation (fixed 60 Hz physics + physics interpolation) -> Presentation (VFX/SFX/subtitles/UI via signals).
-- Include a debug toggle (`F3`) exposing FPS, draw calls, node count, chapter jump, time-of-day preview (Midday/Dusk/Night), stealth-AI visibility cone toggle, and tuning sliders, plus deterministic test switches (waypoint teleport + frame-step/scripted walk + instant checkpoint reset).
-- Pool frequent VFX/particles and avoid per-frame heap allocations inside `_process` / `_physics_process`.
+## Commands (run before claiming "done")
+- World: `node tools/world/build.mjs` then `node tools/world/check.mjs` (must end with `mundo válido`) and `node tools/world/reach.mjs` (`alcance correcto`: interiors walk, objects reachable, nothing floats).
+- Look: a short script in `build/` using `tools/world/preview/stage.mjs`, then read its `_hoja.jpg`. Whole route: `node tools/world/preview/walk.mjs 40`, then `shot.mjs build/shots '^w'`. Store, reference and art images: `node tools/world/preview/gallery.mjs`; run it after visual changes so no stale image stays.
+- Scripts without the engine: `python3 tools/gdcheck.py <extension_api.json>`. Texts: `python3 tools/check_strings.py`. Audio files: `node tools/world/check_audio.mjs`.
+- Import: `godot --headless --path . --import`
+- Scripts: `godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_scripts_compile.gd`
+- Shaders: `godot --headless --path . --script res://src/tests/compile_shaders.gd`
+- Rules and UI: `godot --headless --path . --script res://src/tests/test_gameplay_rules.gd` and `.../test_ui_layout.gd`
+- Export: `godot --headless --export-release "Windows Desktop" build/win/SummerTide.exe`. The preset must include `*.json, *.csv`.
 
-## Visual, Audio & UI Quality Gate
-- Follow 60-30-10 color balance per time of day + run a grayscale value check for doorway, puzzle, and threat legibility.
-- Use exact rendering, foliage, lighting, and optimization vocabulary from `docs/01` and `docs/04` (never vague adjectives).
-- Primary actions (footstep, lean, crouch, toggle lantern, open/flip diary, examine, insert coin, pull lever) require anticipation/animation cue, SFX with 3+ variants & ±5–12% pitch/volume variation, visual feedback, and subtle camera/UI response.
-- Audio buses: `Master`, `Music`, `SFX`, `Ambience`, `UI` (dB sliders, trimmed silence transients, sidechain ducking for protagonist VO and key sound clues).
-- UI/UX: Custom OFL display + body fonts in final builds (`Shippori Mincho` + `Noto Sans`, no default Godot font); safe areas; hover/pressed/focus states for keyboard + full gamepad; pause & settings menus (bus volumes, sensitivity, head-bob 0–100%, screen shake 0–100%, hold-vs-toggle crouch/lean/sprint, invert Y, fullscreen, subtitles). v1 uses ES/EN text & subtitles only; optional VO (recorded or local AI) may be added later.
-- Onboarding, Accessibility & i18n: Teach controls in the first 10–30 s on the moving train via affordances/signifiers (no text walls). Never rely on color alone for clues or stealth danger (pair with silhouette, icon, audio cue, or breathing). Externalize ALL visible strings and subtitles as i18n keys (`ui.*`, `vo.*`, `journal.*`, `clue.*`) in ES + EN with +30% layout headroom.
+## World Rules
+- One continuous world. Light, ambience, chapters and checkpoints are functions of distance along the route. Nothing appears, disappears or changes in view of the player.
+- No coplanar faces and no 3D texture without mipmaps. Fix geometry or import settings, never depth bias.
+- Paths are curves and junctions are one shape. What is seen from one metre away has real shape.
+- No stretch longer than 60 m with the same view. Whatever is added tells something about the place.
+- The cold teal light belongs to the Conductor only. He is always heard before he is seen.
 
-## 3D Asset & Safety Discipline
-- Normalize imported GLB assets: `1u = 1m`, pivot at base/feet, `-Z` forward / `Y-up`, simple primitive/convex colliders (never heavy moving trimesh), case-exact filenames, preserve `res://` paths and `.uid` files.
-- Verify Godot 4.8 APIs via `context7` or loaded skills before coding version-specific nodes (`AreaLight3D`, `Trail3D`, contact shadows).
-- Fictionalize all real Japanese train lines, stations, signage, and product labels (no real trademarks/logos).
-- Local project skills only (`.agents/skills/` + `skills-lock.json`); never install with `-g` or `-y`.
-- Track licenses and AI provenance (`Pre-Generated` VO/audio if applicable) in `CREDITS.md` for Steamworks Section 3 disclosure.
-- Commit working milestones in Git (+ Git LFS) before big refactors, asset replacements, or MCP batch edits.
-- Work in clean phases (1 phase = 1 session / updated Journal). Stop and ask before installing external plugins, spending money, or exceeding the pass budget.
+## Code Rules
+- All tuning numbers live in `config/tuning.gd`.
+- State is flags in `GameState`; objects set them, gates and apparitions listen. Communicate through `EventBus`, never by calling UI or audio nodes from gameplay.
+- Simulation at 60 Hz with physics interpolation. No per-frame allocations in hot loops.
+- Every visible string is a key in `config/i18n/strings.csv`, in all nine languages, with room for 30% longer text. Spanish is the original. After changing `vo.*` lines, run `python3 tools/export_vo_script.py`.
+- Anything that varies between runs goes through `RunVariation`; written clues and solutions must read the same data. Run zero is canonical.
+- Every action answers with sound and movement. Never rely on color alone or sound alone.
+- Code comments in Spanish, short, about what the code does now. Identifiers in English.
+
+## Honesty
+- Say what was verified, how, and what was not. Never report engine behaviour that was not run in the engine.
+- Prove a new check by making it fail on purpose once. When someone finds a flaw by eye, add the check that would have caught it.
+
+## Safety
+- Never commit, push or rewrite history without explicit permission. Commit a working state before large changes.
+- Never install skills, plugins or packages without asking (`docs/06`). Never use `-g` or `-y`.
+- Record licence and origin of every asset in `CREDITS.md` the day it enters, including AI provenance for Steam's disclosure.
+- Preserve `res://` paths and `.uid` files. File names are case-exact.

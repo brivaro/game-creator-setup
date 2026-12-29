@@ -1,38 +1,63 @@
-# 02 — Dirección de Arte, Iluminación y Shaders
+# 02 — Dirección de arte
 
-## 1. Receta Visual Híbrida (Sin Ray Tracing, Cero «Plástico»)
-Estética inspirada en la claridad cromática de *Zelda: Breath of the Wild* y cielos/luz de animación japonesa (*Shinkai*), pero **más aterrizada en arquitectura urbana, vías, adoquines y desgaste cotidiano**, evitando hiperrealismo fotográfico caro y evitando el *cel-shading* excesivamente plano tipo *Wind Waker*.
+## La idea
 
-### Base Día (Mediodía y Tarde — *Stylized PBR* + *Stylized Foliage*)
-> *"Stylized PBR with clean beveled modular architecture and restrained procedural/hand-painted albedo variation, ORM-packed roughness/AO/metallic maps and normal mapping separating weathered timber, mossy concrete, galvanized crossing gates, and wet asphalt. Instanced curved grass/rice blades (`MultiMeshInstance3D`, LOD 15->7 verts) placed on a jittered grid masked by biome density map with Voronoi clumping, scrolling 2D wind noise, per-blade sway phase, and backlit subsurface translucency. Stylized cumulus sky dome, warm sunlit key light vs cool azure shadow fill, Fresnel rim light on interactables, aerial perspective depth fog, and **AgX tone mapping**."*
+Verano japonés de anime con materiales reales: colores limpios y valientes, luz creíble y objetos usados. Ni foto ni dibujo plano. Las referencias están en `refs/REFERENCIAS.md` y las capturas del estado actual, en `refs/05_visor/`.
 
-### Base Noche (Suspense — *Warm-vs-Cool Atmospheric Lighting*)
-> *"Shift lighting ratio to high contrast: warm-vs-cool color temperature contrast (~2700K amber streetlamps, vending machines, paper lantern, stained-glass glows vs deep indigo night sky/sea ~7000K+), visible practical lights with physically believable inverse-square falloff, crisp contact shadows grounding props (Godot 4.8), subtle volumetric fog catching sea mist and lantern beams, selective HDR emissive bloom (high luminance threshold), and low-roughness wet reflections (~0.12) in alley puddles and harbor stone."*
+## Color por tramo
 
-## 2. Regla 60-30-10 por Momento del Día
-- **Mediodía (Cap. 1–2):**
-  - **60%** Azul cobalto / turquesa costero + verdes vibrantes de arrozales y laderas.
-  - **30%** Neutros cálidos soleados (asfalto claro, adoquín gris, madera envejecida, estuco crema).
-  - **10%** Acento saturado **solo para *signifiers* y referencias clave** (barandillas rojas, *torii* bermellón, barreras amarillas/negras, buzón rojo, marcas del diario).
-- **Tarde / Atardecer (Cap. 3 → transición Cap. 4):**
-  - **60%** Cielo ámbar-malva + sombras largas índigo.
-  - **30%** Siluetas oscuras de tejas *kawara*, postes y cables eléctricos.
-  - **10%** Horizonte naranja incandescente + primer tubo fluorescente frío/cian de la estación.
-- **Noche (Cap. 4–5):**
-  - **60%** Azul medianoche profundo, cedros oscuros y mar negro-azulado.
-  - **30%** Piedra húmeda, madera sombría y hormigón mojado.
-  - **10%** Islas de luz cálida `~2700K` (faroles, expendedora, farolillo del jugador) frente a **1 único matiz frío verdoso/cian anómalo** reservado para pistas sobrenaturales o peligro puntual.
+| Tramo | 60 % | 30 % | 10 %, lo que hay que mirar |
+|---|---|---|---|
+| Tren y mediodía | Azul de cielo y mar, verde arroz | Asfalto, madera oscura, crema | Rojo: buzón, tejado, señales, torii |
+| Tarde | Oro y melocotón | Piedra, teja, madera cálida | Bermellón de barandillas y flores |
+| Anochecer | Malva y ámbar | Siluetas de aleros y cables | Ventanas encendidas |
+| Noche | Azul profundo | Bambú, cedro, piedra | Faroles cálidos; **verde azulado, solo del Revisor** |
+| Amanecer | Rosa y lavanda | Agua, hormigón | El sol |
 
-## 3. Shader de Agua Viva (`res://assets/shaders/water_caustics.gdshader`)
-- Dual scrolling `normal mapping` (2 escalas/direcciones para romper repetición).
-- Absorción por profundidad (`DEPTH_TEXTURE`): orilla turquesa/esmeralda translúcida → mar azul cobalto profundo.
-- **Cáusticas animadas** proyectadas sobre piedras y fondo somero (especialmente en playa, puente costero, canales de riego y vías sumergidas).
-- Espuma de intersección animada en costa y pilotes del puente.
-- Reflejos Fresnel con `ReflectionProbe` (SSR solo si mantiene `<16.6 ms`; **prohibido** `planar reflection` en todo el océano). Refracción ligera `IOR 1.333` en canales y agua somera.
+El verde azulado frío no se usa en nada más. Cuando aparece, es él.
 
-## 4. Composición Espacial y Legibilidad
-- **`Weenies` (hitos focales):** Puente blanco costero (Cap. 2), arco *torii* sobre la escalera (Cap. 3), pagoda/farol principal entre cedros (Cap. 4), fluorescente solitario sobre vías sumergidas (Cap. 5).
-- **`Leading lines`:** Raíles, cables eléctricos, barandillas rojas, canales de agua y filas de faroles que guían al objetivo sin flechas ni texto.
-- **`Grayscale value check`:** obligatorio al cerrar cada capítulo (la salida, las pistas y la silueta de amenaza deben leerse claramente en blanco y negro).
-- **Redundancia no cromática:** nunca diferenciar pistas o peligro solo por color (añadir forma, brillo pulsante/flicker, icono discreto o señal sonora).
-- **Texel density homogénea:** texturas ORM de 1024 px para props estándar y 2048 px solo en *hero assets* (interior tren, página del diario).
+## La luz
+
+- **Una hora por metro.** Hay nueve ajustes (`ride`, `noon`, `afternoon`, `golden`, `dusk`, `blue`, `night`, `late`, `dawn`) que se mezclan a lo largo del camino.
+- **Tren:** el sol cruza las ventanas y cae en el suelo y los asientos verdes, con haces suaves y polvo. El cristal va aparte y no proyecta sombra.
+- **Noche:** sin farolillo solo se intuyen siluetas; con él se ven unos nueve metros. Los faroles son islas. El brillo se ajusta en el menú.
+- **Lluvia:** se aplica encima de cualquier hora: cielo cerrado, sol velado, suelos mojados y más niebla. Entra y se va andando. En la primera partida cae entre el puerto y la escalera, y escampa arriba, con el sol en el mar.
+
+## Shaders (`assets/shaders/world/`)
+
+| Shader | Qué hace |
+|---|---|
+| `terrain` | Hierba, tierra, roca, arena y grava que compiten por altura; cáusticas en el fondo |
+| `water` | Color por profundidad, olas, espuma, camino de sol |
+| `sky` | Degradado, cúmulos iluminados por el sol de cada hora, cirros, estrellas y luna |
+| `foliage`, `grass`, `paddy` | Viento por ráfagas, luz a través de la hoja y fundido con la distancia |
+| `con_flesh`, `con_paper`, `conductor` | Piel, billetes y lana del Revisor, siempre mojados. Guardan la posición en reposo en las UV para que el grano no resbale |
+| `steam` | Vapor del baño |
+| `cloth` | Cortinas, coladas, tiras de fiesta y billetes que mueve la misma ráfaga que a los árboles |
+| `conductor` | Tela que absorbe la luz, borde frío y cara de papel |
+| `memory_ghost` | El objeto que falta, dibujado en el aire como acuarela |
+| `convex_mirror`, `light_shaft` | Espejos de curva y haces de luz |
+
+## Suelos y caminos
+
+- Un camino es una curva y un cruce es una sola forma. Nada de cintas superpuestas.
+- **Santuario:** losas irregulares con canto y junta sobre guijarros claros, pasos sueltos hacia la pagoda y el tablón.
+- **Puerto y calle:** adoquín con bordillo. **Monte:** grava con piedras sueltas en el borde. **Campo:** asfalto agrietado.
+
+## Contra el parpadeo
+
+Sin caras coplanares, todas las texturas 3D con mipmaps y compresión, y detalle que se apaga con la distancia. El motivo de cada regla está en `docs/07`.
+
+## Interfaz
+
+- **Letra:** Shippori Mincho para títulos y cuaderno; Noto Sans para lo demás.
+- **Material:** papel crema, tinta sepia y un único rojo de sello.
+- **Poca y diegética:** cuaderno, notas y farolillo están en las manos. El HUD solo muestra una acción, un subtítulo o un aviso.
+- **Láminas del cuaderno:** son vistas reales del mundo pasadas a acuarela, con el objeto que falta en el sitio. Se rehacen con un comando cuando cambia el escenario.
+
+## Antes de dar por buena una zona
+
+1. Tres capturas a la altura de los ojos y una en gris.
+2. Se entiende adónde ir sin leer nada.
+3. Hay algo que se mueve, algo usado y algo raro.
+4. Una vuelta lenta de 360° sin parpadeos.

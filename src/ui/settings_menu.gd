@@ -1,7 +1,6 @@
 class_name SettingsPanel
 extends PanelContainer
-## Reusable accessible settings panel: 5 audio buses (dB), sensitivity, head-bob,
-## screen shake, hold/toggle, invert Y, fullscreen, subtitles, high contrast, ES/EN locale.
+## Panel de ajustes: idioma, dificultad, volúmenes, controles y accesibilidad.
 
 signal closed
 
@@ -10,6 +9,7 @@ var _title_lbl: Label
 var _back_btn: Button
 var _bound_labels: Array[Array] = []
 var _bound_checks: Array[Array] = []
+var _bound_choices: Array[Array] = []
 
 func _ready() -> void:
 	if not _built:
@@ -34,30 +34,18 @@ func _build_ui() -> void:
 	_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(_title_lbl)
 
-	# Language toggle
-	var lang_row := HBoxContainer.new()
-	var lang_lbl := Label.new()
-	lang_lbl.text = Localization.tr_key("ui.settings.language")
-	lang_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lang_row.add_child(lang_lbl)
-	_bound_labels.append([lang_lbl, "ui.settings.language"])
-	var es_btn := Button.new()
-	es_btn.text = "ES"
-	es_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
-		Localization.set_locale("es")
+	var codes := Localization.locales()
+	var names: Array[String] = []
+	for code: String in codes:
+		names.append(str(Localization.NAMES[code]))
+	_add_choice(vb, "ui.settings.language", names, codes.find(Localization.current_locale), func(i: int) -> void:
+		Localization.set_locale(str(codes[i]))
 		_refresh_labels()
 	)
-	var en_btn := Button.new()
-	en_btn.text = "EN"
-	en_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
-		Localization.set_locale("en")
-		_refresh_labels()
+	_add_choice(vb, "ui.settings.difficulty", ["ui.difficulty.gentle", "ui.difficulty.normal", "ui.difficulty.last_train"], GameState.difficulty, func(i: int) -> void:
+		GameState.difficulty = i
+		EventBus.settings_changed.emit()
 	)
-	lang_row.add_child(es_btn)
-	lang_row.add_child(en_btn)
-	vb.add_child(lang_row)
 
 	# 5 Audio Bus Sliders
 	for pair in [
@@ -86,6 +74,11 @@ func _build_ui() -> void:
 	)
 	_add_slider(vb, "ui.settings.screen_shake", 0.0, 1.0, 0.05, GameState.screen_shake_scale, func(v: float) -> void:
 		GameState.screen_shake_scale = v
+		EventBus.settings_changed.emit()
+	)
+
+	_add_slider(vb, "ui.settings.brightness", 0.7, 1.6, 0.05, GameState.brightness, func(v: float) -> void:
+		GameState.brightness = v
 		EventBus.settings_changed.emit()
 	)
 
@@ -118,13 +111,17 @@ func _build_ui() -> void:
 		GameState.diary_slowmo = on
 		EventBus.settings_changed.emit()
 	)
+	_add_check(vb, "ui.settings.full_scares", GameState.full_scares, func(on: bool) -> void:
+		GameState.full_scares = on
+		EventBus.settings_changed.emit()
+	)
 	_add_check(vb, "ui.settings.fullscreen", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN, func(on: bool) -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
 	)
 
 	_back_btn = Button.new()
 	_back_btn.pressed.connect(func() -> void:
-		AudioManager.play_ui_click()
+		AudioManager.play_ui("click")
 		closed.emit()
 	)
 	vb.add_child(_back_btn)
@@ -146,6 +143,32 @@ func _refresh_labels() -> void:
 		var cb := entry[0] as CheckButton
 		if cb:
 			cb.text = Localization.tr_key(str(entry[1]))
+	for entry in _bound_choices:
+		var button := entry[0] as OptionButton
+		var items := entry[1] as Array
+		for i in items.size():
+			button.set_item_text(i, Localization.tr_key(str(items[i])))
+
+## Lista de opciones. Los elementos que son claves de texto se traducen.
+func _add_choice(parent: VBoxContainer, label_key: String, items: Array[String], selected: int, on_pick: Callable) -> void:
+	var row := HBoxContainer.new()
+	var lbl := Label.new()
+	lbl.text = Localization.tr_key(label_key)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bound_labels.append([lbl, label_key])
+	var button := OptionButton.new()
+	button.custom_minimum_size = Vector2(230, 0)
+	for item in items:
+		button.add_item(Localization.tr_key(item))
+	button.select(maxi(selected, 0))
+	button.item_selected.connect(func(i: int) -> void:
+		AudioManager.play_ui("click")
+		on_pick.call(i)
+	)
+	_bound_choices.append([button, items])
+	row.add_child(lbl)
+	row.add_child(button)
+	parent.add_child(row)
 
 func _add_slider(parent: VBoxContainer, label_key: String, min_v: float, max_v: float, step_v: float, current: float, on_change: Callable) -> void:
 	var row := HBoxContainer.new()

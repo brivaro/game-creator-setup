@@ -1,0 +1,172 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+
+[deps]
+
+source_file="res://assets/world/regions/puente.glb"
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=0
+meshes/force_disable_compression=true
+animation/import=false
+import_script/path=""
+materials/extract=0
+_subresources={
+"materials": {
+"concrete_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/concrete_white.tres"
+},
+"line_paint": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/line_paint.tres"
+},
+"asphalt": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/asphalt.tres"
+},
+"steel_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel_white.tres"
+},
+"concrete_old": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/concrete_old.tres"
+},
+"glow_cool": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glow_cool.tres"
+},
+"wood_grey": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_grey.tres"
+},
+"steel_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel_dark.tres"
+},
+"paint_teal": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_teal.tres"
+},
+"steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel.tres"
+},
+"bamboo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bamboo.tres"
+},
+"paint_blue": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_blue.tres"
+},
+"paint_car": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_car.tres"
+},
+"paint_black": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_black.tres"
+},
+"dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/dark.tres"
+},
+"rust": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/rust.tres"
+},
+"glow_warm": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glow_warm.tres"
+},
+"glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glass.tres"
+},
+"paint_yellow": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_yellow.tres"
+},
+"mirror": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/mirror.tres"
+},
+"cloth_plain": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_plain.tres"
+},
+"cloth_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_white.tres"
+},
+"paper": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paper.tres"
+},
+"paint_cream": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_cream.tres"
+},
+"rope": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/rope.tres"
+},
+"cloth_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_red.tres"
+},
+"paint_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_red.tres"
+},
+"paint_green": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_green.tres"
+},
+"wood": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood.tres"
+},
+"wood_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_dark.tres"
+},
+"cloth_indigo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_indigo.tres"
+},
+"terra": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/terra.tres"
+},
+"bark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bark.tres"
+},
+"leaf_plain": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/leaf_plain.tres"
+},
+"concrete": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/concrete.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1

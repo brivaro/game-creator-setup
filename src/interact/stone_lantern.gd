@@ -1,43 +1,76 @@
 class_name StoneLantern
 extends Interactable
-## Sanctuary stone lantern (Chapter 4 stealth puzzle: light 3 lanterns while evading AnomalyAI).
+## Farol de piedra del laberinto. Se prende con el farolillo encendido, y eso atrae al Revisor.
 
-@export var flame_light: OmniLight3D
-@export var flame_mesh: MeshInstance3D
-@export var gate_to_unlock: Node3D
+@export var group_id: String = "maze"
+@export var total: int = 3
+## Puesto que ocupa entre los faroles posibles; cada partida usa solo algunos.
+@export var slot: int = -1
 
-var _lit: bool = false
+var _light: OmniLight3D
+var _flame: MeshInstance3D
 
 func _ready() -> void:
-	action_key = "ui.action.light_lantern"
 	one_shot = true
 	super._ready()
-	_apply_lit(false)
-
-func _on_interacted(_player: Node3D) -> void:
-	if _lit:
+	if slot >= 0 and not RunVariation.maze_lanterns().has(slot):
+		enabled = false
 		return
-	_lit = true
-	_apply_lit(true)
-	AudioManager.play_stone_ignite()
-	GameState.sanctuary_lanterns_lit += 1
-	EventBus.puzzle_progress_changed.emit("ch4_lanterns", GameState.sanctuary_lanterns_lit, 3)
-	GameState.unlock_clue("lantern_%d" % GameState.sanctuary_lanterns_lit, "clue.sanctuary_lantern")
-	if GameState.sanctuary_lanterns_lit == 1:
-		EventBus.vo_line_requested.emit("speaker.protagonist", "vo.ch4.lantern_lit", 3.6)
-	elif GameState.sanctuary_lanterns_lit >= 3:
-		EventBus.vo_line_requested.emit("speaker.protagonist", "vo.ch4.lanterns_done", 4.5)
-		if gate_to_unlock and gate_to_unlock.has_method("unlock"):
-			gate_to_unlock.call("unlock")
+	add_to_group("stone_lanterns")
+	_light = OmniLight3D.new()
+	_light.position = Vector3(0.0, 1.45, 0.0)
+	_light.light_color = Color(1.0, 0.70, 0.36)
+	_light.omni_range = 9.0
+	_light.omni_attenuation = 1.3
+	_light.light_energy = 0.0
+	_light.visible = false
+	add_child(_light)
+	_flame = MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = 0.07
+	ball.height = 0.19
+	_flame.mesh = ball
+	_flame.material_override = WorldMaterials.get_material("glow_warm")
+	_flame.position = Vector3(0.0, 1.40, 0.0)
+	_flame.visible = false
+	add_child(_flame)
+	if GameState.has_flag(_own_flag()):
+		_spent = true
+		_refresh()
+		_ignite(true)
 
-func _apply_lit(state: bool) -> void:
-	if flame_light:
-		flame_light.visible = state
-		flame_light.light_energy = 2.6 if state else 0.0
-	if flame_mesh:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(1.0, 0.78, 0.35, 1.0) if state else Color(0.28, 0.28, 0.32, 1.0)
-		mat.emission_enabled = state
-		mat.emission = Color(1.0, 0.72, 0.28, 1.0)
-		mat.emission_energy_multiplier = 3.2 if state else 0.0
-		flame_mesh.material_override = mat
+func is_lit() -> bool:
+	return _spent
+
+func interact(player: Node3D) -> void:
+	if not can_interact():
+		return
+	if not GameState.lantern_on:
+		EventBus.vo_line_requested.emit("speaker.protagonist", missing_vo)
+		return
+	_spent = true
+	set_focused(false)
+	_refresh()
+	_ignite(false)
+	AudioManager.play_at("ignite", global_position)
+	GameState.set_flag(_own_flag())
+	var lit := GameState.add_lit(group_id)
+	if lit <= vo_lines.size():
+		EventBus.vo_line_requested.emit("speaker.protagonist", vo_lines[lit - 1])
+	get_tree().call_group("conductor", "notice", global_position)
+	if lit >= total:
+		GameState.set_flag(sets_flag)
+	used.emit(self)
+
+func _own_flag() -> String:
+	return "%s_%s" % [group_id, name]
+
+func _ignite(instant: bool) -> void:
+	_flame.visible = true
+	_light.visible = true
+	if instant:
+		_light.light_energy = 2.2
+		return
+	var tw := create_tween()
+	tw.tween_property(_light, "light_energy", 3.4, 0.25).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_light, "light_energy", 2.2, 0.8)

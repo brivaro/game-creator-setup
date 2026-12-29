@@ -1,6 +1,5 @@
 extends CanvasLayer
-## Dev-only F3 Debug Overlay: FPS, draw calls, node count, chapter jump,
-## time-of-day preview (Midday/Dusk/Night/Dawn), AI cone toggle, and live Tuning sliders.
+## Panel F3 (solo en compilaciones de desarrollo): métricas, salto de capítulo, hora del día y ajustes en vivo.
 
 const GRAYSCALE_SHADER: Shader = preload("res://assets/shaders/grayscale_check.gdshader")
 
@@ -21,7 +20,7 @@ func _process(_delta: float) -> void:
 	var fps: float = Performance.get_monitor(Performance.TIME_FPS)
 	var draw_calls: float = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 	var nodes: float = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
-	_metrics_lbl.text = "FPS: %d | DrawCalls: %d | Nodes: %d | Ch: %d" % [int(fps), int(draw_calls), int(nodes), GameState.current_chapter]
+	_metrics_lbl.text = "FPS: %d | DrawCalls: %d | Nodes: %d | Cap: %d | s: %.0f m" % [int(fps), int(draw_calls), int(nodes), GameState.current_chapter, GameState.progress_m]
 
 func _build_ui() -> void:
 	_gray_rect = ColorRect.new()
@@ -52,27 +51,27 @@ func _build_ui() -> void:
 
 	# Chapter Jump buttons
 	var ch_row := HBoxContainer.new()
-	for i in range(1, 6):
+	for i in range(1, GameState.CHAPTER_COUNT + 1):
 		var ch_idx: int = i
 		var b := Button.new()
-		b.text = "Ch%d" % ch_idx
+		b.text = str(ch_idx)
 		b.pressed.connect(func() -> void: EventBus.debug_waypoint_requested.emit(ch_idx))
 		ch_row.add_child(b)
 	vb.add_child(ch_row)
 
 	# Time-of-day preview buttons
 	var tod_row := HBoxContainer.new()
-	for preset in ["midday", "dusk", "night", "dawn"]:
+	for preset in ["noon", "golden", "dusk", "blue", "night", "dawn"]:
 		var pid: String = preset
 		var b := Button.new()
 		b.text = pid.capitalize()
-		b.pressed.connect(func() -> void: EventBus.time_of_day_requested.emit(pid, true))
+		b.pressed.connect(func() -> void: EventBus.debug_time_requested.emit(pid))
 		tod_row.add_child(b)
 	vb.add_child(tod_row)
 
 	# Stealth AI visibility cone toggle
 	var cone_cb := CheckButton.new()
-	cone_cb.text = "Show Anomaly Detection Cone"
+	cone_cb.text = "Cono de visión del Revisor"
 	cone_cb.button_pressed = GameState.debug_show_cones
 	cone_cb.toggled.connect(func(on: bool) -> void:
 		GameState.debug_show_cones = on
@@ -82,21 +81,13 @@ func _build_ui() -> void:
 
 	# Mandatory Grayscale Value Check toggle
 	var gray_cb := CheckButton.new()
-	gray_cb.text = "Grayscale Value Check"
+	gray_cb.text = "Comprobar valores en gris"
 	gray_cb.button_pressed = false
 	gray_cb.toggled.connect(func(on: bool) -> void:
 		if _gray_rect:
 			_gray_rect.visible = on
 	)
 	vb.add_child(gray_cb)
-
-	# Reset run button
-	var reset_btn := Button.new()
-	reset_btn.text = "Reset Run (Ch1)"
-	reset_btn.pressed.connect(func() -> void:
-		AgentTestHooks.reset_run()
-	)
-	vb.add_child(reset_btn)
 
 	# Live tuning sliders
 	_add_tuning_slider(vb, "Walk Speed", 1.2, 5.0, 0.1, Tuning.walk_speed_mps, func(v: float) -> void: Tuning.walk_speed_mps = v)

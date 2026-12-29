@@ -1,17 +1,12 @@
 class_name Tuning
 extends RefCounted
-## Centralized gameplay, camera, lantern, stealth, and spatial metrics tuning.
-## All scripts read from GameState.tuning (an instance or static copy) so F3 sliders
-## can tweak values live with zero magic numbers scattered in src/.
+## Todos los números de juego: movimiento, cámara, farolillo, sigilo. El panel F3 los ajusta en vivo.
 
 # --- Spatial Metrics (1u = 1m) ---
 const PLAYER_STAND_HEIGHT_M: float = 1.72
 const PLAYER_CROUCH_HEIGHT_M: float = 1.05
 const PLAYER_CAPSULE_RADIUS_M: float = 0.30
 const EYE_OFFSET_FROM_TOP_M: float = 0.14
-const MIN_CORRIDOR_WIDTH_M: float = 2.40
-const STAIR_STEP_RISE_M: float = 0.18
-const STAIR_STEP_RUN_M: float = 0.30
 
 # --- 3C Movement (Heavy, grounded first-person) ---
 static var walk_speed_mps: float = 2.6
@@ -51,43 +46,69 @@ static var pitch_limit_deg: float = 82.0
 static var interact_ray_m: float = 2.6
 
 # --- Warm Paper Lantern (F) & Stealth ---
-static var lantern_energy: float = 2.1
-static var lantern_range_m: float = 8.0
+static var lantern_energy: float = 2.3
+static var lantern_range_m: float = 9.5
 static var lantern_color: Color = Color(1.0, 0.72, 0.38, 1.0)
 static var lantern_stealth_mult: float = 2.1
-static var lantern_sway_amount: float = 0.045
-static var lantern_sway_smooth: float = 8.5
 
-# --- Punctual Anomaly AI ---
-static var anomaly_patrol_speed_mps: float = 1.55
-static var anomaly_investigate_speed_mps: float = 2.15
-static var anomaly_pursuit_speed_mps: float = 3.25
-static var anomaly_base_detect_range_m: float = 8.5
-static var anomaly_cone_half_angle_deg: float = 42.0
-static var anomaly_hearing_sprint_m: float = 9.0
-static var anomaly_hearing_walk_m: float = 3.6
-static var anomaly_hearing_crouch_m: float = 1.0
-static var anomaly_crouch_vis_mult: float = 0.50
-static var anomaly_sprint_vis_mult: float = 1.80
-static var anomaly_hidespot_vis_mult: float = 0.18
-static var anomaly_alert_rise_per_sec: float = 0.85
-static var anomaly_alert_decay_per_sec: float = 0.42
-static var anomaly_suspect_threshold: float = 0.35
-static var anomaly_pursuit_threshold: float = 0.85
-static var anomaly_capture_distance_m: float = 1.35
-static var anomaly_mercy_invuln_sec: float = 1.4
-static var anomaly_investigate_wait_sec: float = 3.5
+# --- El Revisor ---
+static var conductor_patrol_mps: float = 1.45
+static var conductor_investigate_mps: float = 2.0
+static var conductor_pursuit_mps: float = 3.1
+static var conductor_sight_m: float = 8.5
+static var conductor_cone_deg: float = 44.0
+static var conductor_hear_sprint_m: float = 11.0
+static var conductor_hear_walk_m: float = 4.0
+static var conductor_hear_crouch_m: float = 1.0
+static var conductor_crouch_mult: float = 0.55
+static var conductor_sprint_mult: float = 1.5
+static var conductor_hidden_mult: float = 0.2
+static var conductor_alert_rise: float = 0.75
+static var conductor_alert_fall: float = 0.32
+static var conductor_suspect_at: float = 0.32
+static var conductor_pursuit_at: float = 0.85
+static var conductor_reach_m: float = 1.15
+static var conductor_mercy_sec: float = 4.0
+static var conductor_search_sec: float = 2.2
+static var conductor_listen_sec: float = 4.5
+static var conductor_glow_m: float = 13.0
+## Cuánto se queda quieto si te paras, y a qué distancia lo hace.
+static var conductor_echo_sec: float = 2.4
+static var conductor_echo_m: float = 15.0
+## Lo que dura su reverencia antes de retirarse.
+static var conductor_bow_sec: float = 1.6
+## Lo que tarda en examinar un ruido, y lo que corre detrás de la vagoneta.
+static var conductor_inspect_sec: float = 2.0
+static var conductor_rush_mps: float = 4.9
+## A qué distancia ve un farolillo dejado en el suelo.
+static var bait_range_m: float = 17.0
+
+static var bike_speed_mps: float = 4.6
+static var bike_accel_mps2: float = 2.1
+static var bike_coast_mps2: float = 0.7
+static var bike_brake_mps2: float = 5.0
+static var bike_turn_rps: float = 1.25
+static var handcar_speed_mps: float = 5.4
+static var handcar_accel_mps2: float = 1.5
+static var conductor_search_radius_m: float = 11.0
+static var rain_hearing_mult: float = 0.55
+## Segundos cerca del jugador antes de retirarse, distancia que cuenta como cerca y segundos lejos antes de volver.
+static var director_push_sec: float = 42.0
+static var director_near_m: float = 11.0
+static var director_quiet_sec: float = 32.0
+
+# --- Herramientas ---
+static var pebble_max: int = 5
+static var pebble_throw_mps: float = 11.0
+static var pebble_noise_m: float = 20.0
+static var whistle_range_m: float = 24.0
+static var whistle_hold_sec: float = 4.5
+static var whistle_cooldown_sec: float = 45.0
+static var amulet_mercy_sec: float = 9.0
 
 # --- Audio / Feedback ---
-static var sfx_pitch_jitter: float = 0.09
-static var sfx_volume_jitter_db: float = 1.2
 static var ducking_ambience_db: float = -7.0
-static var ducking_music_db: float = -6.0
-static var ducking_fade_sec: float = 0.35
 
-# --- Time-of-Day Transition ---
-static var tod_blend_duration_sec: float = 2.4
-static var chapter_fade_sec: float = 0.55
 
 static func reset_defaults() -> void:
 	walk_speed_mps = 2.6
@@ -101,7 +122,7 @@ static func reset_defaults() -> void:
 	lean_angle_deg = 15.0
 	lean_offset_m = 0.35
 	head_bob_amplitude = 0.035
-	lantern_energy = 2.1
-	lantern_range_m = 8.0
+	lantern_energy = 2.3
+	lantern_range_m = 9.5
 	lantern_stealth_mult = 2.1
 	screen_shake_max = 0.04

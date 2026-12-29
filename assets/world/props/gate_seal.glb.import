@@ -1,0 +1,48 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+
+[deps]
+
+source_file="res://assets/world/props/gate_seal.glb"
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=0
+meshes/force_disable_compression=true
+animation/import=false
+import_script/path=""
+materials/extract=0
+_subresources={
+"materials": {
+"wood_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_dark.tres"
+},
+"wood": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood.tres"
+},
+"rope": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/rope.tres"
+},
+"cloth_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_white.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1

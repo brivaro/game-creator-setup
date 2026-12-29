@@ -1,5 +1,4 @@
-# DOCUMENTO 5 — `05_PLANTILLAS_PARA_OTRA_IA.md`
-## Plantilla base de reglas del proyecto (`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`)
+# 05 — Plantilla de reglas del proyecto (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`)
 
 Copia este bloque en la raíz de cada juego nuevo y rellénalo al terminar la entrevista del **Paso 0** descrito en `README.md`. Mantén el archivo resultante **por debajo de 200 líneas**.
 
@@ -24,7 +23,7 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - `game/03_3C_MECANICAS_Y_GAME_FEEL.md`: Cámara, personaje, controles, valores de tuning y juice.
 - `game/04_ASSETS_ANIMACION_Y_AUDIO.md`: Inventario de modelos/sprites, animación, VFX y audio.
 - `game/05_NIVELES_IA_Y_PROGRESION.md`: Métricas espaciales, enemigos/bots, niveles y guardado.
-- `game/06_ROADMAP_FASES_Y_QA.md`: Plan por fases, criterios "Done" y Journal para retomar sesiones.
+- `game/06_ROADMAP_FASES_Y_QA.md`: Estado actual, qué está sin probar, próximos pasos y criterios "Done".
 - `game/refs/`: Capturas e imágenes de referencia visual (moodboard, paleta, siluetas, UI).
 - Keep `game/*.md` updated at the end of every phase or milestone.
 
@@ -37,6 +36,9 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - Keep ALL gameplay tuning numbers centralized in `config/` (`config/tuning.*` for small games, or split files like `config/player.*`, `config/combat.*`, `config/camera.*` if it grows) — never scattered magic numbers.
 - Keep `src/` decoupled: Input -> Simulation (fixed timestep 60Hz + physics interpolation) -> Presentation (VFX/SFX/UI via signals/events).
 - Include a debug toggle (`?debug=1` or F3) exposing FPS, draw calls, entity count, and tuning sliders, plus deterministic agent test switches (autoplay bot + frame-stepping + instant reset) so visual and gameplay changes can be screenshot-verified.
+- One continuous world: light, ambience, chapters and checkpoints are functions of distance along the route. Nothing appears, disappears or changes in view of the player.
+- No coplanar faces and no 3D texture without mipmaps. Fix geometry or import settings, never depth bias.
+- Run the world validator before taking screenshots; every rule it enforces has been proven to catch a deliberate failure.
 - Pool bullets, VFX, floating damage text, and frequent enemies (zero per-frame heap allocations in hot loops).
 
 ## Visual, Audio & UI Quality Gate (Never Ship Raw Defaults)
@@ -54,7 +56,9 @@ Before writing gameplay code or changing visuals, read `game/00_GDD_RESUMEN.md` 
 - Never install external skills automatically with `-g` or `-y`; install only local project skills (`.agents/skills/` + `skills-lock.json`) after human review (`docs/06_SKILLS_Y_SEGURIDAD.md`).
 - Keep all file/asset paths case-exact for Linux/Web exports. Track licenses/attributions in `CREDITS.md` and note whether player-facing AI assets are pre-generated or live-generated (for Steam Section 3 disclosure).
 - Commit working milestones in Git before big refactors, asset replacements, or MCP batch edits.
-- Work in clean phases (1 phase = 1 session / updated Journal). Stop and ask before installing external plugins/packages, spending paid asset credits, or exceeding the pass/time budget.
+- State what was verified, how, and what was not. Never report engine behaviour that was not run in the engine.
+- `game/*.md` describes the game as it is now. No session logs, no previous versions: Git keeps the history.
+- Work in clean phases (1 phase = 1 session). Stop and ask before installing external plugins/packages, spending paid asset credits, or exceeding the pass/time budget.
 ```
 
-> 👉 **Siguiente paso:** Para el arranque limpio con Git LFS y `game/refs/`, el protocolo interactivo de entrevista (**Paso 0**), las plantillas de los 7 documentos dentro de `game/`, el playbook de ejecución (**Fases 1 a 6**) y el checklist de publicación, sigue **`README.md`**.
+> 👉 **Siguiente paso:** Para el arranque limpio con Git LFS y `game/refs/`, el protocolo interactivo de entrevista (**Paso 0**), las plantillas de los 7 documentos dentro de `game/` y el playbook de ejecución (**Fases 1 a 6**), sigue **`README.md`**. Para publicar, `docs/09`.

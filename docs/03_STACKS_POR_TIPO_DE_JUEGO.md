@@ -1,5 +1,4 @@
-# DOCUMENTO 3 — `03_STACKS_POR_TIPO_DE_JUEGO.md`
-## Qué arquitectura, motor y herramientas elegir según el juego que quieras hacer
+# 03 — Motor y herramientas según el juego
 
 *(Detecta siempre la versión estable instalada del motor antes de fijarla en `game/01_ARQUITECTURA_Y_STACK.md`.)*
 
@@ -11,3 +10,12 @@
 | **D. FPS / Acción realista en 1.ª persona (AA / equipo pequeño)** | **Godot 4.7/4.8+** (Forward+ + Jolt + `AreaLight3D` + Contact Shadows + Texture Streaming + **`Terrain3D`**) **o Unity 6.3 / 6.7 LTS** (URP + **SCGI** / AgX + SSR + GTAO + **Unity CLI** + **Plugin Oficial Skills**) + **Blender MCP** (`blender-skills`) + **Cascadeur / AccuRig** + **Effekseer** + **ElevenLabs / GameSFX**. | Mejor equilibrio entre PBR creíble, físicas sólidas y velocidad de desarrollo para 1 creador con IA. | *Viewmodel* sin atravesar paredes (capa/cámara separada), detección de material en pasos, *hitscan* vs balística, *recoil/ADS* y compresión KTX2/BC7. |
 | **E. Calidad «AAA» / Hiperrealismo cinemático** | **Unreal Engine 5.8 / 5.9+** (**Unreal MCP** + **Unreal Assistant** con *deep-linking* + **UE skills**) + **Nanite** + **Lumen World Cache / MegaLights** + **AVBOIT** + **Substrate Materials** + **Mesh Terrain** (5.8) + **PCG Framework** + **Motion Matching / Choosers** + **StateTree / EQS** + **MetaSounds** + **World Partition / HLOD** + **TSR** + **Rodin / Quixel / Unreal Canvas**. | Única vía nativa para geometría virtualizada, iluminación dinámica global, cientos de luces sombreadas y locomoción AAA sin años de R&D. | Compilación C++, caché de PSO (*shader stutter*), coste de Nanite en follaje transparente/WPO, **target Web experimental (WASM + WebGPU)** en 5.9 aún verde para juegos pesados y alto consumo de contexto si pides niveles enormes de golpe. |
 | **F. 3D en navegador / Multijugador / Remix rápido** | **Three.js r188+** (`WebGPURenderer` + **TSL** + `PostProcessing`/`RenderPipeline` + fallback WebGL2 limpio) + **Rapier3D** (WASM Worker) + **Vite + TS** + **WebSockets / WebRTC** + **GLB (Draco/Meshopt/KTX2)** + **Playwright MCP**.<br>*Acelerador:* **`nexu-io/opengame`** (plantillas remixables) + **Mable MCP** (hosting/analíticas). | Enlace jugable al instante sin descargas, capturas automáticas con Playwright y pruebas con bots sobre *navmesh*. | **Presupuesto web estricto (<20–50 MB al inicio)**, cabeceras COOP/COEP si usas hilos WASM, `InstancedMesh`, *DataTextures* procedurales y **evitar pases heredados eliminados en r188** (`GTAOPass`/`SSAOPass`/`SSRPass`/`Water2`). |
+| **G. Aventura narrativa en 1.ª persona (exploración, misterio, miedo sin combate)** | **Godot 4.8** (Forward+) + mundo generado por código (`docs/07`) + `AStar3D` para el perseguidor + textos en CSV + audio sintetizado y grabaciones CC0. | El mundo cabe en datos que el agente edita y valida; no hacen falta personajes con rostro ni animación facial. | Rendimiento con mucha vegetación, ritmo de la historia, sonido y final claro (`docs/08`). |
+
+## Cómo decidir en cinco minutos
+
+1. **¿Qué tiene que sentirse bien en el primer minuto?** Elige el motor en el que puedas probar eso hoy.
+2. **¿Puede el agente ver el resultado?** Sin capturas ni pruebas automáticas, cualquier motor acaba en «parece que funciona».
+3. **¿Cuánto contenido necesitas?** Si es mucho y parecido, genera por código. Si es poco y único, modela a mano.
+4. **¿Dónde se juega?** Web limita el peso; Steam premia el acabado; móvil manda sobre los controles.
+5. **¿Qué sabes ya?** En igualdad, gana el motor que conoces.

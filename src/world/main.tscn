@@ -1,61 +1,97 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=16 format=3]
 
-[ext_resource type="Script" path="res://src/world/main.gd" id="1_main"]
-[ext_resource type="Shader" path="res://assets/shaders/sky_stylized.gdshader" id="2_sky"]
-[ext_resource type="Script" path="res://src/world/chapter_builder.gd" id="3_cb"]
-[ext_resource type="Script" path="res://src/core/time_of_day.gd" id="4_tod"]
-[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="5_pl"]
-[ext_resource type="PackedScene" path="res://src/ui/hud.tscn" id="6_hud"]
-[ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="7_pause"]
-[ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="8_dbg"]
+[ext_resource type="Script" path="res://src/world/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://src/world/world.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://src/player/player.tscn" id="3"]
+[ext_resource type="Script" path="res://src/core/time_of_day.gd" id="4"]
+[ext_resource type="Shader" path="res://assets/shaders/world/sky.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://assets/world/tex/cumulus.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/world/tex/noise.png" id="7"]
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="8"]
+[ext_resource type="PackedScene" path="res://src/ui/pause_menu.tscn" id="9"]
+[ext_resource type="Script" path="res://src/ui/debug_overlay.gd" id="10"]
+[ext_resource type="Script" path="res://src/ui/menu_overlay.gd" id="11"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
-shader = ExtResource("2_sky")
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("5")
+shader_parameter/tex_cumulus = ExtResource("6")
+shader_parameter/tex_noise = ExtResource("7")
 
-[sub_resource type="Sky" id="Sky_main"]
-sky_material = SubResource("ShaderMaterial_sky")
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+process_mode = 2
+radiance_size = 2
 
-[sub_resource type="Environment" id="Environment_main"]
+[sub_resource type="Environment" id="Environment"]
 background_mode = 2
-sky = SubResource("Sky_main")
-ambient_light_source = 2
-ambient_light_color = Color(0.45, 0.62, 0.82, 1)
-ambient_light_energy = 0.52
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.5
 tonemap_mode = 4
 ssao_enabled = true
+ssao_radius = 1.4
+ssao_intensity = 1.6
+ssao_light_affect = 0.1
 glow_enabled = true
-glow_intensity = 0.3
-glow_bloom = 0.1
-glow_hdr_threshold = 1.25
+glow_bloom = 0.04
+glow_hdr_threshold = 1.1
 fog_enabled = true
-fog_light_color = Color(0.68, 0.84, 0.95, 1)
-fog_density = 0.0038
+fog_sun_scatter = 0.12
+fog_aerial_perspective = 0.35
+fog_sky_affect = 0.0
+adjustment_enabled = true
 
 [node name="Main" type="Node3D"]
-script = ExtResource("1_main")
+script = ExtResource("1")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_main")
+environment = SubResource("Environment")
 
-[node name="SunLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.848048, 0.428562, -0.311687, 0, 0.587785, 0.809017, 0.529919, -0.686085, 0.498471, 0, 18, 0)
-light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 1.95
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_angular_distance = 0.4
 shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 1.4
+shadow_blur = 1.2
+directional_shadow_mode = 2
+directional_shadow_split_1 = 0.07
+directional_shadow_split_2 = 0.2
+directional_shadow_split_3 = 0.45
+directional_shadow_blend_splits = true
+directional_shadow_fade_start = 0.85
+directional_shadow_max_distance = 190.0
 
-[node name="ChapterBuilder" type="Node3D" parent="."]
-script = ExtResource("3_cb")
+[node name="Moon" type="DirectionalLight3D" parent="."]
+visible = false
+light_color = Color(0.62, 0.76, 1, 1)
+light_specular = 0.3
+shadow_bias = 0.05
+shadow_normal_bias = 1.6
+shadow_blur = 1.8
+directional_shadow_mode = 2
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 90.0
 
-[node name="TimeOfDayController" type="Node" parent="."]
-script = ExtResource("4_tod")
+[node name="World" parent="." instance=ExtResource("2")]
 
-[node name="Player" parent="." instance=ExtResource("5_pl")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 22)
+[node name="Player" parent="." instance=ExtResource("3")]
 
-[node name="HUD" parent="." instance=ExtResource("6_hud")]
+[node name="TimeOfDay" type="Node" parent="." node_paths=PackedStringArray("sun", "moon", "world_env")]
+script = ExtResource("4")
+sun = NodePath("../Sun")
+moon = NodePath("../Moon")
+world_env = NodePath("../WorldEnvironment")
 
-[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("8")
+
+[node name="MenuOverlay" type="CanvasLayer" parent="."]
+layer = 20
+script = ExtResource("11")
+
+[node name="PauseMenu" parent="." instance=ExtResource("9")]
 
 [node name="DebugOverlay" type="CanvasLayer" parent="."]
 layer = 40
-script = ExtResource("8_dbg")
+script = ExtResource("10")

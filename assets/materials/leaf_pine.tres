@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/world/foliage.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/tex/leaves.png" id="2"]
+
+[resource]
+resource_name = "leaf_pine"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/tex_leaves = ExtResource("2")
+shader_parameter/leaf_color = Color(0.16, 0.34, 0.17, 1.0)
+shader_parameter/leaf_light = Color(0.362, 0.5528, 0.2225, 1.0)

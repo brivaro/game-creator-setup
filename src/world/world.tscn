@@ -1,0 +1,108 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="PackedScene" path="res://src/world/regions/apeadero.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://src/world/regions/arrozales.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://src/world/regions/puente.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://src/world/regions/puerto.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://src/world/regions/escalera.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://src/world/regions/calle.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://src/world/regions/casa.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://src/world/regions/laberinto.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://src/world/regions/santuario.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://src/world/regions/tunel.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://src/world/regions/andenmar.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://src/world/regions/viaducto.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/terrain.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/sea.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_0.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_1.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_2.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_3.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_4.glb" id="19"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_5.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_6.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_7.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/world/regions/via_8.glb" id="23"]
+[ext_resource type="Script" path="res://src/world/scatter_field.gd" id="24"]
+[ext_resource type="Script" path="res://src/world/wildlife.gd" id="25"]
+
+
+[node name="World" type="Node3D"]
+
+[node name="Apeadero" parent="." instance=ExtResource("1")]
+
+
+[node name="Arrozales" parent="." instance=ExtResource("2")]
+
+
+[node name="Puente" parent="." instance=ExtResource("3")]
+
+
+[node name="Puerto" parent="." instance=ExtResource("4")]
+
+
+[node name="Escalera" parent="." instance=ExtResource("5")]
+
+
+[node name="Calle" parent="." instance=ExtResource("6")]
+
+
+[node name="Casa" parent="." instance=ExtResource("7")]
+
+
+[node name="Laberinto" parent="." instance=ExtResource("8")]
+
+
+[node name="Santuario" parent="." instance=ExtResource("9")]
+
+
+[node name="Tunel" parent="." instance=ExtResource("10")]
+
+
+[node name="Andenmar" parent="." instance=ExtResource("11")]
+
+
+[node name="Viaducto" parent="." instance=ExtResource("12")]
+
+
+[node name="Terrain" parent="." instance=ExtResource("13")]
+
+
+[node name="Sea" parent="." instance=ExtResource("14")]
+
+
+[node name="Railway" type="Node3D" parent="."]
+
+
+[node name="Via0" parent="Railway" instance=ExtResource("15")]
+
+
+[node name="Via1" parent="Railway" instance=ExtResource("16")]
+
+
+[node name="Via2" parent="Railway" instance=ExtResource("17")]
+
+
+[node name="Via3" parent="Railway" instance=ExtResource("18")]
+
+
+[node name="Via4" parent="Railway" instance=ExtResource("19")]
+
+
+[node name="Via5" parent="Railway" instance=ExtResource("20")]
+
+
+[node name="Via6" parent="Railway" instance=ExtResource("21")]
+
+
+[node name="Via7" parent="Railway" instance=ExtResource("22")]
+
+
+[node name="Via8" parent="Railway" instance=ExtResource("23")]
+
+
+[node name="Scatter" type="Node3D" parent="."]
+script = ExtResource("24")
+
+[node name="Wildlife" type="Node3D" parent="."]
+script = ExtResource("25")

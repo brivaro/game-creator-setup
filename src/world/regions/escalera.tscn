@@ -1,0 +1,124 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/regions/escalera.glb" id="1"]
+[ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
+[ext_resource type="Script" path="res://src/interact/lore_note.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/world/props/note.glb" id="4"]
+[ext_resource type="Script" path="res://src/stealth/scare.gd" id="5"]
+[ext_resource type="PackedScene" path="res://assets/world/props/temari.glb" id="6"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(4.0, 3.0, 7.0)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.55, 0.45, 0.55)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(3.0, 3.0, 7.0)
+
+[node name="Escalera" type="Node3D"]
+
+[node name="Geometry" parent="." instance=ExtResource("1")]
+
+
+[node name="Lights" type="Node3D" parent="."]
+
+
+[node name="Light1" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 459.0, 8.32, -332.1)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.1
+omni_range = 6.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 475.6, 15.72, -332.1)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.1
+omni_range = 6.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light3" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 492.2, 22.72, -332.1)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.1
+omni_range = 6.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light4" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 485.1, 21.8, -335.4)
+light_color = Color(0.72, 0.93, 1.0, 1.0)
+light_energy = 1.7
+omni_range = 10.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light5" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 483.7, 19.5, -342.15)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.8
+omni_range = 9.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="StairsFoot" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 452.0, 3.6, -340.0)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch5.stairs")
+
+[node name="Shape" type="CollisionShape3D" parent="StairsFoot"]
+shape = SubResource("Box_1")
+
+[node name="TornPage" type="Area3D" parent="."]
+transform = Transform3D(-0.93969, 0.0, 0.34202, 0.0, 1.0, 0.0, -0.34202, 0.0, -0.93969, 466.6, 10.07, -337.35)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+note_key = "note.stairs"
+action_key = "ui.action.read"
+
+[node name="Shape" type="CollisionShape3D" parent="TornPage"]
+shape = SubResource("Box_2")
+
+[node name="Visual" parent="TornPage" instance=ExtResource("4")]
+
+
+[node name="StairsTop" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 499.5, 25.2, -340.0)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch5.top")
+
+[node name="Shape" type="CollisionShape3D" parent="StairsTop"]
+shape = SubResource("Box_3")
+
+[node name="Temari" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 470.5, 9.7, -340.0)
+script = ExtResource("5")
+kind = "roll"
+pool = "street"
+pool_size = 3
+pool_index = 0
+trigger_m = 5
+path = PackedVector3Array(497.6, 23.64, -339.2, 496.448, 22.992, -338.87789, 495.296, 22.344, -338.70728, 494.144, 21.696, -338.7684, 492.992, 21.048, -339.03251, 491.84, 20.4, -339.37539, 490.688, 19.752, -339.63579, 489.536, 19.104, -339.69123, 488.384, 18.456, -339.51563, 487.232, 17.808, -339.19159, 486.08, 17.16, -338.87151, 484.928, 16.89, -338.70592, 483.776, 16.89, -338.7727, 482.624, 16.89, -339.04045, 481.472, 16.818, -339.38324, 480.32, 16.17, -339.63985, 479.168, 15.522, -339.68959, 478.016, 14.874, -339.50907, 476.864, 14.226, -339.18319, 475.712, 13.578, -338.86522, 474.56, 12.93, -338.7047, 473.408, 12.282, -338.77713, 472.256, 11.634, -339.04844, 471.104, 10.986, -339.39104, 469.952, 10.338, -339.64378, 468.8, 9.69, -339.68781)
+sfx = "temari"
+vo_lines = PackedStringArray("vo.ch5.temari")
+
+[node name="Visual" parent="Temari" instance=ExtResource("6")]
+

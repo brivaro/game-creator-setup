@@ -1,8 +1,7 @@
 class_name CameraRig
 extends Node3D
-## First-person camera rig with grounded physical weight:
-## lean (Q/E), crouch height smoothing, stride head-bob, idle breathing sway,
-## subtle turn banking, landing impact dip, focus zoom (RMB/LT), and trauma shake.
+## Cámara en primera persona con peso: asomarse, agacharse, balanceo al andar, respiración,
+## inclinación al girar, golpe al aterrizar, enfoque y sacudida.
 
 @onready var camera: Camera3D = $Camera3D
 @onready var lantern_rig: LanternRig = $Camera3D/LanternRig
@@ -20,6 +19,10 @@ var _turn_bank: float = 0.0
 var _trauma: float = 0.0
 var _last_look_delta: Vector2 = Vector2.ZERO
 var _is_focusing: bool = false
+var _seated: bool = false
+var _fixed_eye_m: float = 0.0
+
+const SEATED_EYE_M: float = 1.16
 
 func _ready() -> void:
 	if camera:
@@ -30,12 +33,22 @@ func _ready() -> void:
 func add_trauma(amount: float) -> void:
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)
 
-func apply_look(yaw_rad: float, pitch_rad: float, raw_delta: Vector2) -> void:
-	_pitch_rad = clampf(pitch_rad, deg_to_rad(-Tuning.pitch_limit_deg), deg_to_rad(Tuning.pitch_limit_deg))
-	_last_look_delta = raw_delta
-	if camera:
-		camera.rotation.x = _pitch_rad
-	var _unused_yaw: float = yaw_rad
+func set_pitch(pitch_rad: float) -> void:
+	_pitch_rad = pitch_rad
+	camera.rotation.x = _pitch_rad
+
+## Giro de la mirada en radianes: inclina la cámara y balancea el farolillo.
+func add_look_sway(delta_rad: Vector2) -> void:
+	_last_look_delta = delta_rad * 450.0
+
+func set_seated(on: bool) -> void:
+	_seated = on
+	if on:
+		_current_eye_y = SEATED_EYE_M
+
+## Altura de ojos impuesta por un vehículo; 0 la devuelve a la de siempre.
+func set_eye(height_m: float) -> void:
+	_fixed_eye_m = height_m
 
 func update_rig(
 	delta: float,
@@ -50,7 +63,11 @@ func update_rig(
 ) -> void:
 	_is_focusing = focus_pressed
 	var target_eye_y: float = (Tuning.PLAYER_CROUCH_HEIGHT_M if is_crouched else Tuning.PLAYER_STAND_HEIGHT_M) - Tuning.EYE_OFFSET_FROM_TOP_M
-	_current_eye_y = lerpf(_current_eye_y, target_eye_y, minf(delta * Tuning.crouch_smooth, 1.0))
+	if _seated:
+		target_eye_y = SEATED_EYE_M
+	elif _fixed_eye_m > 0.0:
+		target_eye_y = _fixed_eye_m
+	_current_eye_y = lerpf(_current_eye_y, target_eye_y, minf(delta * (3.2 if _current_eye_y < target_eye_y else Tuning.crouch_smooth), 1.0))
 
 	_target_lean = lean_input
 	_current_lean = lerpf(_current_lean, _target_lean, minf(delta * Tuning.lean_smooth, 1.0))

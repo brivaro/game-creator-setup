@@ -1,0 +1,204 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+
+[deps]
+
+source_file="res://assets/world/regions/apeadero.glb"
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=0
+meshes/force_disable_compression=true
+animation/import=false
+import_script/path=""
+materials/extract=0
+_subresources={
+"materials": {
+"concrete_old": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/concrete_old.tres"
+},
+"stone_cut": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/stone_cut.tres"
+},
+"line_yellow": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/line_yellow.tres"
+},
+"wood_floor": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_floor.tres"
+},
+"wood_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_dark.tres"
+},
+"stucco": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/stucco.tres"
+},
+"glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glass.tres"
+},
+"wood": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood.tres"
+},
+"roof_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/roof_red.tres"
+},
+"corrugated": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/corrugated.tres"
+},
+"wood_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_red.tres"
+},
+"steel_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel_dark.tres"
+},
+"steel_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel_white.tres"
+},
+"paint_teal": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_teal.tres"
+},
+"paint_black": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_black.tres"
+},
+"paint_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_red.tres"
+},
+"paper": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paper.tres"
+},
+"wood_grey": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_grey.tres"
+},
+"rope": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/rope.tres"
+},
+"cloth_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_white.tres"
+},
+"cloth_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_red.tres"
+},
+"steel": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel.tres"
+},
+"paint_blue": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_blue.tres"
+},
+"paint_green": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_green.tres"
+},
+"brass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/brass.tres"
+},
+"ticket": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ticket.tres"
+},
+"dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/dark.tres"
+},
+"cloth_plain": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_plain.tres"
+},
+"paint_cream": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_cream.tres"
+},
+"petal": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/petal.tres"
+},
+"glow_warm": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glow_warm.tres"
+},
+"bark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bark.tres"
+},
+"leaf_bamboo_stem": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/leaf_bamboo_stem.tres"
+},
+"terra": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/terra.tres"
+},
+"leaf_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/leaf_dark.tres"
+},
+"bamboo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bamboo.tres"
+},
+"cloth_indigo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_indigo.tres"
+},
+"asphalt": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/asphalt.tres"
+},
+"glow_cool": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glow_cool.tres"
+},
+"paint_yellow": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_yellow.tres"
+},
+"glow_red": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glow_red.tres"
+},
+"concrete": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/concrete.tres"
+},
+"concrete_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/concrete_white.tres"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1

@@ -1,0 +1,5 @@
+// Qué pasa y en qué metro: node tools/world/timeline.mjs. Sirve para ver cuándo empieza el peligro y dónde hay tramos sin nada.
+import { sAt, CHAPTERS } from './layout.mjs'; import { story } from './story.mjs';
+const what = { Conductor: 'REVISOR', HouseVisit: 'REVISOR', Apparition: 'aparición', HauntedMirror: 'aparición', Telescope: 'aparición', Scare: 'susto', Announcement: 'megafonía', StoryTrigger: 'voz', SwitchPuzzle: 'puzle', SequencePuzzle: 'puzle', SignalMark: 'puzle', StampStand: 'sello', LoreNote: 'nota', Bicycle: 'vehículo', Handcar: 'vehículo', NoiseTrap: 'trampa', GazeStatue: 'estatua', ChalkBoard: 'estatua' };
+const rows = Object.entries(story).flatMap(([z, a]) => a.filter((o) => what[o.c]).map((o) => [sAt(o.p[0], o.p[2]), what[o.c], o.id, z])).concat(CHAPTERS().map((c) => [Math.max(0, c.s), `— capítulo ${c.n}`, '', ''])).sort((a, b) => a[0] - b[0]); let last = 0;
+for (const [s, k, id, z] of rows) { if (s - last > 60) console.log(`        ··· ${Math.round(s - last)} m sin sucesos`); console.log(String(Math.round(s)).padStart(5), k.padEnd(14), id.padEnd(22), z); last = s; }

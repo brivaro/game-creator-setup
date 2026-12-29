@@ -1,54 +1,105 @@
-# 01 — Arquitectura y Stack Técnico
+# 01 — Arquitectura
 
-## 1. Motor y Entorno Fijado
-- **Motor:** Godot Engine **`4.8-stable`** (`4.8.stable.official.6b1d9928d`, edición *Standard*, GDScript tipado estático — licencia MIT). Binario verificado: `C:\Users\brian\Downloads\GODOT\Godot_v4.8-stable_win64_console.exe`.
-- **Renderizador:** `Forward+` (Direct3D 12 por defecto en Windows 11, Vulkan fallback). **Sin ray tracing**.
-- **Físicas:** **Jolt Physics** (integrado por defecto en Godot 4.6+), `fixed timestep` a **60 Hz** + interpolación física activada.
-- **Hardware de desarrollo:** Windows 11 + GPU **NVIDIA RTX 4060**.
-- **Hardware objetivo (mínimo cómodo):** PC gama media (**1080p @ 60 FPS**, `<16.6 ms/frame`, `<250 draw calls` visibles). *Regla: no diseñar para lo que aguanta la RTX 4060 en bruto; perfilar siempre buscando margen de sobra.*
+## Motor y ajustes
 
-## 2. Herramientas Locales y MCPs (Presupuesto 0 €)
-- **Control de versiones:** Git + Git LFS (`*.glb`, `*.blend`, `*.wav`, `*.ogg`, `*.png`, `*.tga`, `*.exr`).
-- **MCP Editor Godot:** **`hi-godot/godot-ai` v4.6.7** (MIT, protocolo `2`, `uv 0.14.0`, ya conectado y verificado con **47/47** herramientas).
-- **Docs vivas API:** `@upstash/context7-mcp` (opcional; evita alucinaciones de APIs Godot anteriores a 4.8).
-- **3D & Modular Kit:** **Blender 5.3.1** (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) + `ahujasid/mcp-for-blender` (`addon 2.11`, protocolo `23`, ya conectado y verificado; `telemetry_consent: false`). *Backup en Git siempre antes de ejecutar scripts `bpy`.*
-- **2D / Texturas / Diario:** Krita o GIMP (open-source).
-- **Tipografía OFL (Fase 5):** `Shippori Mincho` (display / títulos / diario) + `Noto Sans` (cuerpo / HUD / subtítulos, soporte completo de tildes ES + EN).
-- **Audio / Edición:** Audacity (recorte de transitorios, normalización dB y *loop seams*). SFX inicialmente de librerías **CC0** verificadas; opción de `sfx-gen-mcp` local **solo** tras confirmar licencia comercial para Steam. **v1 = solo textos y subtítulos ES/EN**; voces opcionales después (grabadas o IA local verificando licencia comercial).
-- **Skills locales (`.agents/skills/` + `skills-lock.json`):** colección Godot/diseño base + `router` (limpiar entrada huérfana `ebitengine-game` si proviene de la plantilla). Nunca instalar con `-g` ni `-y`.
+- **Godot 4.8-stable**, GDScript con tipos, Forward+, Direct3D 12 en Windows y Vulkan en Linux.
+- **Física:** Jolt a 60 Hz con interpolación.
+- **Imagen:** AgX, MSAA 4x más SMAA, sombras de contacto, oclusión con rebote. Sin TAA, porque deja estelas en la hierba.
+- **Presupuesto:** 1080p a 60 fps en un PC medio (16,6 ms). El equipo de desarrollo es una RTX 4060: se mide siempre con margen.
 
-## 3. Estructura de Carpetas (`res://`)
+## Un mundo generado
+
+El mundo no está dibujado a mano en el editor: lo escribe un programa a partir de datos.
+
 ```text
-res://
-├── config/            # tuning.gd, lighting_presets/*.tres, input_defaults.tres, i18n/strings.csv
-├── src/
-│   ├── core/          # GameState, EventBus (señales), SaveSystem, SceneFlow, TimeOfDay, Localization
-│   ├── player/        # PlayerController (3C pesado/táctico), CameraRig, FootstepDetector, LanternRig
-│   ├── interact/      # Interactable base, DiarySystem (UI diegética), PuzzleBase, ExamineOverlay
-│   ├── stealth/       # AnomalyAI (StateMachine), VisibilitySensor, HideSpot, CheckpointReset
-│   ├── world/         # Chapters 01–05, TrainRig, CrossingGate, WaterSurface, GrassField
-│   ├── ui/            # MainMenu, PauseMenu, SettingsMenu, Subtitles, InteractionReticle, DebugOverlay(F3)
-│   └── tests/         # Agent test hooks (scripted walk, waypoint teleport, headless checks)
-├── assets/
-│   ├── models/        # GLB normalizados (modular_kit/, props/, train/, foliage/, anomaly/)
-│   ├── textures/      # ORM-packed (albedo/normal/orm), decal atlases, diary_pages/
-│   ├── shaders/       # water_caustics.gdshader, grass_blades.gdshader, sky_stylized.gdshader, outline_subtle.gdshader
-│   ├── audio/         # music/, sfx/ (3+ variantes por superficie), ambience/, vo/es/, vo/en/, ui/
-│   └── fonts/         # 1 fuente display + 1 fuente cuerpo legible (licencia OFL)
-├── game/              # Documentación viva 00–06 + refs/
-└── CREDITS.md         # Atribución CC0, fuentes OFL y procedencia IA (Steam Sección 3)
+tools/world/  (Node 22, sin dependencias)
+  layout.mjs      recorrido, caminos, explanadas, laberinto, capítulos y horas
+  terrain.mjs     relieve, mar y suelo físico
+  kit.mjs         piezas: casas, torii, tren, losas, vallas, árboles
+  regions.mjs     montaje de cada zona
+  props.mjs       lista de objetos que se cogen o se mueven
+  details.mjs     lo que se mira de cerca: espantapájaros, telescopio, billete, papeles, expendedora, cabina, puesto, parada, oficina, muelle, interior del vagón
+  people.mjs      Mio y la criatura del verano: cara, pelo, ropa
+  hands.mjs       manos humanas: las de quien juega, las de Mio y las de la criatura
+  glyphs.mjs      letras por trazos, carteles ilustrados y letreros de estación
+  places.mjs      lugares con mecánica: viaducto, altavoces, escuela, baño, bici, vagoneta, señal
+  vehicles.mjs    la camioneta de la mudanza
+  sculpt.mjs      escultura por campos de distancia, mallas con esqueleto
+  conductor.mjs   el Revisor: huesos, escultura y poses
+  story.mjs       dónde está cada nota, puzle, animal y disparador; cámaras de las láminas
+  vegetation.mjs  bosque, hierba, flores y rocas
+  materials.mjs · tod.mjs · textures.mjs
+  audio.mjs       ambientes y efectos · music.mjs   partituras, música y MIDI · synth.mjs   lo que comparten
+  godot.mjs       escribe escenas, materiales e importaciones de Godot
+  check.mjs       validador
+  preview/        visor WebGL con los mismos shaders y repaso del recorrido
+        │
+        ▼
+assets/world/ · assets/materials/ · config/lighting_presets/ · src/world/regions/*.tscn
 ```
 
-## 4. Flujo Desacoplado (Cero lógica mezclada con vista)
-`Input` → `Simulation` (60 Hz físico + señales de estado) → `Presentation` (cámara, VFX, partículas, SFX, subtítulos, diario).
-- El controlador del jugador no instancia sonidos ni texto directamente: emite señales (`step_taken(surface_type, intensity)`, `lantern_toggled(is_on)`, `clue_discovered(clue_id)`, `threat_alert_changed(level)`).
+**Regla:** lo generado no se edita. Se cambia la fuente y se vuelve a generar. Para retocar una escena de `src/world/regions/` en el editor y conservarla, genera con `--keep-scenes`.
 
-## 5. Comandos Exactos de Verificación
-- **Check sintaxis headless:** `godot --headless --path . --check-only --script res://src/player/player_controller.gd`
-- **Smoke check import/boot:** `godot --headless --path . --quit`
-- **Playtest visual y capturas:** Editor vivo con `godot-ai` v4 MCP (`F3` debug activo).
-- **Exportación Windows:** `godot --headless --export-release "Windows Desktop" build/win/SummerTide.exe`
+## Código del juego
 
-## 6. Cumplimiento Legal y Steamworks (Sección 3)
-- **Propiedad intelectual:** Nombres de trenes, estaciones, carteles y bebidas son **100% ficticios** (inspirados estéticamente en Japón costero, nunca clones de logos reales).
-- **Steamworks Sección 3:** Los asistentes de código internos **no** requieren declaración. La v1 sale **solo con textos y subtítulos ES/EN** (sin audio IA); si más adelante se añaden **voces IA del protagonista** (o cualquier audio/arte IA visible al jugador), SÍ deben declararse como **Pre-Generated AI Content** con registro exacto en `CREDITS.md` (modelo, versión y licencia comercial).
+| Carpeta | Contenido |
+|---|---|
+| `src/core/` | Estado, eventos, guardado, perfil permanente, variación entre partidas, textos, transiciones, hora del día, audio |
+| `src/world/` | `main` (menú, introducción, viaje, paseo y final), tren, vegetación, lluvia, gata, animales, puertas y disparadores |
+| `src/player/` | Movimiento, cámara, farolillo, pasos y herramientas (piedras, silbato, amuleto) |
+| `src/vehicles/` | Lo que se monta: base común, bici y vagoneta |
+| `src/interact/` | Objetos, notas, palancas, secuencias, faroles, telescopio, teléfono, radios, señal, recuerdos y elección final |
+| `src/stealth/` | El Revisor, su cuerpo, su visita a casa de Mio, apariciones y capturas, sustos, carracas, espejo, escondites y estatuas |
+| `src/ui/` | HUD, cuaderno, notas, cuaderno de sellos, modo foto, menús, ajustes y panel F3 |
+| `src/tests/` | Pruebas sin ventana |
+| `config/` | `tuning.gd` (todos los números), luces por hora y textos |
+
+**Cómo se comunican.** Los objetos ponen **banderas** en `GameState` («`station_open`»). Puertas, luces y apariciones escuchan esas banderas. Nadie llama directamente a la interfaz ni al sonido: se emiten señales por `EventBus`.
+
+**La hora y el sonido** dependen de los metros recorridos, con un suavizado para que no salten si el jugador corre.
+
+**Guardado:** `user://save_v2.json`, con versión y escritura segura. Se guarda en 14 puntos del recorrido y al resolver cada puzle. Los ajustes van aparte, en `user://settings_v1.json`, y los sellos y finales vistos, en `user://profile_v1.json`.
+
+**Variación entre partidas:** `RunVariation` da a cada pieza una elección estable a partir de una semilla guardada con la partida. La primera partida usa siempre la opción cero. Las pistas escritas y las soluciones salen de los mismos datos, así que no pueden contradecirse. Un texto con versión `.again` la usa quien repite.
+
+**El Revisor** se divide en tres: `conductor.gd` decide, `conductor_figure.gd` mueve el esqueleto y `catch_scene.gd` hace la captura. Las poses vienen del generador en `assets/world/conductor.json`; Godot las mezcla y añade mirada, tics, dedos, faldón y farol. Cualquier escena lo usa con `ConductorFigure.build()`, `hold(pose)`, `watch(punto)` y `animate()`.
+
+**Vehículos:** `Vehicle` es un objeto que se toca y que, mientras lo llevas, mueve al jugador con `drive()`.
+
+**Idiomas:** cada columna de `strings.csv` es uno. Para añadir otro, se añade la columna y su nombre en `src/core/localization.gd`. El chino y el coreano, y parte del japonés, usan letras del sistema.
+
+## Comandos
+
+```bash
+node tools/world/build.mjs                 # generar (unos 13 s); --fast para iterar
+node tools/world/check.mjs                 # validar el mundo
+node tools/world/reach.mjs                 # interiores, alcance de la mano y objetos que flotan
+node tools/world/timeline.mjs              # qué pasa en cada metro
+node tools/world/check_audio.mjs           # sonidos rotos
+python3 tools/check_strings.py             # textos en los nueve idiomas
+node tools/world/preview/shot.mjs build/shots '.'   # cámaras fijas sin motor
+node tools/world/preview/walk.mjs 40       # repaso: cámaras cada 40 m y tramos vacíos (tras build)
+node tools/world/audio.mjs [nombre]        # ambientes y efectos
+node tools/world/music.mjs [pieza]         # música y MIDI (ver game/music)
+node tools/world/preview/shot.mjs assets/world/stamps --stamps   # sellos
+node tools/world/preview/gallery.mjs       # todas las imágenes: steam, refs o arte
+python3 tools/gdcheck.py <extension_api.json>       # scripts y escenas sin motor
+python3 tools/export_vo_script.py          # hoja de voces
+
+godot --headless --path . --import
+godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_scripts_compile.gd
+godot --headless --path . --script res://src/tests/compile_shaders.gd
+godot --headless --path . --script res://src/tests/test_ui_layout.gd
+godot --headless --path . --script res://src/tests/test_gameplay_rules.gd
+```
+
+Para ver un cambio, lo normal es un guion corto con `tools/world/preview/stage.mjs`: está explicado en `.agents/skills/godot-seamless-world/references/probar-con-webgl.md`.
+
+Al exportar, el filtro de recursos incluye `*.json` y `*.csv`: el mundo y los textos se leen de ahí.
+
+## Herramientas
+
+- En el PC: Godot, Blender y los servidores `godot-ai` y Blender MCP.
+- En cualquier equipo con Node y Chrome: generador, validador y visor.
+- `assets/world/` se guarda en Git como ficheros normales. El resto de binarios usa Git LFS.
+- `pack_project.py` lleva el proyecto a otro equipo en varios `.txt` de 25 MB, dentro de la carpeta `<proyecto>-txt`. Al recomponer avisa si falta una parte o llega dañada. Con `pack source` viaja solo la fuente, unos 2 MB: las texturas descargadas se copian del proyecto anterior y el resto se genera en el otro equipo, con Node 22 y Chrome. Si el de origen no tiene Git LFS, al recomponer se indica la carpeta anterior del proyecto y rellena las fuentes y los pasos desde ahí.

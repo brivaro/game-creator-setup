@@ -1,0 +1,277 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/world/regions/puente.glb" id="1"]
+[ext_resource type="Script" path="res://src/interact/interactable.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/world/props/flowers.glb" id="3"]
+[ext_resource type="Script" path="res://src/interact/telescope.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/world/props/telescope.glb" id="5"]
+[ext_resource type="Script" path="res://src/interact/sketch_spot.gd" id="6"]
+[ext_resource type="PackedScene" path="res://assets/world/props/lantern.glb" id="7"]
+[ext_resource type="Script" path="res://src/world/story_trigger.gd" id="8"]
+[ext_resource type="Script" path="res://src/world/announcement.gd" id="9"]
+[ext_resource type="Script" path="res://src/interact/stamp_stand.gd" id="10"]
+[ext_resource type="PackedScene" path="res://assets/world/props/stamp_stand.glb" id="11"]
+
+[sub_resource type="BoxShape3D" id="Box_1"]
+size = Vector3(3.2, 1.0, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_2"]
+size = Vector3(0.7, 1.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_3"]
+size = Vector3(7.0, 2.6, 4.6)
+
+[sub_resource type="BoxShape3D" id="Box_4"]
+size = Vector3(0.9, 1.1, 0.9)
+
+[sub_resource type="BoxShape3D" id="Box_5"]
+size = Vector3(5.0, 3.0, 7.0)
+
+[sub_resource type="BoxShape3D" id="Box_6"]
+size = Vector3(1.8, 1.6, 0.9)
+
+[sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(3.0, 1.6, 1.7)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(4.4, 0.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(9.0, 3.4, 9.0)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(2.6, 1.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_11"]
+size = Vector3(0.8, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_12"]
+size = Vector3(0.62, 0.8, 0.42)
+
+[node name="Puente" type="Node3D"]
+
+[node name="Geometry" parent="." instance=ExtResource("1")]
+
+
+[node name="Lights" type="Node3D" parent="."]
+
+
+[node name="Light1" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 72.46174, 10.78574, -244.22429)
+light_color = Color(1.0, 0.92, 0.78, 1.0)
+light_energy = 1.6
+omni_range = 13.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 126.96255, 14.00365, -255.09821)
+light_color = Color(1.0, 0.92, 0.78, 1.0)
+light_energy = 1.6
+omni_range = 13.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light3" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 180.84633, 15.8641, -270.6892)
+light_color = Color(1.0, 0.92, 0.78, 1.0)
+light_energy = 1.6
+omni_range = 13.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light4" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 235.70396, 16.4057, -282.8717)
+light_color = Color(1.0, 0.92, 0.78, 1.0)
+light_energy = 1.6
+omni_range = 13.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light5" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 291.96049, 15.74072, -289.95184)
+light_color = Color(1.0, 0.92, 0.78, 1.0)
+light_energy = 1.6
+omni_range = 13.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light6" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 348.31672, 13.07086, -289.72049)
+light_color = Color(1.0, 0.92, 0.78, 1.0)
+light_energy = 1.6
+omni_range = 13.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Flowers" type="Area3D" parent="."]
+transform = Transform3D(0.9561, 0.0, 0.29303, 0.0, 1.0, 0.0, -0.29303, 0.0, 0.9561, 149.34309, 11.12836, -263.35957)
+script = ExtResource("2")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch4.flowers")
+
+[node name="Shape" type="CollisionShape3D" parent="Flowers"]
+shape = SubResource("Box_1")
+
+[node name="Visual" parent="Flowers" instance=ExtResource("3")]
+transform = Transform3D(0.99937, -0.03561, 0.0, 0.03561, 0.99937, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="Telescope" type="Area3D" parent="."]
+transform = Transform3D(0.70711, 0.0, 0.70711, 0.0, 1.0, 0.0, -0.70711, 0.0, 0.70711, 234.17862, 11.56288, -275.06696)
+script = ExtResource("4")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.scope"
+requires_flag = "coin"
+missing_vo = "vo.ch4.scope_need"
+look_target = Vector3(20.4, 5.35, 4.0)
+sfx = "coin"
+vo_lines = PackedStringArray("vo.ch4.scope_1", "vo.ch4.scope_2")
+second_vo = PackedStringArray("vo.ch4.scope_3")
+
+[node name="Shape" type="CollisionShape3D" parent="Telescope"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.85, 0.0)
+shape = SubResource("Box_2")
+
+[node name="Visual" parent="Telescope" instance=ExtResource("5")]
+
+
+[node name="Memory3" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 233.80403, 12.60288, -276.01547)
+script = ExtResource("6")
+collision_layer = 0
+collision_mask = 2
+memory_id = 3
+page = 4
+
+[node name="Shape" type="CollisionShape3D" parent="Memory3"]
+shape = SubResource("Box_3")
+
+[node name="Target" type="Area3D" parent="Memory3"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -1.61194, -0.2, 1.76469)
+script = ExtResource("2")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.memory"
+one_shot = true
+
+[node name="Shape" type="CollisionShape3D" parent="Memory3/Target"]
+shape = SubResource("Box_4")
+
+[node name="Visual" parent="Memory3/Target" instance=ExtResource("7")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.1, 0.0)
+
+[node name="Silence" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 318.875, 11.0625, -288.75)
+script = ExtResource("8")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch4.bell_1", "vo.ch4.bell_2")
+event = "bell_1742"
+
+[node name="Shape" type="CollisionShape3D" parent="Silence"]
+shape = SubResource("Box_5")
+
+[node name="Rods" type="Area3D" parent="."]
+transform = Transform3D(0.97816, 0.0, 0.20783, 0.0, 1.0, 0.0, -0.20783, 0.0, 0.97816, 108.96544, 9.05217, -245.87141)
+script = ExtResource("2")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch4.rods")
+
+[node name="Shape" type="CollisionShape3D" parent="Rods"]
+shape = SubResource("Box_6")
+
+[node name="Truck" type="Area3D" parent="."]
+transform = Transform3D(0.96964, 0.0, 0.24453, 0.0, 1.0, 0.0, -0.24453, 0.0, 0.96964, 187.17098, 12.07648, -272.37922)
+script = ExtResource("2")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch4.truck_1", "vo.ch4.truck_2")
+
+[node name="Shape" type="CollisionShape3D" parent="Truck"]
+shape = SubResource("Box_7")
+
+[node name="Sandals" type="Area3D" parent="."]
+transform = Transform3D(0.9981, 0.0, 0.06158, 0.0, 1.0, 0.0, -0.06158, 0.0, 0.9981, 292.23266, 11.09072, -285.54023)
+script = ExtResource("2")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch4.sandals")
+
+[node name="Shape" type="CollisionShape3D" parent="Sandals"]
+shape = SubResource("Box_8")
+
+[node name="SeaCrossing" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 336.65484, 10.12663, -288.34575)
+script = ExtResource("8")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch4.sea_train_1", "vo.ch4.sea_train_2")
+event = "sea_crossing"
+
+[node name="Shape" type="CollisionShape3D" parent="SeaCrossing"]
+shape = SubResource("Box_5")
+
+[node name="Announcement3" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 215.91157, 12.51215, -276.7127)
+script = ExtResource("9")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.ch4.pa")
+horn_at = Vector3(221.47342, 16.97707, -274.87854)
+
+[node name="Shape" type="CollisionShape3D" parent="Announcement3"]
+shape = SubResource("Box_9")
+
+[node name="Viaduct" type="Area3D" parent="."]
+transform = Transform3D(0.99132, 0.0, 0.13145, 0.0, 1.0, 0.0, -0.13145, 0.0, 0.99132, 262.65983, 11.79404, -282.17211)
+script = ExtResource("2")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch4.viaduct")
+
+[node name="Shape" type="CollisionShape3D" parent="Viaduct"]
+shape = SubResource("Box_10")
+
+[node name="Stamp_bridge" type="Area3D" parent="."]
+transform = Transform3D(-0.17778, 0.0, 0.98407, 0.0, 1.0, 0.0, -0.98407, 0.0, -0.17778, 230.87911, 11.56288, -275.89353)
+script = ExtResource("10")
+collision_layer = 4
+collision_mask = 0
+stamp_id = "bridge"
+action_key = "ui.action.stamp"
+
+[node name="Shape" type="CollisionShape3D" parent="Stamp_bridge"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.85, 0.0)
+shape = SubResource("Box_11")
+
+[node name="Visual" parent="Stamp_bridge" instance=ExtResource("11")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="Stamp_bridge"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.4, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="Stamp_bridge/Body"]
+shape = SubResource("Box_12")

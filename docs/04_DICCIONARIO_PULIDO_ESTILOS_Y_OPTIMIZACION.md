@@ -1,5 +1,6 @@
-# DOCUMENTO 4 — `04_DICCIONARIO_PULIDO_ESTILOS_Y_OPTIMIZACION.md`
-## Vocabulario exacto para conseguir calidad de estudio indie/AAA (cero «AI Slop»)
+# 04 — Diccionario de pulido, estilos y optimización
+
+Vocabulario exacto para conseguir un acabado de estudio y evitar el aspecto genérico de la IA.
 
 ---
 
@@ -102,6 +103,11 @@ Lo que más suele delatar un prototipo hecho con IA es la interfaz, no el 3D:
 | Jugador perdido al abrir o tutorial en muro de texto | Falta de FTUE/onboarding visual | *"Replace the tutorial text wall with a 10–30 s Kishotenketsu intro room using affordances, signifiers, and leading lines so players learn the core verb by doing."* |
 | Combate plano o estrategia dominante aburrida | Sin riesgo-recompensa ni *telegraphing* | *"Tune risk-reward in `config/`, add clear enemy telegraphing and counterplay windows, and test to ensure no single move dominates every encounter."* |
 | Amenazas ilegibles o inaccesibles para daltonismo | Todo diferenciado solo por color | *"Run a grayscale value check and pair every color cue with a distinct silhouette, icon, or audio signifier for colorblind-safe readability."* |
+| Texturas que parpadean o se mezclan | Caras coplanares, texturas sin mipmaps o ruido por píxel | *"Do not touch depth bias. List coplanar face pairs along the camera path and textures without mipmaps, fix the source, and show the check passing."* |
+| Caminos con picos, cruces que no encajan y suelo sin relieve | Cintas rectas superpuestas y una textura plana | *"Rebuild paths as one spline-based shape with blended junctions, bevelled irregular slabs, open joints and loose stones at the edges; render from eye height."* |
+| Cosas que aparecen o desaparecen de golpe | Cambios activados por zonas a la vista del jugador | *"Drive light, fog and ambience by distance along the route. Anything that enters or leaves does so through a tunnel, a corner or a fade with margin."* |
+| Mundo vacío y quieto | Solo hay arquitectura | *"Add three layers of life: one large slow motion, one mid-size creature that crosses and reacts, and small details beside the path."* |
+| Diálogos que explican lo que se ve | El modelo describe en vez de reaccionar | *"Cut every line that restates what is on screen. Keep doubts, memories and short reactions under four seconds."* |
 | Textos incrustados imposibles de traducir | *Strings* fijas en scripts de UI | *"Extract all player-facing text into an i18n key table (`ui.*`, `hud.*`) and leave +30% layout headroom for longer translations."* |
 
 ---

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="LightingPreset" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://config/lighting_preset.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+preset_id = "golden"
+sun_azimuth_deg = 258.0
+sun_elevation_deg = 21.0
+sun_color = Color(1.0, 0.76, 0.45, 1.0)
+sun_energy = 2.3
+moon_energy = 0.0
+ambient_color = Color(0.66, 0.68, 0.88, 1.0)
+ambient_energy = 0.46
+fog_color = Color(0.94, 0.8, 0.68, 1.0)
+fog_density = 0.001
+exposure = 1.4
+saturation = 1.1
+contrast = 1.06
+glow_intensity = 0.5
+sky_zenith = Color(0.14, 0.3, 0.64, 1.0)
+sky_middle = Color(0.45, 0.58, 0.8, 1.0)
+sky_horizon = Color(0.99, 0.82, 0.6, 1.0)
+sky_ground = Color(0.58, 0.52, 0.48, 1.0)
+cloud_light = Color(1.0, 0.9, 0.72, 1.0)
+cloud_shade = Color(0.62, 0.58, 0.74, 1.0)
+stars = 0.0
+sun_disc = 1.0
+cirrus = 0.55
+water_shallow = Color(0.46, 0.8, 0.72, 1.0)
+water_mid = Color(0.1, 0.54, 0.64, 1.0)
+water_deep = Color(0.06, 0.27, 0.52, 1.0)
+caustics = 0.6
+lamps = 0.35

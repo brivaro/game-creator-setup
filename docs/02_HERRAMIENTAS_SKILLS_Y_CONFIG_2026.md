@@ -1,37 +1,48 @@
-# DOCUMENTO 2 — `02_HERRAMIENTAS_SKILLS_Y_CONFIG_2026.md`
-## Perfiles de agentes, Skills, configuración MCP/CLI y herramientas especializadas
+# 02 — Herramientas y configuración para crear juegos con agentes
+
+Cómo repartir el trabajo entre agentes, cómo pedirlo y qué instalar por motor. Las skills están en `docs/06`.
 
 ---
 
-### 2.1. Perfiles de modelos y agentes (independiente del proveedor)
-No ates tus plantillas ni tus reglas a un nombre comercial concreto de modelo; elige el **perfil** según la tarea para equilibrar calidad, velocidad y coste:
+### 2.1. Qué modelo para cada tarea
 
-| Perfil | Cuándo usarlo en videojuegos | Requisitos clave |
+Elige por perfil, no por nombre comercial:
+
+| Perfil | Cuándo | Requisitos |
 |---|---|---|
-| **Arquitecto (alto razonamiento / contexto largo / multimodal)** | Entrevista/diseño inicial, arquitectura desacoplada, shaders complejos, físicas, depuración visual difícil y revisión de capturas. | Visión (entrada de imagen), soporte de `SKILL.md` y MCP. |
-| **Constructor (equilibrado — uso diario)** | Implementación de fases, UI, refactors, sistemas de datos, tests headless e iteraciones de *game feel*. | Velocidad sólida y buen manejo multiarchivo en CLI o IDE. |
-| **Rápido (bajo coste / baja latencia)** | Renombrados, scripts auxiliares, limpieza de datos, documentación, tests unitarios simples y arreglos puntuales. | Ideal para subagentes o tareas mecánicas repetitivas. |
+| **Arquitecto** (más razonamiento, contexto largo, visión) | Diseño inicial, arquitectura, shaders, fallos visuales difíciles, revisión de capturas | Entrada de imagen, skills y MCP |
+| **Constructor** (equilibrado) | Fases, interfaz, refactors, pruebas, ajuste de sensaciones | Bueno con muchos ficheros |
+| **Rápido** | Renombrados, scripts, textos, tareas mecánicas en paralelo | Bajo coste |
 
-*Harnesses/entornos habituales compatibles con `SKILL.md` y MCP:* **Claude Code**, **OpenAI Codex CLI**, **Google Antigravity**, **Cursor**, **OpenCode** y agentes similares. **Regla de visión:** en cualquier fase con arte, iluminación, animaciones o UI, usa siempre un perfil con **entrada de imagen** para que audite capturas reales del juego.
+En cualquier fase con arte, luz, animación o interfaz, usa un modelo con visión y dale capturas reales del juego.
 
 ---
 
-### 2.2. Repositorios y plugins de Skills recomendados
-Un **Skill** es una carpeta con `SKILL.md` que usa **carga progresiva**: el agente solo carga las instrucciones que necesita en cada tarea para no ensuciar el contexto.
+### 2.2. Cómo trabajar con Claude Code (y agentes parecidos) en un juego
 
-| Repo / Plugin | Qué aporta | Instalación típica |
-|---|---|---|
-| **`gamedev-skills/awesome-gamedev-agent-skills`** *(Apache-2.0)* | **82–83 skills en 12 motores** (baselines actualizados a **Godot 4.8** y **Unity 6.7 LTS / 6.3 LTS**; Godot, Unity, Unreal, Three.js, Phaser, PixiJS, Bevy, Defold, Roblox, etc.) + **`router`** automático + **`game-loop`** (diario reanudable) + **`game-docs`** (validador de docs). | `npx skills add gamedev-skills/awesome-gamedev-agent-skills` (local, sin `-g`) + indicar el uso de `router` en `AGENTS.md`/`CLAUDE.md`. |
-| **Plugin Oficial de Unity (`Unity-Technologies/unity-agent-plugin`)** | Skills oficiales mantenidos por equipos de Unity (URP Render Graph, Shader Graph, UI Toolkit, 2D Tilemaps/Pixel-Perfect, Audio, Multiplayer, Localization, IAP). | Claude Code: `/plugin marketplace add Unity-Technologies/unity-agent-plugin` → `/plugin install unity@unity-agent-plugin` (también disponible en Codex). |
-| **Skills de Unreal Engine (`ehartye/agent-unreal` y skills UE 5.8/5.9)** | Flujos actualizados para Nanite, Lumen, MegaLights, Substrate, PSO/shader compilation, TSR, World Partition, Animation/Motion Matching, MetaHuman y Niagara. Evitan APIs/cvars obsoletas. | Instalar en `.claude/skills/` o `.agents/skills/` según tu cliente. |
-| **`nexu-io/opengame`** *(Apache-2.0)* | Plantillas jugables + *One-Click Remix/Re-style* + manuales de 3C, animación, audio, anuncios jugables 9:16 y QA. | `npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame` (o `--skill openmotion-game`). |
-| **`vercel-labs/skills` → `find-skills`** | Buscador en el directorio **`skills.sh`**. Audita instalaciones, reputación del autor, estrellas y seguridad antes de instalar. | `npx skills add vercel-labs/skills --skill find-skills`. |
-| **`EL4CTEO/blender-skills` y `majidmanzarpour/blender-game-skills`** | Flujos de producción en Blender (modelado, UVs, PBR, baking, rigging, animación, exportación GLB/FBX y QA contra referencias). | Claude Code: `/plugin marketplace add EL4CTEO/blender-skills` → `/plugin install blender-agent-skills@blender-agent-skills`. |
-| **`Donchitos/Claude-Code-Game-Studios`** | Decenas de agentes/skills simulando un estudio completo (diseño, arte, QA, productor). *Útil en proyectos medianos/grandes; excesivo para prototipos de 1 mecánica.* | `git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git mi-juego`. |
+**El bucle que da resultados:** datos → generar → validar → mirar → criticar → corregir. La IA falla menos cuando puede comprobar su trabajo sola. Invierte antes en esa comprobación que en peticiones más largas.
 
-**Niveles de esfuerzo de `Game Loop`:** `Quick Play` (≤3 pasadas, controles y reintento) · `Arcade` *(default, ≤8 pasadas, reto+arte+sonido)* · `Overdrive` (≤16, rutas/cámaras/ritmo) · `Insane` (≤32, *late-game* y rendimiento) · `Ultra` (sin límite — **pon siempre tope de horas o pasadas**).
+1. **Un encargo, un resultado que se pueda ver.** «Rehaz el patio del santuario y enséñame tres capturas a la altura de los ojos» funciona mejor que «mejora los gráficos».
+2. **Referencias en imagen, no adjetivos.** Pon de 4 a 10 imágenes en `game/refs/` y di qué tomar de cada una: el color de esta, el suelo de aquella.
+3. **Pide la causa antes que el arreglo.** «Dime por qué parpadea y cómo lo has comprobado; después corrígelo».
+4. **Separa a quien hace de quien critica.** Un segundo agente, sin contexto, recibe la captura y la referencia y lista diferencias. Quien construye tiende a dar por bueno lo suyo.
+5. **Pocos documentos y cortos.** Demasiada documentación previa empeora el resultado. Un fichero de reglas de menos de 200 líneas y un documento por tema.
+6. **Lo repetido, a una skill o a un script.** Si explicas lo mismo dos veces, escríbelo. Lo que tiene que ocurrir siempre va en un *hook* de `settings.json`, no en un texto.
+7. **Paraleliza lo independiente.** Varios agentes para investigar o para zonas que no comparten ficheros. Un solo agente para lo que exige un criterio único: color, tono, historia.
+8. **Commit antes de cada cambio grande** y sesión nueva al cambiar de fase.
+9. **Pregunta qué no se ha probado.** Es la parte más útil de cada entrega.
 
-> **Seguridad de Skills:** Un skill se ejecuta con los permisos de tu agente. Revisa `SKILL.md` y sus scripts antes de instalar de terceros desconocidos, prioriza fuentes oficiales / alta adopción y haz commits frecuentes en Git.
+**Cuatro peticiones para guardar**
+
+> *"Look at these two images. List the ten biggest differences between our render and the reference, ordered by how much each one hurts the picture. Do not propose fixes yet."*
+
+> *"Before editing, tell me how you will check that this is fixed. If there is no check, build the smallest one first."*
+
+> *"Play the first ten minutes as a new player using the script and level data. Where do I get lost, where am I bored, where do I read more than I look?"*
+
+> *"Remove everything from this scene that has no reason to be there. Then add the three details that would make a local say: yes, it is like that."*
+
+**Señales de resultado genérico, y qué pedir:** todo igual de brillante → un foco y una zona en sombra. Simetría perfecta → desgaste y objetos usados. Nombres vacíos → uno concreto que cuente algo. Texto que explica → quitarlo. Diez ideas a medias → una terminada.
 
 ---
 
@@ -48,7 +59,7 @@ Un **Skill** es una carpeta con `SKILL.md` que usa **carga progresiva**: el agen
 
 | Motor / Herramienta | Conexión recomendada (MCP / CLI) | Notas y advertencias críticas |
 |---|---|---|
-| **Godot (4.x / 4.8+)** | **Editor vivo + playtest visual:** plugin MIT **`hi-godot/godot-ai`** (desde Asset Store → activar en *Plugins* → configurar tu cliente desde su panel; requiere `uv` y Godot 4.7+; 46+ herramientas con capturas e input).<br>**Headless CLI:** **`Coding-Solo/godot-mcp`** (`npx`; no requiere editor abierto; definir `GODOT_PATH`).<br>**Sin Node:** **`yurineko73/Godot-MCP-Native`** (GDScript puro). *Alternativa puente WebSocket:* `Godot-MCP` de Ivan Murzak. | Godot no incluye MCP oficial. Valida sintaxis sin editor con `godot --headless --path . --check-only --script ...`. Godot 4.6+ integra **Jolt Physics** por defecto; **4.7** (jun 2026) añade **`AreaLight3D`**, **HDR Output** y *Control Offset Transforms*; **4.8** (dic 2026) añade **`Trail3D`**, **Editor Docks** flotables, **Symbol Renaming** experimental, **Texture Streaming**, **contact shadows**, **multi-bounce AO**, **decals en Compatibility/Web** y edición 2D/UI en *Game View*. Si usas C#, instala **`.NET 10+`** en 4.8. |
+| **Godot (4.x / 4.8+)** | **Editor vivo + playtest visual:** plugin MIT **`hi-godot/godot-ai`** (desde Asset Store → activar en *Plugins* → configurar tu cliente desde su panel; requiere `uv` y Godot 4.7+; 46+ herramientas con capturas e input).<br>**Prueba de sigilo y juego automático:** `satelliteoflove/godot-mcp` (MIT), en un ensayo aparte porque se solapa con el anterior. `Coding-Solo/godot-mcp` lleva sin cambios desde abril de 2026: no lo uses en proyectos nuevos.<br>**Sin Node:** **`yurineko73/Godot-MCP-Native`** (GDScript puro). *Alternativa puente WebSocket:* `Godot-MCP` de Ivan Murzak. | Godot no incluye MCP oficial. Valida sintaxis sin editor con `godot --headless --path . --check-only --script ...`. Godot 4.6+ integra **Jolt Physics** por defecto; **4.7** (jun 2026) añade **`AreaLight3D`**, **HDR Output** y *Control Offset Transforms*; **4.8** (dic 2026) añade **`Trail3D`**, **Editor Docks** flotables, **Symbol Renaming** experimental, **Texture Streaming**, **contact shadows**, **multi-bounce AO**, **decals en Compatibility/Web** y edición 2D/UI en *Game View*. Si usas C#, instala **`.NET 10+`** en 4.8. |
 | **Unreal Engine (5.8 / 5.9+)** | **Oficial integrado:** en **UE 5.9+** (dic 2026), **Unreal MCP** auto-arranca en `http://127.0.0.1:8000/mcp` y persiste entre reinicios; el panel **Unreal Assistant** integra agentes CLI (`Claude Code`, `Cursor`, `Codex`, `OpenCode`) con *deep-linking* directo a nodos de Material/Blueprint.<br>Conexión externa CLI: `claude mcp add --scope user --transport http unreal-engine http://127.0.0.1:8000/mcp`. | Para UE 5.0–5.7 usa **`Ue-mcp`** o **`EngineWire`**. **UE 5.8** añade **Mesh Terrain** (túneles/voladizos/islas flotantes). **UE 5.9** añade **Unreal Canvas** (concept art, imagen/vídeo/mallas/Gaussian Splats + Fab), **Lumen World Cache**, **AVBOIT** (transparencias), *culling* Nanite más rápido, **target Web experimental (WASM + WebGPU)** y APIs Python ampliadas (MetaSounds, PCG, Niagara, Sequencer, MetaHuman Animator). |
 | **Unity (6.3 LTS / 6.7 LTS)** | **Oficial (gratis, recomendado en 6+):** **Unity CLI** (`unity pipeline install` + `unity mcp configure <cliente>`) + **Plugin Oficial de Skills**. Llamadas directas `unity command` / `unity command script eval` (compila vía Roslyn en el hilo principal sin *domain reload*) son más rápidas y gastan menos tokens; `unity mcp` queda como fallback para clientes sin shell.<br>**Alternativa open-source (2021.3–6.x):** **`CoplayDev/unity-mcp`**. | **⚠️ No mezcles el antiguo servidor MCP de `com.unity.ai.assistant` (deprecado) con `CoplayDev/unity-mcp`**: causan conflictos de `System.Collections.Immutable` y bloqueos en `AssetDatabase`. Nunca muevas assets sin su archivo `.meta`. **Unity 6.3 LTS** (soporte hasta dic 2027): *Platform Toolkit*, *Render Graph*, *xAtlas*, SVG nativo en UI Toolkit. **Unity 6.7 LTS** (dic 2026, soporte hasta finales 2028): **SCGI** (*Surface Cache GI* en tiempo real en URP sin hornear), **AgX**, SSR/GTAO mejorados, **DLSS/PSSR**, **DX12 PSO pre-caching**, **Physics Core 2D**, *UI Toolkit* (*backdrop blur/box shadows/gradients/curved world-space*), *CoreCLR* experimental y *Project Auditor*. |
 | **Blender (4.5 LTS / 5.1 / 5.2)** | **Oficial (`Blender Lab MCP`):** Blender 5.1+ (`blender.org/lab/mcp-server`), enfocado en scripting `bpy` preciso, **documentación oficial integrada**, diagnóstico de `.blend`, ejecución CLI en segundo plano y capturas (sin IA generativa nativa).<br>**Comunidad (`ahujasid/mcp-for-blender`, antes `blender-mcp`):** `uvx mcp-for-blender` (Blender 3.0–5.x); viewport, assets CC0 (Poly Haven/ambientCG) e integraciones generativas opcionales. | **Guarda siempre tu `.blend` antes**: el servidor oficial tampoco lleva *sandbox* estricto para `bpy` arbitrario (en `mcp-for-blender`, activa `BLENDER_MCP_SAFE_MODE=1` si procede). No uses dos servidores MCP de Blender simultáneamente. |

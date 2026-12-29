@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Hoja de contactos</title>
+<script type="module">
+// Junta varias imágenes en una, con su nombre debajo. Mirar una hoja cuesta lo mismo que mirar una foto.
+window.errors = [];
+window.sheet = async (urls, cols, cell) => {
+  const ims = await Promise.all(urls.map(async (u) => { const im = new Image(); im.src = u; await im.decode(); return im; }));
+  const n = Math.min(cols, ims.length), w = cell || Math.floor(1920 / n), h = Math.round(w * ims[0].naturalHeight / ims[0].naturalWidth), cv = document.createElement('canvas');
+  cv.width = w * n; cv.height = h * Math.ceil(ims.length / n); const c = cv.getContext('2d'); c.fillStyle = '#111'; c.fillRect(0, 0, cv.width, cv.height); c.font = 'bold 14px sans-serif'; c.imageSmoothingQuality = 'high';
+  ims.forEach((im, i) => { const x = (i % n) * w, y = Math.floor(i / n) * h, k = Math.min(w / im.naturalWidth, h / im.naturalHeight), W = im.naturalWidth * k, H = im.naturalHeight * k, t = decodeURIComponent(urls[i].split('/').pop()); c.drawImage(im, x + (w - W) / 2, y + (h - H) / 2, W, H); c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(x, y + h - 22, c.measureText(t).width + 12, 22); c.fillStyle = '#ffe14a'; c.fillText(t, x + 6, y + h - 7); });
+  return cv.toDataURL('image/jpeg', 0.88);
+};
+window.ready = true;
+</script>

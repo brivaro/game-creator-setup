@@ -1,83 +1,120 @@
 class_name LanternRig
 extends Node3D
-## Physical warm paper lantern (~2700K) held in the right hand with spring-damped inertia,
-## breathing sway, raise/lower toggle animation, and subtle flame flicker.
-## Dousing it (F) removes the warm glow and halves anomaly detection distance.
+## Mano derecha con el farolillo: cuelga del puño como un péndulo, se alza al encenderlo y baja al apagarlo.
+## No existe hasta que se encuentra en casa de Mio.
 
-@export var chochin_scene: PackedScene = preload("res://assets/models/modular_kit/chochin_lantern.glb")
+const HAND: PackedScene = preload("res://assets/world/props/hand_lantern.glb")
+const LANTERN: PackedScene = preload("res://assets/world/props/lantern.glb")
+const REST: Vector3 = Vector3(0.25, -0.05, -0.56)
+const LOWERED: Vector3 = Vector3(0.31, -0.30, -0.48)
+const AWAY: Vector3 = Vector3(0.36, -0.85, -0.30)
 
-@onready var lantern_light: OmniLight3D = $LanternLight
-@onready var paper_mesh: MeshInstance3D = $PaperBody
-
-var _is_on: bool = false
-var _base_pos: Vector3
-var _sway_offset: Vector3 = Vector3.ZERO
-var _sway_rot: Vector3 = Vector3.ZERO
-var _bob_phase: float = 0.0
-var _raise_offset: float = -0.14
-var _paper_mat: StandardMaterial3D
+var _light: OmniLight3D
+var _hang: Node3D
+var _paper: StandardMaterial3D
+var _pos: Vector3 = AWAY
+var _swing: Vector2 = Vector2.ZERO
+var _swing_v: Vector2 = Vector2.ZERO
+var _phase: float = 0.0
+var _power: float = 0.0
+var _dropped: bool = false
 
 func _ready() -> void:
-	_base_pos = position
-	_paper_mat = StandardMaterial3D.new()
-	_paper_mat.albedo_color = Color(0.96, 0.88, 0.72, 1.0)
-	_paper_mat.roughness = 0.68
-	_paper_mat.emission_enabled = true
-	_paper_mat.emission = Tuning.lantern_color
-	_paper_mat.emission_energy_multiplier = 0.0
-	if paper_mesh:
-		paper_mesh.visible = false
-	if chochin_scene:
-		var inst := chochin_scene.instantiate()
-		inst.name = "ChochinGLB"
-		add_child(inst)
-		var glb_paper := inst.find_child("PaperBody", true, false) as MeshInstance3D
-		if glb_paper:
-			paper_mesh = glb_paper
-			paper_mesh.material_override = _paper_mat
-	elif paper_mesh:
-		paper_mesh.material_override = _paper_mat
-	_apply_lantern_state(GameState.lantern_on)
-	EventBus.lantern_toggled.connect(_apply_lantern_state)
+	var hand := HAND.instantiate() as Node3D
+	hand.rotation = Vector3(0.10, 0.16, 0.0)
+	add_child(hand)
+	_hang = Node3D.new()
+	_hang.position = Vector3(0.0, -0.018, -0.026)
+	add_child(_hang)
+	_hang.add_child(LANTERN.instantiate())
+	_paper = (WorldMaterials.get_material("lantern_paper") as StandardMaterial3D).duplicate() as StandardMaterial3D
+	WorldMaterials.apply(self)
+	_make_viewmodel(self)
+	_light = OmniLight3D.new()
+	_light.position = Vector3(0.0, -0.24, 0.0)
+	_light.light_color = Tuning.lantern_color
+	_light.omni_attenuation = 1.25
+	_light.shadow_enabled = true
+	_light.shadow_blur = 1.6
+	_hang.add_child(_light)
+	position = AWAY
+	EventBus.flag_set.connect(func(flag: String) -> void:
+		if flag == "has_lantern" and not GameState.lantern_on:
+			toggle()
+	)
 
 func toggle() -> void:
+	if _dropped:
+		return
 	GameState.lantern_on = not GameState.lantern_on
 	EventBus.lantern_toggled.emit(GameState.lantern_on)
 
-func update_sway(delta: float, horiz_speed: float, look_delta: Vector2) -> void:
-	_bob_phase += delta * (1.4 + horiz_speed * 2.2)
-	var move_factor: float = clampf(horiz_speed / 2.6, 0.18, 1.45)
-	var target_raise: float = 0.0 if _is_on else -0.15
-	_raise_offset = lerpf(_raise_offset, target_raise, minf(delta * 6.5, 1.0))
+## Deja el farolillo encendido en el suelo, delante del jugador, y se queda a oscuras.
+func drop(player: PlayerController) -> void:
+	if _dropped or not GameState.has_flag("has_lantern") or not player.is_on_floor():
+		return
+	_dropped = true
+	if GameState.lantern_on:
+		GameState.lantern_on = false
+		EventBus.lantern_toggled.emit(false)
+	var lantern := DroppedLantern.new()
+	player.get_parent().add_child(lantern)
+	lantern.global_position = player.global_position - Basis(Vector3.UP, player.look_yaw()).z * 0.7
+	AudioManager.play_at("lantern", lantern.global_position)
 
-	var target_sway := Vector3(
-		clampf(-look_delta.x * 0.012, -Tuning.lantern_sway_amount, Tuning.lantern_sway_amount) + cos(_bob_phase * 0.5) * 0.008 * move_factor,
-		sin(_bob_phase) * 0.018 * move_factor + _raise_offset,
-		clampf(-look_delta.y * 0.01, -Tuning.lantern_sway_amount, Tuning.lantern_sway_amount)
-	)
-	var target_rot := Vector3(
-		clampf(look_delta.y * 0.012, -0.14, 0.14) + sin(_bob_phase) * 0.04 * move_factor,
-		0.0,
-		clampf(-look_delta.x * 0.016, -0.18, 0.18) + cos(_bob_phase * 0.5) * 0.05 * move_factor
-	)
-	var blend: float = minf(delta * Tuning.lantern_sway_smooth, 1.0)
-	_sway_offset = _sway_offset.lerp(target_sway, blend)
-	_sway_rot = _sway_rot.lerp(target_rot, blend)
-	position = _base_pos + _sway_offset
-	rotation = _sway_rot
+func pick_up(lit: bool) -> void:
+	_dropped = false
+	if lit != GameState.lantern_on:
+		toggle()
 
-	if _is_on and lantern_light:
-		var flicker: float = 1.0 + 0.045 * sin(Time.get_ticks_msec() * 0.008) + 0.025 * sin(Time.get_ticks_msec() * 0.019)
-		lantern_light.light_energy = Tuning.lantern_energy * flicker
-		lantern_light.omni_range = Tuning.lantern_range_m
+## Al reaparecer, el farolillo vuelve a la mano aunque se quedara atrás.
+func recover() -> void:
+	for node in get_tree().get_nodes_in_group("bait"):
+		node.queue_free()
+	_dropped = false
 
-func _apply_lantern_state(is_on: bool) -> void:
-	_is_on = is_on
-	if lantern_light:
-		lantern_light.light_color = Tuning.lantern_color
-		lantern_light.light_energy = Tuning.lantern_energy if is_on else 0.0
-		lantern_light.omni_range = Tuning.lantern_range_m
-		lantern_light.omni_attenuation = 1.85
-		lantern_light.visible = is_on
-	if _paper_mat:
-		_paper_mat.emission_energy_multiplier = 1.35 if is_on else 0.0
+func update_sway(delta: float, speed: float, look: Vector2) -> void:
+	var owned := GameState.has_flag("has_lantern") and not _dropped
+	visible = owned
+	if not owned:
+		return
+	var target := REST if GameState.lantern_on else LOWERED
+	if GameState.diary_open or GameState.note_open:
+		target = AWAY
+	_phase += delta * (1.3 + speed * 2.3)
+	var step := clampf(speed / 2.6, 0.0, 1.6)
+	target += Vector3(cos(_phase * 0.5) * 0.007, absf(sin(_phase)) * -0.010, 0.0) * step + Vector3(0.0, sin(_phase * 0.4) * 0.003, 0.0)
+	target += Vector3(clampf(-look.x * 0.0022, -0.035, 0.035), clampf(look.y * 0.0018, -0.025, 0.025), 0.0)
+	_pos = _pos.lerp(target, minf(delta * 7.0, 1.0))
+	position = _pos
+
+	# Péndulo amortiguado: la mano tira y el farol llega tarde.
+	var pull := Vector2(clampf(look.x * 0.0016, -0.05, 0.05) + cos(_phase * 0.5) * 0.010 * step, sin(_phase) * 0.012 * step)
+	_swing_v += (-_swing * 46.0 - _swing_v * 3.4) * delta + pull * delta * 60.0
+	_swing += _swing_v * delta
+	_swing = _swing.limit_length(0.5)
+	# Cuelga siempre a plomo aunque se mire arriba o abajo.
+	var camera_pitch := (get_parent() as Node3D).rotation.x
+	_hang.rotation = Vector3(-camera_pitch + _swing.y, 0.0, _swing.x)
+
+	_power = move_toward(_power, 1.0 if GameState.lantern_on else 0.0, delta * (2.6 if GameState.lantern_on else 5.0))
+	var t := Time.get_ticks_msec() * 0.001
+	var flicker := 1.0 + 0.05 * sin(t * 8.1) + 0.03 * sin(t * 19.3) + 0.03 * sin(t * 3.3)
+	_light.visible = _power > 0.01
+	_light.light_energy = Tuning.lantern_energy * _power * flicker
+	_light.omni_range = Tuning.lantern_range_m
+	_paper.emission_energy_multiplier = 1.05 * _power * flicker
+
+## Materiales propios con recorte de profundidad comprimido: la mano nunca atraviesa una pared.
+func _make_viewmodel(root: Node3D) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+			if source == null:
+				continue
+			var mat := _paper if source.resource_name == "lantern_paper" else source.duplicate() as StandardMaterial3D
+			mat.use_z_clip_scale = true
+			mat.z_clip_scale = 0.35
+			mesh.set_surface_override_material(i, mat)

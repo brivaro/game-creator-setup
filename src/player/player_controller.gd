@@ -1,215 +1,317 @@
 class_name PlayerController
 extends CharacterBody3D
-## Heavy, grounded first-person controller (1u = 1m, fixed 60 Hz physics + interpolation).
-## Emits facts through EventBus; never plays audio or edits UI directly.
+## Jugador en primera persona: peso al andar, asiento en el tren, vistas guiadas y mirada a objetos.
+## Emite hechos por EventBus; no reproduce audio ni toca la interfaz.
+
+## Capas que solo ven el telescopio y el espejo.
+const HIDDEN_LAYERS: int = (1 << 18) | (1 << 19)
 
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var camera_rig: CameraRig = $CameraRig
 @onready var interact_ray: RayCast3D = $CameraRig/Camera3D/InteractRay
 @onready var footstep_detector: FootstepDetector = $FootstepDetector
 
+signal stood_up()
+
 var _yaw: float = 0.0
 var _pitch: float = 0.0
 var _crouched: bool = false
-var _lean_toggle_state: float = 0.0
+var _lean_toggle: float = 0.0
 var _sprint_toggled: bool = false
 var _stamina: float = 100.0
 var _exhausted: bool = false
-var _focused_interactable: Interactable
-var _frozen: bool = false
+var _focused: Interactable
+var _cinematic: bool = false
+var _train: TrainRig
+var _seated: bool = false
+var _seat_yaw: float = 0.0
 var _scripted_move: Vector2 = Vector2.ZERO
-var _riding_train: bool = false
-
-func set_riding_train(riding: bool) -> void:
-	_riding_train = riding
-	velocity = Vector3.ZERO
+var _ride: Vehicle
 
 func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1
+	floor_snap_length = 0.35
 	_stamina = Tuning.stamina_max
-	if interact_ray:
-		interact_ray.target_position = Vector3(0.0, 0.0, -Tuning.interact_ray_m)
-		interact_ray.collision_mask = 4
-		interact_ray.collide_with_areas = true
-		interact_ray.collide_with_bodies = false
-	if GameState.player_in_gameplay and not GameState.is_paused and not GameState.diary_open:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	interact_ray.target_position = Vector3(0.0, 0.0, -Tuning.interact_ray_m)
+	interact_ray.collision_mask = 4
+	interact_ray.collide_with_areas = true
+	interact_ray.collide_with_bodies = false
+	camera_rig.camera.cull_mask = 0xFFFFF & ~HIDDEN_LAYERS
 
-func set_frozen(frozen: bool) -> void:
-	_frozen = frozen
-	if frozen:
-		velocity = Vector3.ZERO
+# --- Colocación ---------------------------------------------------------------
 
-func set_scripted_move(dir: Vector2) -> void:
-	_scripted_move = dir
-
-func teleport_to(pos: Vector3, yaw_deg: float = 0.0) -> void:
-	if _riding_train:
-		position = pos
-	else:
-		global_position = pos
-	_yaw = deg_to_rad(yaw_deg)
-	_pitch = 0.0
-	rotation.y = _yaw
+func teleport_to(pos: Vector3, yaw_deg: float) -> void:
+	if _ride and _ride.rider != self:
+		dismount()
+	global_position = pos
 	velocity = Vector3.ZERO
-	if camera_rig:
-		camera_rig.apply_look(_yaw, 0.0, Vector2.ZERO)
-		camera_rig.reset_physics_interpolation()
+	_set_look(deg_to_rad(yaw_deg), 0.0)
+	camera_rig.reset_physics_interpolation()
 	reset_physics_interpolation()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if GameState.is_paused or not GameState.player_in_gameplay:
-		return
+## Sienta al jugador dentro del vagón, mirando hacia yaw_deg en coordenadas del tren.
+func sit_in(train: TrainRig, local_pos: Vector3, yaw_deg: float) -> void:
+	board(train, local_pos, yaw_deg)
+	_seated = true
+	_seat_yaw = deg_to_rad(yaw_deg)
+	camera_rig.set_seated(true)
 
+## El jugador pasa a ser hijo del vagón: comparten una única transformación interpolada y nada tiembla.
+func board(train: TrainRig, local_pos: Vector3, yaw_deg: float) -> void:
+	_train = train
+	reparent(train, false)
+	position = local_pos
+	velocity = Vector3.ZERO
+	_set_look(deg_to_rad(yaw_deg), 0.0)
+	reset_physics_interpolation()
+
+func leave_train(world: Node3D) -> void:
+	var keep := global_transform
+	var yaw := _yaw + _train.global_rotation.y
+	_train = null
+	reparent(world, false)
+	global_transform = Transform3D(Basis.IDENTITY, keep.origin)
+	_set_look(yaw, _pitch)
+	reset_physics_interpolation()
+
+func is_on_train() -> bool:
+	return _train != null
+
+func is_seated() -> bool:
+	return _seated
+
+func _stand_up() -> void:
+	_seated = false
+	camera_rig.set_seated(false)
+	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(self, "position", Vector3(0.0, 0.0, position.z), 0.9)
+	stood_up.emit()
+
+# --- Vehículos --------------------------------------------------------------------
+
+func mount(ride: Vehicle, eye_m: float) -> void:
+	_ride = ride
+	_set_crouched(false)
+	camera_rig.set_eye(eye_m)
+
+func dismount() -> void:
+	_ride = null
+	velocity = Vector3.ZERO
+	camera_rig.set_eye(0.0)
+
+func riding() -> Vehicle:
+	return _ride
+
+func look_yaw() -> float:
+	return _yaw
+
+func turn(yaw_rad: float) -> void:
+	_set_look(_yaw + yaw_rad, _pitch)
+
+# --- Vistas guiadas -------------------------------------------------------------
+
+func set_cinematic(on: bool) -> void:
+	_cinematic = on
+	velocity = Vector3.ZERO
+	if on and _focused:
+		_focused.set_focused(false)
+		_focused = null
+		EventBus.prompt_changed.emit("")
+
+func is_cinematic() -> bool:
+	return _cinematic
+
+## Mira por un visor durante unos segundos con una cámara propia.
+func look_through(from: Vector3, target: Vector3, fov: float, seconds: float, extra_layer: int) -> void:
+	set_cinematic(true)
+	var scope := Camera3D.new()
+	get_tree().current_scene.add_child(scope)
+	scope.cull_mask = (0xFFFFF & ~HIDDEN_LAYERS) | extra_layer
+	scope.fov = fov * 2.2
+	scope.far = 2000.0
+	scope.look_at_from_position(from, target, Vector3.UP)
+	scope.make_current()
+	EventBus.story_event.emit("scope_on")
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(scope, "fov", fov, 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var start := scope.rotation
+	tw.tween_method(func(t: float) -> void:
+		scope.rotation = start + Vector3(sin(t * 5.1) * 0.0012, sin(t * 3.7) * 0.0016, 0.0)
+	, 0.0, seconds, seconds)
+	await get_tree().create_timer(seconds).timeout
+	EventBus.story_event.emit("scope_off")
+	camera_rig.camera.make_current()
+	scope.queue_free()
+	set_cinematic(false)
+
+func is_looking_at(point: Vector3, min_dot: float) -> bool:
+	var camera := camera_rig.camera
+	return (-camera.global_basis.z).dot((point - camera.global_position).normalized()) > min_dot
+
+# --- Entrada --------------------------------------------------------------------
+
+func _unhandled_input(event: InputEvent) -> void:
+	if GameState.is_paused or not GameState.in_gameplay or _cinematic or GameState.note_open:
+		return
 	if event.is_action_pressed("diary_toggle"):
 		_toggle_diary()
 		return
-
-	if event.is_action_pressed("lantern_toggle"):
-		if camera_rig and camera_rig.lantern_rig:
-			camera_rig.lantern_rig.toggle()
+	if GameState.diary_open:
 		return
-
-	if GameState.diary_open or _frozen:
-		return
-
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var mm := event as InputEventMouseMotion
-		var sens: float = Tuning.look_sensitivity_mouse * GameState.mouse_sensitivity
-		var y_sign: float = 1.0 if GameState.invert_y else -1.0
-		_yaw -= mm.relative.x * sens
-		_pitch = clampf(_pitch + mm.relative.y * sens * y_sign, deg_to_rad(-Tuning.pitch_limit_deg), deg_to_rad(Tuning.pitch_limit_deg))
-		rotation.y = _yaw
-		if camera_rig:
-			camera_rig.apply_look(_yaw, _pitch, mm.relative)
-
-	if event.is_action_pressed("interact"):
-		if _focused_interactable and _focused_interactable.can_interact():
-			_focused_interactable.interact(self)
-
-	if not GameState.hold_crouch and event.is_action_pressed("crouch"):
-		_crouched = not _crouched
-		EventBus.crouch_changed.emit(_crouched)
-
-	if not GameState.hold_sprint and event.is_action_pressed("sprint"):
+		var motion := event as InputEventMouseMotion
+		_look(motion.relative * Tuning.look_sensitivity_mouse * GameState.mouse_sensitivity)
+	elif event.is_action_pressed("lantern_toggle"):
+		if GameState.has_flag("has_lantern"):
+			camera_rig.lantern_rig.toggle()
+	elif event.is_action_pressed("lantern_drop"):
+		if _ride == null:
+			camera_rig.lantern_rig.drop(self)
+	elif event.is_action_pressed("interact"):
+		if _focused and _focused.can_interact():
+			_focused.interact(self)
+		elif _ride:
+			_ride.leave()
+	elif _ride:
+		return
+	elif _seated:
+		if event.is_action_pressed("move_forward") or event.is_action_pressed("move_back") or event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+			_stand_up()
+	elif event.is_action_pressed("crouch") and not GameState.hold_crouch:
+		_set_crouched(not _crouched)
+	elif event.is_action_pressed("sprint") and not GameState.hold_sprint:
 		_sprint_toggled = not _sprint_toggled
+	elif not GameState.hold_lean and event.is_action_pressed("lean_left"):
+		_lean_toggle = 0.0 if _lean_toggle < 0.0 else -1.0
+	elif not GameState.hold_lean and event.is_action_pressed("lean_right"):
+		_lean_toggle = 0.0 if _lean_toggle > 0.0 else 1.0
 
-	if not GameState.hold_lean:
-		if event.is_action_pressed("lean_left"):
-			_lean_toggle_state = -1.0 if _lean_toggle_state >= 0.0 else 0.0
-		elif event.is_action_pressed("lean_right"):
-			_lean_toggle_state = 1.0 if _lean_toggle_state <= 0.0 else 0.0
+func _look(delta_rad: Vector2) -> void:
+	var limit := deg_to_rad(Tuning.pitch_limit_deg)
+	var pitch := clampf(_pitch + delta_rad.y * (1.0 if GameState.invert_y else -1.0), -limit, limit)
+	var yaw := _yaw - delta_rad.x
+	if _seated:
+		yaw = clampf(yaw, _seat_yaw - deg_to_rad(105.0), _seat_yaw + deg_to_rad(105.0))
+	_set_look(yaw, pitch)
+	camera_rig.add_look_sway(delta_rad)
+
+func _set_look(yaw: float, pitch: float) -> void:
+	_yaw = yaw
+	_pitch = pitch
+	rotation = Vector3(0.0, _yaw, 0.0)
+	camera_rig.set_pitch(_pitch)
+
+func _set_crouched(on: bool) -> void:
+	if on != _crouched:
+		_crouched = on
+		EventBus.crouch_changed.emit(on)
+
+func _toggle_diary() -> void:
+	GameState.diary_open = not GameState.diary_open
+	Engine.time_scale = 0.25 if GameState.diary_open and GameState.diary_slowmo else 1.0
+	EventBus.diary_toggled.emit(GameState.diary_open)
+
+# --- Movimiento -------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if GameState.is_paused or not GameState.player_in_gameplay or GameState.diary_open or _frozen:
+	if GameState.blocks_player() or _cinematic:
+		if _train == null and not GameState.is_paused and not is_on_floor() and GameState.in_gameplay:
+			velocity = Vector3(0.0, velocity.y - Tuning.gravity_mps2 * delta, 0.0)
+			move_and_slide()
 		return
 
-	# Gamepad look (Right Stick)
-	var pad_x: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
-	var pad_y: float = Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
-	if absf(pad_x) > Tuning.pad_deadzone or absf(pad_y) > Tuning.pad_deadzone:
-		var y_sign: float = 1.0 if GameState.invert_y else -1.0
-		var pad_sens: float = Tuning.look_sensitivity_pad * GameState.mouse_sensitivity * delta
-		_yaw -= pad_x * pad_sens
-		_pitch = clampf(_pitch + pad_y * pad_sens * y_sign, deg_to_rad(-Tuning.pitch_limit_deg), deg_to_rad(Tuning.pitch_limit_deg))
-		rotation.y = _yaw
-		if camera_rig:
-			camera_rig.apply_look(_yaw, _pitch, Vector2(pad_x * 20.0, pad_y * 20.0))
+	var pad := Input.get_vector("look_left", "look_right", "look_up", "look_down", Tuning.pad_deadzone)
+	if pad != Vector2.ZERO:
+		_look(pad * pad.length() * Tuning.look_sensitivity_pad * GameState.mouse_sensitivity * delta)
 
-	# Hold-mode crouch/sprint/lean
+	if _ride:
+		_update_capsule(delta)
+		_ride.drive(self, Input.get_vector("move_left", "move_right", "move_forward", "move_back"), delta)
+		camera_rig.update_rig(delta, 0.0, true, false, false, false, 0.0, Input.is_action_pressed("focus_zoom"), &"")
+		_poll_interactable()
+		return
+
 	if GameState.hold_crouch:
-		var want_crouch: bool = Input.is_action_pressed("crouch")
-		if want_crouch != _crouched:
-			_crouched = want_crouch
-			EventBus.crouch_changed.emit(_crouched)
+		_set_crouched(Input.is_action_pressed("crouch"))
+	_update_capsule(delta)
 
-	_update_capsule_height(delta)
+	var input_dir := _scripted_move if _scripted_move != Vector2.ZERO else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if _seated:
+		input_dir = Vector2.ZERO
+	var sprinting := _update_stamina(delta, input_dir)
+	footstep_detector.poll_surface()
 
-	# Movement vector
-	var input_dir := Vector2.ZERO
-	if _scripted_move.length_squared() > 0.001:
-		input_dir = _scripted_move.normalized()
-	else:
-		input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-
-	var wish_dir: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-
-	var want_sprint: bool = Input.is_action_pressed("sprint") if GameState.hold_sprint else _sprint_toggled
-	var sprinting: bool = want_sprint and not _crouched and input_dir.y < -0.15 and not _exhausted and _stamina > 0.0
-	if sprinting:
-		_stamina = maxf(0.0, _stamina - Tuning.stamina_drain_per_sec * delta)
-		if _stamina <= 0.0:
-			_exhausted = true
-	else:
-		_stamina = minf(Tuning.stamina_max, _stamina + Tuning.stamina_regen_per_sec * delta)
-		if _exhausted and _stamina >= Tuning.stamina_exhaust_threshold:
-			_exhausted = false
-
-	if footstep_detector:
-		footstep_detector.poll_surface()
-	var on_stairs: bool = footstep_detector.on_stairs if footstep_detector else false
-	var surface: StringName = footstep_detector.current_surface if footstep_detector else &"asfalto"
-
-	var max_speed: float = Tuning.walk_speed_mps
+	var speed := Tuning.walk_speed_mps
 	if _crouched:
-		max_speed = Tuning.crouch_speed_mps
+		speed = Tuning.crouch_speed_mps
 	elif sprinting:
-		max_speed = Tuning.sprint_speed_mps
-	if on_stairs:
-		max_speed *= Tuning.stair_speed_mult
+		speed = Tuning.sprint_speed_mps
+	var slope := 0.0 if _train else acos(clampf(get_floor_normal().y, -1.0, 1.0)) if is_on_floor() else 0.0
+	var climbing := slope > 0.35
+	if climbing:
+		speed *= Tuning.stair_speed_mult
 
-	if _riding_train:
-		# Move smoothly in TrainRig LOCAL space: player, floor, ceiling, walls & seats are ONE rigid whole!
-		var local_basis := Basis(Vector3.UP, _yaw)
-		var local_wish := (local_basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-		var local_target := local_wish * max_speed
-		var local_rate: float = Tuning.accel_rate if local_wish.length_squared() > 0.01 else Tuning.decel_rate
-		velocity.x = move_toward(velocity.x, local_target.x, local_rate * delta * max_speed)
-		velocity.z = move_toward(velocity.z, local_target.z, local_rate * delta * max_speed)
+	var wish := Basis(Vector3.UP, _yaw) * Vector3(input_dir.x, 0.0, input_dir.y)
+	var rate := (Tuning.accel_rate if wish.length_squared() > 0.01 else Tuning.decel_rate) * speed * delta
+	velocity.x = move_toward(velocity.x, wish.x * speed, rate)
+	velocity.z = move_toward(velocity.z, wish.z * speed, rate)
+	if _train:
 		velocity.y = 0.0
-		position.x = clampf(position.x + velocity.x * delta, -0.74, 0.74)
-		position.z = clampf(position.z + velocity.z * delta, -7.25, 7.25)
-		position.y = 0.0
+		if not _seated:
+			position = _train.clamp_inside(position + velocity * delta, position)
 	else:
-		var target_vel := wish_dir * max_speed
-		var rate: float = Tuning.accel_rate if wish_dir.length_squared() > 0.01 else Tuning.decel_rate
-		velocity.x = move_toward(velocity.x, target_vel.x, rate * delta * max_speed)
-		velocity.z = move_toward(velocity.z, target_vel.z, rate * delta * max_speed)
-
-		if not is_on_floor():
-			velocity.y -= Tuning.gravity_mps2 * delta
-		elif velocity.y < 0.0:
-			velocity.y = -0.1
-
+		velocity.y = -0.1 if is_on_floor() else velocity.y - Tuning.gravity_mps2 * delta
 		move_and_slide()
 
-	var lean_input: float = _lean_toggle_state
-	if GameState.hold_lean:
-		lean_input = Input.get_axis("lean_left", "lean_right")
-	var focus_pressed: bool = Input.is_action_pressed("focus_zoom")
-	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
-
-	if _riding_train:
-		surface = &"madera_hueca"
-		on_stairs = false
-	var grounded_now: bool = true if _riding_train else is_on_floor()
-	if camera_rig:
-		camera_rig.update_rig(delta, horiz_speed, grounded_now, _crouched, sprinting, on_stairs, lean_input, focus_pressed, surface)
-	EventBus.lean_changed.emit(lean_input)
-	EventBus.focus_changed.emit(focus_pressed)
-
+	var lean := Input.get_axis("lean_left", "lean_right") if GameState.hold_lean else _lean_toggle
+	var surface: StringName = &"madera_hueca" if _train else footstep_detector.current_surface
+	camera_rig.update_rig(delta, Vector2(velocity.x, velocity.z).length(), _train != null or is_on_floor(), _crouched, sprinting, climbing, lean, Input.is_action_pressed("focus_zoom"), surface)
 	_poll_interactable()
 
+func _update_stamina(delta: float, input_dir: Vector2) -> bool:
+	var wants := Input.is_action_pressed("sprint") if GameState.hold_sprint else _sprint_toggled
+	var sprinting := wants and not _crouched and input_dir.y < -0.15 and not _exhausted
+	if sprinting:
+		_stamina = maxf(0.0, _stamina - Tuning.stamina_drain_per_sec * delta)
+		_exhausted = _stamina <= 0.0
+	else:
+		_stamina = minf(Tuning.stamina_max, _stamina + Tuning.stamina_regen_per_sec * delta)
+		if _stamina >= Tuning.stamina_exhaust_threshold:
+			_exhausted = false
+	return sprinting
+
+func _update_capsule(delta: float) -> void:
+	var capsule := collision_shape.shape as CapsuleShape3D
+	var target := Tuning.PLAYER_CROUCH_HEIGHT_M if _crouched else Tuning.PLAYER_STAND_HEIGHT_M
+	capsule.height = lerpf(capsule.height, target, minf(delta * Tuning.crouch_smooth, 1.0))
+	collision_shape.position.y = capsule.height * 0.5
+
+func _poll_interactable() -> void:
+	interact_ray.force_raycast_update()
+	var next: Interactable = null
+	if interact_ray.is_colliding():
+		next = interact_ray.get_collider() as Interactable
+		if next and not next.can_interact():
+			next = null
+	if next == _focused:
+		return
+	if is_instance_valid(_focused):
+		_focused.set_focused(false)
+	_focused = next
+	if _focused:
+		_focused.set_focused(true)
+	EventBus.prompt_changed.emit(_focused.action_key if _focused else "")
+
+# --- Consulta para la IA y las pruebas ----------------------------------------------
+
 func get_noise_level() -> float:
-	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
-	if horiz_speed < 0.2:
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed < 0.2:
 		return 0.0
 	if _crouched:
-		return Tuning.anomaly_hearing_crouch_m
-	if horiz_speed > Tuning.walk_speed_mps + 0.5:
-		return Tuning.anomaly_hearing_sprint_m
-	return Tuning.anomaly_hearing_walk_m
+		return Tuning.conductor_hear_crouch_m
+	return Tuning.conductor_hear_sprint_m if is_sprinting_now() else Tuning.conductor_hear_walk_m
 
 func is_crouched() -> bool:
 	return _crouched
@@ -217,43 +319,5 @@ func is_crouched() -> bool:
 func is_sprinting_now() -> bool:
 	return Vector2(velocity.x, velocity.z).length() > Tuning.walk_speed_mps + 0.5
 
-func _update_capsule_height(delta: float) -> void:
-	if collision_shape == null:
-		return
-	var cap := collision_shape.shape as CapsuleShape3D
-	if cap == null:
-		return
-	var target_h: float = Tuning.PLAYER_CROUCH_HEIGHT_M if _crouched else Tuning.PLAYER_STAND_HEIGHT_M
-	cap.height = lerpf(cap.height, target_h, minf(delta * Tuning.crouch_smooth, 1.0))
-	collision_shape.position.y = cap.height * 0.5
-
-func _poll_interactable() -> void:
-	var next_target: Interactable = null
-	if interact_ray:
-		interact_ray.force_raycast_update()
-		if interact_ray.is_colliding():
-			var col: Object = interact_ray.get_collider()
-			if col is Interactable and (col as Interactable).can_interact():
-				next_target = col as Interactable
-
-	if next_target != _focused_interactable:
-		if _focused_interactable:
-			_focused_interactable.set_focused(false)
-		_focused_interactable = next_target
-		if _focused_interactable:
-			_focused_interactable.set_focused(true)
-			EventBus.interact_prompt_changed.emit(_focused_interactable.prompt_key, _focused_interactable.action_key)
-		else:
-			EventBus.interact_prompt_changed.emit("", "")
-
-func _toggle_diary() -> void:
-	GameState.diary_open = not GameState.diary_open
-	if GameState.diary_slowmo:
-		Engine.time_scale = 0.25 if GameState.diary_open else 1.0
-	else:
-		Engine.time_scale = 1.0
-	if GameState.diary_open:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	else:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	EventBus.diary_toggled.emit(GameState.diary_open)
+func set_scripted_move(dir: Vector2) -> void:
+	_scripted_move = dir

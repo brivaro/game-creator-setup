@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "skin"
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.86, 0.66, 0.54, 1.0)
+metallic = 0.0
+roughness = 0.62
