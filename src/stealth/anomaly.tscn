@@ -1,32 +1,63 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/stealth/anomaly_ai.gd" id="1_ai"]
-[ext_resource type="PackedScene" path="res://assets/models/modular_kit/anomaly_silhouette.glb" id="2_mesh"]
+[ext_resource type="Shader" path="res://assets/shaders/anomaly_rim.gdshader" id="2_rim"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_anom"]
 radius = 0.34
-height = 2.15
+height = 2.25
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
-albedo_color = Color(0.05, 0.07, 0.1, 1)
-roughness = 0.85
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_anom"]
+shader = ExtResource("2_rim")
+shader_parameter/core_color = Color(0.02, 0.03, 0.05, 1)
+shader_parameter/rim_color = Color(0.2, 0.9, 0.84, 1)
+shader_parameter/rim_power = 3.0
+shader_parameter/rim_intensity = 0.72
+shader_parameter/alert_level = 0.0
+
+[sub_resource type="CylinderMesh" id="Mesh_robe"]
+material = SubResource("ShaderMaterial_anom")
+top_radius = 0.17
+bottom_radius = 0.36
+height = 1.45
+radial_segments = 16
+
+[sub_resource type="CapsuleMesh" id="Mesh_torso"]
+material = SubResource("ShaderMaterial_anom")
+radius = 0.19
+height = 0.78
+
+[sub_resource type="SphereMesh" id="Mesh_head"]
+material = SubResource("ShaderMaterial_anom")
+radius = 0.15
+height = 0.38
+radial_segments = 16
+rings = 10
+
+[sub_resource type="CapsuleMesh" id="Mesh_arm"]
+material = SubResource("ShaderMaterial_anom")
+radius = 0.055
+height = 0.92
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eye"]
+albedo_color = Color(0.75, 1, 0.98, 1)
 emission_enabled = true
-emission = Color(0.18, 0.85, 0.78, 1)
-emission_energy_multiplier = 0.35
+emission = Color(0.26, 0.98, 0.92, 1)
+emission_energy_multiplier = 2.2
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_anom"]
-material = SubResource("StandardMaterial3D_body")
-radius = 0.28
-height = 2.15
+[sub_resource type="SphereMesh" id="Mesh_eye"]
+material = SubResource("StandardMaterial3D_eye")
+radius = 0.018
+height = 0.036
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cone"]
 transparency = 1
-albedo_color = Color(0.22, 0.92, 0.85, 0.16)
+albedo_color = Color(0.22, 0.92, 0.85, 0.14)
 shading_mode = 0
 
 [sub_resource type="PrismMesh" id="PrismMesh_cone"]
 material = SubResource("StandardMaterial3D_cone")
-size = Vector3(5.6, 8.0, 0.2)
+size = Vector3(5.6, 8.0, 0.18)
 
 [node name="Anomaly" type="CharacterBody3D"]
 collision_layer = 16
@@ -34,21 +65,56 @@ collision_mask = 1
 script = ExtResource("1_ai")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.075, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
 shape = SubResource("CapsuleShape3D_anom")
 
-[node name="SilhouetteMesh" type="MeshInstance3D" parent="."]
-visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.075, 0)
-mesh = SubResource("CapsuleMesh_anom")
+[node name="BodyPivot" type="Node3D" parent="."]
 
-[node name="AnomalyGLB" parent="." instance=ExtResource("2_mesh")]
+[node name="LowerRobe" type="MeshInstance3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("Mesh_robe")
+
+[node name="TorsoPivot" type="Node3D" parent="BodyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+
+[node name="TorsoMesh" type="MeshInstance3D" parent="BodyPivot/TorsoPivot"]
+transform = Transform3D(1.18, 0, 0, 0, 1, 0, 0, 0, 0.72, 0, 0.36, 0)
+mesh = SubResource("Mesh_torso")
+
+[node name="HeadPivot" type="Node3D" parent="BodyPivot/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, -0.02)
+
+[node name="HeadMesh" type="MeshInstance3D" parent="BodyPivot/TorsoPivot/HeadPivot"]
+transform = Transform3D(0.92, 0, 0, 0, 1.15, 0, 0, 0, 0.96, 0, 0.16, 0)
+mesh = SubResource("Mesh_head")
+
+[node name="EyeL" type="MeshInstance3D" parent="BodyPivot/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055, 0.18, -0.13)
+mesh = SubResource("Mesh_eye")
+
+[node name="EyeR" type="MeshInstance3D" parent="BodyPivot/TorsoPivot/HeadPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055, 0.18, -0.13)
+mesh = SubResource("Mesh_eye")
+
+[node name="LeftArmPivot" type="Node3D" parent="BodyPivot/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27, 0.62, 0)
+
+[node name="LeftArmMesh" type="MeshInstance3D" parent="BodyPivot/TorsoPivot/LeftArmPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0)
+mesh = SubResource("Mesh_arm")
+
+[node name="RightArmPivot" type="Node3D" parent="BodyPivot/TorsoPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.62, 0)
+
+[node name="RightArmMesh" type="MeshInstance3D" parent="BodyPivot/TorsoPivot/RightArmPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.44, 0)
+mesh = SubResource("Mesh_arm")
 
 [node name="AuraLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.3)
-light_color = Color(0.22, 0.92, 0.82, 1)
-light_energy = 1.45
-omni_range = 6.5
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, -0.35)
+light_color = Color(0.22, 0.92, 0.84, 1)
+light_energy = 1.15
+omni_range = 6.8
 
 [node name="DebugCone" type="MeshInstance3D" parent="."]
 visible = false

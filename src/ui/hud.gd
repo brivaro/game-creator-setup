@@ -1,5 +1,8 @@
 extends CanvasLayer
-## Diegetic Field Diary UI (Tab / Y). Supports flipping pages unlocked by chapter progression.
+## Diegetic Two-Page Illustrated Field Diary UI (Tab / Y).
+## Features unique vector watercolor/ink coastal sketches per page (DiarySketch),
+## clickable chapter tabs (1-5), smooth animated page flips with Foley paper SFX,
+## and keyboard/gamepad navigation (Q/E, Left/Right, buttons).
 
 @onready var root_control: Control = $Root
 @onready var reticle: Label = $Root/Reticle
@@ -11,16 +14,29 @@ extends CanvasLayer
 @onready var clue_label: Label = $Root/ClueToast
 @onready var stealth_vignette: ColorRect = $Root/StealthVignette
 @onready var diary_panel: PanelContainer = $Root/DiaryPanel
-@onready var diary_title: Label = $Root/DiaryPanel/VBox/DiaryTitle
-@onready var diary_body: Label = $Root/DiaryPanel/VBox/DiaryBody
-@onready var diary_counter: Label = $Root/DiaryPanel/VBox/NavRow/PageCounter
-@onready var diary_prev_btn: Button = $Root/DiaryPanel/VBox/NavRow/PrevBtn
-@onready var diary_next_btn: Button = $Root/DiaryPanel/VBox/NavRow/NextBtn
-@onready var diary_close_btn: Button = $Root/DiaryPanel/VBox/NavRow/CloseBtn
+@onready var spread: HBoxContainer = $Root/DiaryPanel/BookOuter/Spread
+@onready var diary_title: Label = $Root/DiaryPanel/BookOuter/Spread/LeftPage/LeftCol/DiaryTitle
+@onready var sketch_canvas: DiarySketch = $Root/DiaryPanel/BookOuter/Spread/LeftPage/LeftCol/SketchCanvas
+@onready var left_caption: Label = $Root/DiaryPanel/BookOuter/Spread/LeftPage/LeftCol/LeftCaption
+@onready var page_stamp: Label = $Root/DiaryPanel/BookOuter/Spread/RightPage/RightCol/PageStamp
+@onready var diary_body: Label = $Root/DiaryPanel/BookOuter/Spread/RightPage/RightCol/DiaryBody
+@onready var tabs_row: HBoxContainer = $Root/DiaryPanel/BookOuter/Spread/RightPage/RightCol/TabsRow
+@onready var diary_counter: Label = $Root/DiaryPanel/BookOuter/NavRow/PageCounter
+@onready var diary_prev_btn: Button = $Root/DiaryPanel/BookOuter/NavRow/PrevBtn
+@onready var diary_next_btn: Button = $Root/DiaryPanel/BookOuter/NavRow/NextBtn
+@onready var diary_close_btn: Button = $Root/DiaryPanel/BookOuter/NavRow/CloseBtn
 @onready var finale_panel: PanelContainer = $Root/FinalePanel
 @onready var finale_title: Label = $Root/FinalePanel/VBox/FinaleTitle
 @onready var finale_body: Label = $Root/FinalePanel/VBox/FinaleBody
 @onready var finale_replay_btn: Button = $Root/FinalePanel/VBox/ReplayBtn
+
+const PAGE_STAMPS: Array[String] = [
+	"CH.01  ·  SHIOKAZE",
+	"CH.02  ·  UMISHIMA",
+	"CH.03  ·  FURIN ALLEY",
+	"CH.04  ·  CEDAR SHRINE",
+	"CH.05  ·  SHIMONADA",
+]
 
 var _diary_page: int = 0
 var _sub_timer: float = 0.0
@@ -29,6 +45,8 @@ var _current_prompt_key: String = ""
 var _current_action_key: String = ""
 var _current_chapter_title: String = "chapter.1.title"
 var _last_alert: float = 0.0
+var _flip_tween: Tween
+var _tab_buttons: Array[Button] = []
 
 func _ready() -> void:
 	root_control.theme = UIThemeFactory.create_theme()
@@ -38,15 +56,15 @@ func _ready() -> void:
 	clue_label.visible = false
 	prompt_label.visible = false
 
-	# Anti-AI-Slop hierarchy: Shippori Mincho for titles/diary, Noto Sans for HUD/subtitles
 	subtitle_panel.theme_type_variation = &"SubtitlePanel"
 	$Root/StatusPanel.theme_type_variation = &"HudPanel"
 	chapter_label.add_theme_font_override("font", UIThemeFactory.display_font())
 	chapter_label.add_theme_font_size_override("font_size", 20)
 	diary_title.add_theme_font_override("font", UIThemeFactory.display_font())
-	diary_title.add_theme_font_size_override("font_size", 26)
+	diary_title.add_theme_font_size_override("font_size", 25)
 	diary_body.add_theme_font_override("font", UIThemeFactory.serif_body_font())
 	diary_body.add_theme_font_size_override("font_size", 18)
+	left_caption.add_theme_font_override("font", UIThemeFactory.serif_body_font())
 	finale_title.add_theme_font_override("font", UIThemeFactory.display_font())
 	finale_title.add_theme_font_size_override("font_size", 34)
 	finale_body.add_theme_font_override("font", UIThemeFactory.serif_body_font())
@@ -54,8 +72,10 @@ func _ready() -> void:
 	for btn: Button in [diary_prev_btn, diary_next_btn, diary_close_btn, finale_replay_btn]:
 		btn.mouse_entered.connect(AudioManager.play_ui_hover)
 
-	diary_prev_btn.pressed.connect(func() -> void: _flip_page(-1))
-	diary_next_btn.pressed.connect(func() -> void: _flip_page(1))
+	_build_page_tabs()
+
+	diary_prev_btn.pressed.connect(func() -> void: _go_to_page(_diary_page - 1))
+	diary_next_btn.pressed.connect(func() -> void: _go_to_page(_diary_page + 1))
 	diary_close_btn.pressed.connect(_close_diary)
 	finale_replay_btn.pressed.connect(func() -> void:
 		AudioManager.play_ui_click()
@@ -77,6 +97,17 @@ func _ready() -> void:
 	_update_status()
 	_refresh_diary()
 
+func _build_page_tabs() -> void:
+	for i in 5:
+		var tb := Button.new()
+		tb.text = str(i + 1)
+		tb.custom_minimum_size = Vector2(36, 32)
+		var idx: int = i
+		tb.pressed.connect(func() -> void: _go_to_page(idx))
+		tb.mouse_entered.connect(AudioManager.play_ui_hover)
+		tabs_row.add_child(tb)
+		_tab_buttons.append(tb)
+
 func _process(delta: float) -> void:
 	if _sub_timer > 0.0:
 		_sub_timer -= delta
@@ -90,10 +121,10 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not GameState.diary_open:
 		return
-	if event.is_action_pressed("diary_prev"):
-		_flip_page(-1)
-	elif event.is_action_pressed("diary_next"):
-		_flip_page(1)
+	if event.is_action_pressed("diary_prev") or event.is_action_pressed("lean_left"):
+		_go_to_page(_diary_page - 1)
+	elif event.is_action_pressed("diary_next") or event.is_action_pressed("lean_right"):
+		_go_to_page(_diary_page + 1)
 
 func _on_prompt_changed(prompt_key: String, action_key: String) -> void:
 	_current_prompt_key = prompt_key
@@ -130,13 +161,33 @@ func _on_diary_toggled(is_open: bool) -> void:
 	if is_open:
 		_diary_page = clampi(_diary_page, 0, maxi(0, GameState.unlocked_diary_pages - 1))
 		_refresh_diary()
+		diary_panel.modulate.a = 0.0
+		diary_panel.scale = Vector2(0.96, 0.96)
+		diary_panel.pivot_offset = diary_panel.size * 0.5
+		var tw := create_tween()
+		tw.set_parallel(true).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tw.tween_property(diary_panel, "modulate:a", 1.0, 0.18)
+		tw.tween_property(diary_panel, "scale", Vector2.ONE, 0.18)
 		diary_close_btn.grab_focus()
 
-func _flip_page(delta_page: int) -> void:
+func _go_to_page(target_idx: int) -> void:
 	var total: int = maxi(1, GameState.unlocked_diary_pages)
-	_diary_page = clampi(_diary_page + delta_page, 0, total - 1)
+	var target: int = clampi(target_idx, 0, total - 1)
+	if target == _diary_page:
+		return
+	var dir_x: float = 20.0 if target > _diary_page else -20.0
+	_diary_page = target
 	AudioManager.play_paper()
+	if _flip_tween and _flip_tween.is_valid():
+		_flip_tween.kill()
+	_flip_tween = create_tween()
+	_flip_tween.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	spread.modulate.a = 0.30
+	spread.position.x = dir_x
 	_refresh_diary()
+	_flip_tween.set_parallel(true)
+	_flip_tween.tween_property(spread, "modulate:a", 1.0, 0.18)
+	_flip_tween.tween_property(spread, "position:x", 0.0, 0.22)
 
 func _close_diary() -> void:
 	GameState.diary_open = false
@@ -147,7 +198,7 @@ func _close_diary() -> void:
 func _refresh_diary() -> void:
 	var total: int = maxi(1, GameState.unlocked_diary_pages)
 	var page_num: int = _diary_page + 1
-	diary_title.text = "%s — %s" % [Localization.tr_key("ui.diary.title"), Localization.tr_key("journal.p%d.title" % page_num)]
+	diary_title.text = Localization.tr_key("journal.p%d.title" % page_num)
 	diary_body.text = Localization.tr_key("journal.p%d.body" % page_num)
 	diary_counter.text = Localization.tr_key("ui.diary.page_counter", {"cur": page_num, "total": total})
 	diary_prev_btn.text = Localization.tr_key("ui.diary.prev")
@@ -155,6 +206,14 @@ func _refresh_diary() -> void:
 	diary_close_btn.text = Localization.tr_key("ui.diary.close")
 	diary_prev_btn.disabled = _diary_page <= 0
 	diary_next_btn.disabled = _diary_page >= total - 1
+	if sketch_canvas:
+		sketch_canvas.page_index = _diary_page
+	page_stamp.text = PAGE_STAMPS[clampi(_diary_page, 0, PAGE_STAMPS.size() - 1)]
+	left_caption.text = "%s  ·  %d / %d" % [Localization.tr_key("ui.diary.title"), page_num, total]
+	for i in _tab_buttons.size():
+		var tb := _tab_buttons[i]
+		tb.disabled = (i >= total)
+		tb.modulate = Color(1.0, 0.85, 0.55, 1.0) if i == _diary_page else Color(1.0, 1.0, 1.0, 0.82 if i < total else 0.35)
 
 func _update_status() -> void:
 	var parts: PackedStringArray = PackedStringArray()

@@ -9,10 +9,11 @@
 ## Third-Party Assets (CC0 / OFL / MIT)
 | Asset / Pack | Author | License | Source | Used In | Notes |
 |---|---|---|---|---|---|
-| Modular Japanese Kit (19 GLBs) | Original (Blender 5.3.1, `tools/blender/build_modular_kit.py`) | Original | In-house | Ch. 1–5 | Joined meshes, fictional signage, zero real trademarks |
+| Modular Japanese Kit (19 GLBs) | Original (Blender 5.3.1, `tools/blender/build_modular_kit.py`) | Original | In-house | Ch. 1–5 + Menu Diorama | Joined meshes, fictional signage, zero real trademarks |
+| PBR Textures (`asphalt_02`, `cobblestone_01`, `gravel_concrete`, `wood_planks`, `dark_wooden_planks`, `grey_plaster`, `brushed_concrete`, `coast_sand_01`, `grass_ground`, `grey_roof_tiles`, `bark_brown_01`, `metal_plate`, `corrugated_iron`, `forest_ground_04` — 1K Diffuse/nor_gl/Rough) | Poly Haven Contributors | **CC0 1.0 (Public Domain)** | https://polyhaven.com/textures (`tools/download_polyhaven_pbr.py`) | Ch. 1–5 + Menu Diorama | Stored locally in `assets/textures/pbr_cc0/`; wet asphalt & fallbacks generated procedurally in `assets/textures/pbr/` |
 | Display / Diary Font — `Shippori Mincho` (Medium & Bold) | FONTDASU / Fontworks | SIL OFL 1.1 (`assets/fonts/ShipporiMincho-OFL.txt`) | Google Fonts | Titles / Diary / Chapter HUD | Bundled locally with license |
 | Body / HUD / Subtitle Font — `Noto Sans` (Variable) | Google | SIL OFL 1.1 (`assets/fonts/NotoSans-OFL.txt`) | Google Fonts | Buttons / HUD / Subtitles | Full ES accents & EN support, bundled locally |
-| Coastal Audio Suite (5 buses, 3-variant footsteps, ambience & piano motif) | Original procedural synthesis (`src/core/audio_manager.gd`) | Original | In-house | Ch. 1–5 | Zero external dependencies; ready for CC0 WAV/OGG drop-in |
+| Coastal Foley & Audio Suite (5 buses, 6 surfaces × 4 filtered Foley footsteps = 24 WAVs, paper/heartbeat/telegraph, ambience & piano motif) | Original procedural multi-band Foley (`tools/generate_foley_audio.py` + `src/core/audio_manager.gd`) | Original | In-house | Ch. 1–5 | Dedicated polyphonic voice pools; ready for optional external CC0 WAV/OGG drop-in |
 
 ## Steamworks Section 3 — AI Content Disclosure
 - **Development-time code/docs assistance:** Internal only (not player-facing; not required for disclosure under Steam rules, documented here for transparency).

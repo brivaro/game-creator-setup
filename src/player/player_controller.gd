@@ -18,6 +18,11 @@ var _exhausted: bool = false
 var _focused_interactable: Interactable
 var _frozen: bool = false
 var _scripted_move: Vector2 = Vector2.ZERO
+var _riding_train: bool = false
+
+func set_riding_train(riding: bool) -> void:
+	_riding_train = riding
+	velocity = Vector3.ZERO
 
 func _ready() -> void:
 	collision_layer = 2
@@ -40,7 +45,10 @@ func set_scripted_move(dir: Vector2) -> void:
 	_scripted_move = dir
 
 func teleport_to(pos: Vector3, yaw_deg: float = 0.0) -> void:
-	global_position = pos
+	if _riding_train:
+		position = pos
+	else:
+		global_position = pos
 	_yaw = deg_to_rad(yaw_deg)
 	_pitch = 0.0
 	rotation.y = _yaw
@@ -151,17 +159,30 @@ func _physics_process(delta: float) -> void:
 	if on_stairs:
 		max_speed *= Tuning.stair_speed_mult
 
-	var target_vel := wish_dir * max_speed
-	var rate: float = Tuning.accel_rate if wish_dir.length_squared() > 0.01 else Tuning.decel_rate
-	velocity.x = move_toward(velocity.x, target_vel.x, rate * delta * max_speed)
-	velocity.z = move_toward(velocity.z, target_vel.z, rate * delta * max_speed)
+	if _riding_train:
+		# Move smoothly in TrainRig LOCAL space: player, floor, ceiling, walls & seats are ONE rigid whole!
+		var local_basis := Basis(Vector3.UP, _yaw)
+		var local_wish := (local_basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+		var local_target := local_wish * max_speed
+		var local_rate: float = Tuning.accel_rate if local_wish.length_squared() > 0.01 else Tuning.decel_rate
+		velocity.x = move_toward(velocity.x, local_target.x, local_rate * delta * max_speed)
+		velocity.z = move_toward(velocity.z, local_target.z, local_rate * delta * max_speed)
+		velocity.y = 0.0
+		position.x = clampf(position.x + velocity.x * delta, -0.74, 0.74)
+		position.z = clampf(position.z + velocity.z * delta, -7.25, 7.25)
+		position.y = 0.0
+	else:
+		var target_vel := wish_dir * max_speed
+		var rate: float = Tuning.accel_rate if wish_dir.length_squared() > 0.01 else Tuning.decel_rate
+		velocity.x = move_toward(velocity.x, target_vel.x, rate * delta * max_speed)
+		velocity.z = move_toward(velocity.z, target_vel.z, rate * delta * max_speed)
 
-	if not is_on_floor():
-		velocity.y -= Tuning.gravity_mps2 * delta
-	elif velocity.y < 0.0:
-		velocity.y = -0.1
+		if not is_on_floor():
+			velocity.y -= Tuning.gravity_mps2 * delta
+		elif velocity.y < 0.0:
+			velocity.y = -0.1
 
-	move_and_slide()
+		move_and_slide()
 
 	var lean_input: float = _lean_toggle_state
 	if GameState.hold_lean:
@@ -169,8 +190,12 @@ func _physics_process(delta: float) -> void:
 	var focus_pressed: bool = Input.is_action_pressed("focus_zoom")
 	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
 
+	if _riding_train:
+		surface = &"madera_hueca"
+		on_stairs = false
+	var grounded_now: bool = true if _riding_train else is_on_floor()
 	if camera_rig:
-		camera_rig.update_rig(delta, horiz_speed, is_on_floor(), _crouched, sprinting, on_stairs, lean_input, focus_pressed, surface)
+		camera_rig.update_rig(delta, horiz_speed, grounded_now, _crouched, sprinting, on_stairs, lean_input, focus_pressed, surface)
 	EventBus.lean_changed.emit(lean_input)
 	EventBus.focus_changed.emit(focus_pressed)
 

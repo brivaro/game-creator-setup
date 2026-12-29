@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://src/ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://src/ui/diary_sketch.gd" id="2_sketch"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -131,48 +132,114 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -310.0
-offset_top = -200.0
-offset_right = 310.0
-offset_bottom = 200.0
+offset_left = -450.0
+offset_top = -275.0
+offset_right = 450.0
+offset_bottom = 275.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"DiaryPanel"
 
-[node name="VBox" type="VBoxContainer" parent="Root/DiaryPanel"]
+[node name="BookOuter" type="VBoxContainer" parent="Root/DiaryPanel"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 14
 
-[node name="DiaryTitle" type="Label" parent="Root/DiaryPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.16, 0.12, 0.08, 1)
-theme_override_font_size_override/font_size = 24
-
-[node name="DiaryBody" type="Label" parent="Root/DiaryPanel/VBox"]
+[node name="Spread" type="HBoxContainer" parent="Root/DiaryPanel/BookOuter"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.2, 0.16, 0.11, 1)
-autowrap_mode = 2
+theme_override_constants/separation = 0
 
-[node name="NavRow" type="HBoxContainer" parent="Root/DiaryPanel/VBox"]
+[node name="LeftPage" type="MarginContainer" parent="Root/DiaryPanel/BookOuter/Spread"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 12
+
+[node name="LeftCol" type="VBoxContainer" parent="Root/DiaryPanel/BookOuter/Spread/LeftPage"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="PrevBtn" type="Button" parent="Root/DiaryPanel/VBox/NavRow"]
+[node name="DiaryTitle" type="Label" parent="Root/DiaryPanel/BookOuter/Spread/LeftPage/LeftCol"]
 layout_mode = 2
-text = "Anterior"
+theme_override_colors/font_color = Color(0.18, 0.12, 0.08, 1)
+theme_override_font_size_override/font_size = 24
+autowrap_mode = 2
 
-[node name="PageCounter" type="Label" parent="Root/DiaryPanel/VBox/NavRow"]
+[node name="SketchCanvas" type="Control" parent="Root/DiaryPanel/BookOuter/Spread/LeftPage/LeftCol"]
+custom_minimum_size = Vector2(0, 248)
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.28, 0.22, 0.16, 1)
+size_flags_vertical = 3
+script = ExtResource("2_sketch")
+
+[node name="LeftCaption" type="Label" parent="Root/DiaryPanel/BookOuter/Spread/LeftPage/LeftCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.24, 0.16, 0.92)
+theme_override_font_size_override/font_size = 14
+text = "Archivo personal — Línea Shiokaze"
 horizontal_alignment = 1
 
-[node name="NextBtn" type="Button" parent="Root/DiaryPanel/VBox/NavRow"]
+[node name="SpineCrease" type="ColorRect" parent="Root/DiaryPanel/BookOuter/Spread"]
+custom_minimum_size = Vector2(20, 0)
 layout_mode = 2
-text = "Siguiente"
+color = Color(0.32, 0.22, 0.13, 0.28)
 
-[node name="CloseBtn" type="Button" parent="Root/DiaryPanel/VBox/NavRow"]
+[node name="RightPage" type="MarginContainer" parent="Root/DiaryPanel/BookOuter/Spread"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
+
+[node name="RightCol" type="VBoxContainer" parent="Root/DiaryPanel/BookOuter/Spread/RightPage"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PageStamp" type="Label" parent="Root/DiaryPanel/BookOuter/Spread/RightPage/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.22, 0.16, 0.88)
+theme_override_font_size_override/font_size = 12
+text = "CH.01  ·  SHIOKAZE"
+horizontal_alignment = 2
+
+[node name="InkRule" type="ColorRect" parent="Root/DiaryPanel/BookOuter/Spread/RightPage/RightCol"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.45, 0.30, 0.18, 0.48)
+
+[node name="DiaryBody" type="Label" parent="Root/DiaryPanel/BookOuter/Spread/RightPage/RightCol"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.18, 0.13, 0.09, 1)
+theme_override_font_size_override/font_size = 18
+autowrap_mode = 2
+
+[node name="TabsRow" type="HBoxContainer" parent="Root/DiaryPanel/BookOuter/Spread/RightPage/RightCol"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="NavRow" type="HBoxContainer" parent="Root/DiaryPanel/BookOuter"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PrevBtn" type="Button" parent="Root/DiaryPanel/BookOuter/NavRow"]
+layout_mode = 2
+text = "← Anterior"
+
+[node name="PageCounter" type="Label" parent="Root/DiaryPanel/BookOuter/NavRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.28, 0.20, 0.14, 1)
+horizontal_alignment = 1
+
+[node name="NextBtn" type="Button" parent="Root/DiaryPanel/BookOuter/NavRow"]
+layout_mode = 2
+text = "Siguiente →"
+
+[node name="CloseBtn" type="Button" parent="Root/DiaryPanel/BookOuter/NavRow"]
 layout_mode = 2
 text = "Cerrar"
 

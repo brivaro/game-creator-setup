@@ -74,6 +74,8 @@ vo.ch4.lanterns_done,Los tres faroles de piedra marcan el sendero hacia el mar.,
 vo.ch5.tracks,Las vías se pierden bajo el agua. Escucha... viene el último tren.,The tracks disappear beneath the water. Listen... the last train is coming.
 vo.ch5.dawn,Al fin entiendo la última página. No pedía que la buscara... solo que viera el amanecer aquí.,I finally understand the last page. They didn't ask me to search... only to see the dawn here.
 vo.caught,Me encontró... vuelvo al último resguardo.,It found me... back to the last safe spot.
+vo.hit_by_train,¡El tren...! Todo se vuelve negro.,The train...! Everything goes black.
+vo.ch1.arrived,Estación de Umishima. Ya podemos bajar por la puerta delantera.,Umishima Station. We can step off through the front door.
 clue.coin_found,Ficha ferroviaria recogida (Línea Shiokaze).,Railway token collected (Shiokaze Line).
 clue.vending_opened,Expendedora desbloqueada: tienes la llave de la escalera.,Vending machine unlocked: obtained the staircase key.
 clue.furin_progress,Campanas furin resonando ({cur}/3).,Furin chimes resonating ({cur}/3).

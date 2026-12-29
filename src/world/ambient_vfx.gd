@@ -1,8 +1,8 @@
 class_name AmbientVFX
 extends Node3D
 ## Chapter-appropriate atmospheric particles & practical fluorescent flicker:
-## - Midday/Dusk (Ch.1-3): warm sunlit dust/pollen motes.
-## - Night (Ch.4-5): drifting cool fireflies & low sea mist.
+## - Midday/Dusk (Ch.1-3): warm sunlit dust/pollen motes across the coastal route.
+## - Night (Ch.4-5): drifting warm fireflies across the cedar sanctuary & shoreline.
 ## - Ch.5 platform fluorescent tube subtle electrical flicker.
 
 var _day_motes: GPUParticles3D
@@ -14,19 +14,19 @@ var _base_fluo_energy: float = 2.4
 func _ready() -> void:
 	_day_motes = _make_particles(
 		"SunlitMotes",
-		Vector3(0.0, 3.0, -14.0),
-		Vector3(18.0, 3.5, 42.0),
-		48,
-		Color(1.0, 0.94, 0.74, 0.55),
+		Vector3(0.0, 3.6, -24.0),
+		Vector3(24.0, 4.5, 68.0),
+		72,
+		Color(1.0, 0.94, 0.74, 0.52),
 		0.055,
-		Vector3(0.25, -0.05, 0.12)
+		Vector3(0.24, -0.04, 0.10)
 	)
 	_night_fireflies = _make_particles(
 		"NightFireflies",
-		Vector3(0.0, 5.4, -76.0),
-		Vector3(15.0, 2.2, 32.0),
-		36,
-		Color(0.95, 0.88, 0.42, 0.92),
+		Vector3(0.0, 6.2, -138.0),
+		Vector3(20.0, 3.2, 42.0),
+		56,
+		Color(0.95, 0.90, 0.44, 0.92),
 		0.07,
 		Vector3(0.0, 0.08, 0.0)
 	)

@@ -1,10 +1,18 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1_mm"]
-[ext_resource type="Shader" path="res://assets/shaders/menu_coastal.gdshader" id="2_sky"]
+[ext_resource type="Script" path="res://src/world/menu_diorama.gd" id="2_diorama"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_menu"]
-shader = ExtResource("2_sky")
+[sub_resource type="Gradient" id="Gradient_scrim"]
+offsets = PackedFloat32Array(0, 0.45, 0.85, 1)
+colors = PackedColorArray(0.01, 0.14, 0.28, 0.68, 0.01, 0.14, 0.28, 0.36, 0.01, 0.14, 0.28, 0.06, 0.01, 0.14, 0.28, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_scrim"]
+gradient = SubResource("Gradient_scrim")
+width = 256
+height = 8
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -15,81 +23,130 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_mm")
 
-[node name="Backdrop" type="ColorRect" parent="."]
-material = SubResource("ShaderMaterial_menu")
+[node name="LiveViewport" type="SubViewportContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+stretch = true
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
 
-[node name="HorizonGlow" type="ColorRect" parent="."]
-visible = false
+[node name="SubViewport" type="SubViewport" parent="LiveViewport"]
+handle_input_locally = false
+render_target_update_mode = 4
+own_world_3d = true
+msaa_3d = 2
+
+[node name="MenuDiorama" type="Node3D" parent="LiveViewport/SubViewport"]
+script = ExtResource("2_diorama")
+
+[node name="LeftScrim" type="TextureRect" parent="."]
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 15
+anchor_right = 0.56
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_scrim")
+expand_mode = 1
+
+[node name="MenuCard" type="MarginContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 72
+theme_override_constants/margin_top = 64
+theme_override_constants/margin_right = 72
+theme_override_constants/margin_bottom = 52
+
+[node name="Layout" type="VBoxContainer" parent="MenuCard"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 1
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="EyebrowLabel" type="Label" parent="MenuCard/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.91, 0.68, 0.96)
+theme_override_font_size_override/font_size = 13
+text = "LINEA SHIOKAZE  ·  UMISHIMA"
+
+[node name="TitleLabel" type="Label" parent="MenuCard/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_size_override/font_size = 76
+text = "Summer Tide"
+
+[node name="AccentRule" type="ColorRect" parent="MenuCard/Layout"]
+custom_minimum_size = Vector2(220, 3)
+layout_mode = 2
+size_flags_horizontal = 0
+color = Color(0.98, 0.78, 0.34, 0.96)
+
+[node name="SubtitleLabel" type="Label" parent="MenuCard/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.99, 1, 0.95)
+theme_override_font_size_override/font_size = 20
+text = "Un misterio costero antes del último tren"
+
+[node name="Spacer" type="Control" parent="MenuCard/Layout"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+
+[node name="ButtonsCol" type="VBoxContainer" parent="MenuCard/Layout"]
+custom_minimum_size = Vector2(290, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 10
+
+[node name="ContinueButton" type="Button" parent="MenuCard/Layout/ButtonsCol"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+text = "Continuar"
+
+[node name="NewGameButton" type="Button" parent="MenuCard/Layout/ButtonsCol"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+text = "Nueva partida"
+
+[node name="SettingsButton" type="Button" parent="MenuCard/Layout/ButtonsCol"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+text = "Ajustes"
+
+[node name="QuitButton" type="Button" parent="MenuCard/Layout/ButtonsCol"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 0
+text = "Salir"
+
+[node name="VersionBadge" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -320.0
-grow_horizontal = 2
+offset_left = -220.0
+offset_top = -42.0
+offset_right = -28.0
+offset_bottom = -16.0
+grow_horizontal = 0
 grow_vertical = 0
-mouse_filter = 2
-color = Color(0.11, 0.36, 0.56, 0.55)
-
-[node name="MenuCard" type="CenterContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" type="PanelContainer" parent="MenuCard"]
-custom_minimum_size = Vector2(460, 0)
-layout_mode = 2
-
-[node name="VBox" type="VBoxContainer" parent="MenuCard/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="TitleLabel" type="Label" parent="MenuCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_size_override/font_size = 34
-text = "Proyecto Marea de Verano"
-horizontal_alignment = 1
-
-[node name="SubtitleLabel" type="Label" parent="MenuCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.78, 0.68, 1)
-text = "Un misterio costero antes del último tren"
-horizontal_alignment = 1
-
-[node name="Spacer" type="Control" parent="MenuCard/Panel/VBox"]
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-
-[node name="ContinueButton" type="Button" parent="MenuCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Continuar"
-
-[node name="NewGameButton" type="Button" parent="MenuCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Nueva partida"
-
-[node name="SettingsButton" type="Button" parent="MenuCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Ajustes"
-
-[node name="QuitButton" type="Button" parent="MenuCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Salir"
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 0.85)
+theme_override_font_size_override/font_size = 13
+text = "v0.9  ·  Summer Tide"
+horizontal_alignment = 2

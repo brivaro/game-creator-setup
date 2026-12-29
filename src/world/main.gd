@@ -83,6 +83,17 @@ func _on_chapter_teleport(chapter_index: int) -> void:
 	var tod_id: String = str(info.get("tod", "midday"))
 	GameState.is_hidden = false
 	EventBus.hide_state_changed.emit(false)
+	if chapter_index == 1 and chapter_builder.train_rig:
+		chapter_builder.train_rig.reset_ride()
+		if player.get_parent() != chapter_builder.train_rig:
+			player.reparent(chapter_builder.train_rig, false)
+		player.set_riding_train(true)
+		# Local inside carriage: aisle center near rear, facing forward (-Z) toward Umishima Station!
+		spawn_pos = Vector3(0.0, 0.0, 6.0)
+	else:
+		if player.get_parent() != self:
+			player.reparent(self, false)
+		player.set_riding_train(false)
 	player.teleport_to(spawn_pos, spawn_yaw)
 	GameState.current_chapter = chapter_index
 	chapter_builder.set_visible_for_chapter(chapter_index)
