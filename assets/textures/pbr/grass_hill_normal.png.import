@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7y84raki3xr3"
-path="res://.godot/imported/grass_hill_normal.png-2b09013a8bf9a507a80d07563a1841fa.ctex"
+path.bptc="res://.godot/imported/grass_hill_normal.png-2b09013a8bf9a507a80d07563a1841fa.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/grass_hill_normal.png"
-dest_files=["res://.godot/imported/grass_hill_normal.png-2b09013a8bf9a507a80d07563a1841fa.ctex"]
+dest_files=["res://.godot/imported/grass_hill_normal.png-2b09013a8bf9a507a80d07563a1841fa.bptc.ctex"]
 
 [params]
 

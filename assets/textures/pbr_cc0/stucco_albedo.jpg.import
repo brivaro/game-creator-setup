@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://by3ma8wlaj8y0"
-path="res://.godot/imported/stucco_albedo.jpg-6b905941487884b76cb6624853d78de1.ctex"
+path.bptc="res://.godot/imported/stucco_albedo.jpg-6b905941487884b76cb6624853d78de1.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/stucco_albedo.jpg"
-dest_files=["res://.godot/imported/stucco_albedo.jpg-6b905941487884b76cb6624853d78de1.ctex"]
+dest_files=["res://.godot/imported/stucco_albedo.jpg-6b905941487884b76cb6624853d78de1.bptc.ctex"]
 
 [params]
 

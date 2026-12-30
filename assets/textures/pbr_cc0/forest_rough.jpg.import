@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://kmbjh8omvc1n"
-path="res://.godot/imported/forest_rough.jpg-a3055e5339cebe80a3639c465d943506.ctex"
+path.bptc="res://.godot/imported/forest_rough.jpg-a3055e5339cebe80a3639c465d943506.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/forest_rough.jpg"
-dest_files=["res://.godot/imported/forest_rough.jpg-a3055e5339cebe80a3639c465d943506.ctex"]
+dest_files=["res://.godot/imported/forest_rough.jpg-a3055e5339cebe80a3639c465d943506.bptc.ctex"]
 
 [params]
 

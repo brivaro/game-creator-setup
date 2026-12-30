@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6hgggwx653x8"
-path="res://.godot/imported/gravel_rough.jpg-67ec2b8eac2db3c0f77724fadb893611.ctex"
+path.bptc="res://.godot/imported/gravel_rough.jpg-67ec2b8eac2db3c0f77724fadb893611.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/gravel_rough.jpg"
-dest_files=["res://.godot/imported/gravel_rough.jpg-67ec2b8eac2db3c0f77724fadb893611.ctex"]
+dest_files=["res://.godot/imported/gravel_rough.jpg-67ec2b8eac2db3c0f77724fadb893611.bptc.ctex"]
 
 [params]
 

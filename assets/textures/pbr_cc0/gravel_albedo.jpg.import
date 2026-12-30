@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b75amk553mnky"
-path="res://.godot/imported/gravel_albedo.jpg-6cd78053224b0557428beb8985356e61.ctex"
+path.bptc="res://.godot/imported/gravel_albedo.jpg-6cd78053224b0557428beb8985356e61.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/gravel_albedo.jpg"
-dest_files=["res://.godot/imported/gravel_albedo.jpg-6cd78053224b0557428beb8985356e61.ctex"]
+dest_files=["res://.godot/imported/gravel_albedo.jpg-6cd78053224b0557428beb8985356e61.bptc.ctex"]
 
 [params]
 

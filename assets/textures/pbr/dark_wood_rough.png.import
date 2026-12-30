@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dplld8h6rrcph"
-path="res://.godot/imported/dark_wood_rough.png-8d92e87b344f0286b33c670502821fc6.ctex"
+path.bptc="res://.godot/imported/dark_wood_rough.png-8d92e87b344f0286b33c670502821fc6.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/dark_wood_rough.png"
-dest_files=["res://.godot/imported/dark_wood_rough.png-8d92e87b344f0286b33c670502821fc6.ctex"]
+dest_files=["res://.godot/imported/dark_wood_rough.png-8d92e87b344f0286b33c670502821fc6.bptc.ctex"]
 
 [params]
 

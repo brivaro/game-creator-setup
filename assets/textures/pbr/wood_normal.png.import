@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4dfit0kg8aue"
-path="res://.godot/imported/wood_normal.png-94087b52e0dfc5cfd7dc2f2259c24ec2.ctex"
+path.bptc="res://.godot/imported/wood_normal.png-94087b52e0dfc5cfd7dc2f2259c24ec2.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/wood_normal.png"
-dest_files=["res://.godot/imported/wood_normal.png-94087b52e0dfc5cfd7dc2f2259c24ec2.ctex"]
+dest_files=["res://.godot/imported/wood_normal.png-94087b52e0dfc5cfd7dc2f2259c24ec2.bptc.ctex"]
 
 [params]
 

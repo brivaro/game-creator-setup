@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvawsxysdik8s"
-path="res://.godot/imported/corrugated_rough.jpg-3f304d4132848c62d968af0aef600f66.ctex"
+path.bptc="res://.godot/imported/corrugated_rough.jpg-3f304d4132848c62d968af0aef600f66.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/corrugated_rough.jpg"
-dest_files=["res://.godot/imported/corrugated_rough.jpg-3f304d4132848c62d968af0aef600f66.ctex"]
+dest_files=["res://.godot/imported/corrugated_rough.jpg-3f304d4132848c62d968af0aef600f66.bptc.ctex"]
 
 [params]
 

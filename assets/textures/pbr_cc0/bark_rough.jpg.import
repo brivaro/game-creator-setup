@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2jrndd35wyy5"
-path="res://.godot/imported/bark_rough.jpg-1ea361845e72ed5fd64349f04cb1717b.ctex"
+path.bptc="res://.godot/imported/bark_rough.jpg-1ea361845e72ed5fd64349f04cb1717b.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/bark_rough.jpg"
-dest_files=["res://.godot/imported/bark_rough.jpg-1ea361845e72ed5fd64349f04cb1717b.ctex"]
+dest_files=["res://.godot/imported/bark_rough.jpg-1ea361845e72ed5fd64349f04cb1717b.bptc.ctex"]
 
 [params]
 

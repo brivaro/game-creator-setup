@@ -631,23 +631,47 @@ diary_next={
 }
 look_left={
 "deadzone": 0.18,
-"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":2,"axis_value":-1.0,"script":null)
-]
+"events": [Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 2,
+"axis_value": -1.0,
+"script": null
+)]
 }
 look_right={
 "deadzone": 0.18,
-"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":2,"axis_value":1.0,"script":null)
-]
+"events": [Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 2,
+"axis_value": 1.0,
+"script": null
+)]
 }
 look_up={
 "deadzone": 0.18,
-"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":3,"axis_value":-1.0,"script":null)
-]
+"events": [Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 3,
+"axis_value": -1.0,
+"script": null
+)]
 }
 look_down={
 "deadzone": 0.18,
-"events": [Object(InputEventJoypadMotion,"resource_local_to_scene":false,"resource_name":"","device":-1,"axis":3,"axis_value":1.0,"script":null)
-]
+"events": [Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 3,
+"axis_value": 1.0,
+"script": null
+)]
 }
 
 [layer_names]
@@ -665,12 +689,10 @@ common/physics_interpolation=true
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+lights_and_shadows/contact_shadow/enabled=true
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 lights_and_shadows/multi_bounce_occlusion/enabled=true
+textures/default_filters/anisotropic_filtering_level=3
 anti_aliasing/quality/msaa_3d=2
 anti_aliasing/quality/screen_space_aa=2
-lights_and_shadows/contact_shadow/enabled=true
-lights_and_shadows/directional_shadow/size=4096
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
-lights_and_shadows/positional_shadow/soft_shadow_filter_quality=2
-textures/default_filters/anisotropic_filtering_level=3
 rendering_device/driver.linux="vulkan"

@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bj7it2h7obk0n"
-path="res://.godot/imported/forest_albedo.jpg-871b0570c68520bd606c553d1038439f.ctex"
+path.bptc="res://.godot/imported/forest_albedo.jpg-871b0570c68520bd606c553d1038439f.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/forest_albedo.jpg"
-dest_files=["res://.godot/imported/forest_albedo.jpg-871b0570c68520bd606c553d1038439f.ctex"]
+dest_files=["res://.godot/imported/forest_albedo.jpg-871b0570c68520bd606c553d1038439f.bptc.ctex"]
 
 [params]
 

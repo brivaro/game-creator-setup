@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bplmwxwcjrxrm"
-path="res://.godot/imported/wet_asphalt_albedo.png-37a00017fcc42d1c8de1383c3c3e9179.ctex"
+path.bptc="res://.godot/imported/wet_asphalt_albedo.png-37a00017fcc42d1c8de1383c3c3e9179.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/wet_asphalt_albedo.png"
-dest_files=["res://.godot/imported/wet_asphalt_albedo.png-37a00017fcc42d1c8de1383c3c3e9179.ctex"]
+dest_files=["res://.godot/imported/wet_asphalt_albedo.png-37a00017fcc42d1c8de1383c3c3e9179.bptc.ctex"]
 
 [params]
 

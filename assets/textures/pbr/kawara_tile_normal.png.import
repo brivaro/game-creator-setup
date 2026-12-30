@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5w1wn2uq0bjb"
-path="res://.godot/imported/kawara_tile_normal.png-2437c1190ef1931a33546e5f79b14af7.ctex"
+path.bptc="res://.godot/imported/kawara_tile_normal.png-2437c1190ef1931a33546e5f79b14af7.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/kawara_tile_normal.png"
-dest_files=["res://.godot/imported/kawara_tile_normal.png-2437c1190ef1931a33546e5f79b14af7.ctex"]
+dest_files=["res://.godot/imported/kawara_tile_normal.png-2437c1190ef1931a33546e5f79b14af7.bptc.ctex"]
 
 [params]
 

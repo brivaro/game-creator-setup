@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfowt7dgmagdr"
-path="res://.godot/imported/asphalt_albedo.jpg-3afd23cd9ec366706b63684b8225153d.ctex"
+path.bptc="res://.godot/imported/asphalt_albedo.jpg-3afd23cd9ec366706b63684b8225153d.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/asphalt_albedo.jpg"
-dest_files=["res://.godot/imported/asphalt_albedo.jpg-3afd23cd9ec366706b63684b8225153d.ctex"]
+dest_files=["res://.godot/imported/asphalt_albedo.jpg-3afd23cd9ec366706b63684b8225153d.bptc.ctex"]
 
 [params]
 

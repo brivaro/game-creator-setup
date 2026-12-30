@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfx8qwilq5fvl"
-path="res://.godot/imported/asphalt_normal.png-506c1e0357aa12e8bd1a7ee712d0f911.ctex"
+path.bptc="res://.godot/imported/asphalt_normal.png-506c1e0357aa12e8bd1a7ee712d0f911.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/asphalt_normal.png"
-dest_files=["res://.godot/imported/asphalt_normal.png-506c1e0357aa12e8bd1a7ee712d0f911.ctex"]
+dest_files=["res://.godot/imported/asphalt_normal.png-506c1e0357aa12e8bd1a7ee712d0f911.bptc.ctex"]
 
 [params]
 

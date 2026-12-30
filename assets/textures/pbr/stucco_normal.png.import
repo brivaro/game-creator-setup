@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://72m4jlcw2ki7"
-path="res://.godot/imported/stucco_normal.png-115a557a759ab63a20666258f6d39fc7.ctex"
+path.bptc="res://.godot/imported/stucco_normal.png-115a557a759ab63a20666258f6d39fc7.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/stucco_normal.png"
-dest_files=["res://.godot/imported/stucco_normal.png-115a557a759ab63a20666258f6d39fc7.ctex"]
+dest_files=["res://.godot/imported/stucco_normal.png-115a557a759ab63a20666258f6d39fc7.bptc.ctex"]
 
 [params]
 

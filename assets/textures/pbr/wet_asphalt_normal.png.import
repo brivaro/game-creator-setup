@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7qx6ik8nx8w3"
-path="res://.godot/imported/wet_asphalt_normal.png-996ed2b0074da688424c6bc6f423f9af.ctex"
+path.bptc="res://.godot/imported/wet_asphalt_normal.png-996ed2b0074da688424c6bc6f423f9af.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/wet_asphalt_normal.png"
-dest_files=["res://.godot/imported/wet_asphalt_normal.png-996ed2b0074da688424c6bc6f423f9af.ctex"]
+dest_files=["res://.godot/imported/wet_asphalt_normal.png-996ed2b0074da688424c6bc6f423f9af.bptc.ctex"]
 
 [params]
 

@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bc3754ee7scvg"
-path="res://.godot/imported/dark_wood_albedo.jpg-3ff1a62a545d5dce4a11b51a27cafcd2.ctex"
+path.bptc="res://.godot/imported/dark_wood_albedo.jpg-3ff1a62a545d5dce4a11b51a27cafcd2.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/dark_wood_albedo.jpg"
-dest_files=["res://.godot/imported/dark_wood_albedo.jpg-3ff1a62a545d5dce4a11b51a27cafcd2.ctex"]
+dest_files=["res://.godot/imported/dark_wood_albedo.jpg-3ff1a62a545d5dce4a11b51a27cafcd2.bptc.ctex"]
 
 [params]
 

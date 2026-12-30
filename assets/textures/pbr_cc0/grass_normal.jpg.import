@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mlp728taau6e"
-path="res://.godot/imported/grass_normal.jpg-8bde535d6c35cd2aa610efa41f67e665.ctex"
+path.bptc="res://.godot/imported/grass_normal.jpg-8bde535d6c35cd2aa610efa41f67e665.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/grass_normal.jpg"
-dest_files=["res://.godot/imported/grass_normal.jpg-8bde535d6c35cd2aa610efa41f67e665.ctex"]
+dest_files=["res://.godot/imported/grass_normal.jpg-8bde535d6c35cd2aa610efa41f67e665.bptc.ctex"]
 
 [params]
 

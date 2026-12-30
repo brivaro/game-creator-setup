@@ -3,98 +3,132 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://c41hlxihcpob7"
+path="res://.godot/imported/train_car.glb-b1da0c59756a5392bdf23dff5b9fcc82.scn"
 
 [deps]
 
 source_file="res://assets/world/models/train_car.glb"
+dest_files=["res://.godot/imported/train_car.glb-b1da0c59756a5392bdf23dff5b9fcc82.scn"]
 
 [params]
 
 nodes/root_type=""
 nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
 meshes/generate_lods=true
 meshes/create_shadow_meshes=true
 meshes/light_baking=0
+meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=true
+skins/use_named_skins=true
 animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
 import_script/path=""
 materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
 _subresources={
 "materials": {
-"wood_floor": {
+"dark": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/wood_floor.tres"
-},
-"steel": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/steel.tres"
-},
-"paint_cream": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/paint_cream.tres"
+"use_external/fallback_path": "res://assets/materials/dark.tres",
+"use_external/path": "res://assets/materials/dark.tres"
 },
 "glass": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/glass.tres",
 "use_external/path": "res://assets/materials/glass.tres"
+},
+"glow_red": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/glow_red.tres",
+"use_external/path": "res://assets/materials/glow_red.tres"
+},
+"glow_warm": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/glow_warm.tres",
+"use_external/path": "res://assets/materials/glow_warm.tres"
+},
+"paint_black": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_black.tres",
+"use_external/path": "res://assets/materials/paint_black.tres"
+},
+"paint_cream": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_cream.tres",
+"use_external/path": "res://assets/materials/paint_cream.tres"
 },
 "paint_green": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_green.tres",
 "use_external/path": "res://assets/materials/paint_green.tres"
 },
 "paint_yellow": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_yellow.tres",
 "use_external/path": "res://assets/materials/paint_yellow.tres"
-},
-"velvet": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/velvet.tres"
-},
-"steel_dark": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/steel_dark.tres"
-},
-"wood": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/wood.tres"
-},
-"paint_black": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/paint_black.tres"
-},
-"steel_white": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/steel_white.tres"
-},
-"glow_warm": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/glow_warm.tres"
-},
-"wood_dark": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/wood_dark.tres"
-},
-"dark": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/dark.tres"
-},
-"glow_red": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/glow_red.tres"
 },
 "rail": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/rail.tres",
 "use_external/path": "res://assets/materials/rail.tres"
 },
 "shaft": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/shaft.tres",
 "use_external/path": "res://assets/materials/shaft.tres"
+},
+"steel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/steel.tres",
+"use_external/path": "res://assets/materials/steel.tres"
+},
+"steel_dark": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/steel_dark.tres",
+"use_external/path": "res://assets/materials/steel_dark.tres"
+},
+"steel_white": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/steel_white.tres",
+"use_external/path": "res://assets/materials/steel_white.tres"
+},
+"velvet": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/velvet.tres",
+"use_external/path": "res://assets/materials/velvet.tres"
+},
+"wood": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/wood.tres",
+"use_external/path": "res://assets/materials/wood.tres"
+},
+"wood_dark": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/wood_dark.tres",
+"use_external/path": "res://assets/materials/wood_dark.tres"
+},
+"wood_floor": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/wood_floor.tres",
+"use_external/path": "res://assets/materials/wood_floor.tres"
 }
 }
 }
 gltf/naming_version=2
 gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

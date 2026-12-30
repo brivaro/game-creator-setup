@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://1alsqyuj31ue"
-path="res://.godot/imported/metal_rough.png-9bccae2042bf7a3bd801ba8d253848ec.ctex"
+path.bptc="res://.godot/imported/metal_rough.png-9bccae2042bf7a3bd801ba8d253848ec.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr/metal_rough.png"
-dest_files=["res://.godot/imported/metal_rough.png-9bccae2042bf7a3bd801ba8d253848ec.ctex"]
+dest_files=["res://.godot/imported/metal_rough.png-9bccae2042bf7a3bd801ba8d253848ec.bptc.ctex"]
 
 [params]
 

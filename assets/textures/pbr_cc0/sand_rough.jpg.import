@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://biv54g26d7y0h"
-path="res://.godot/imported/sand_rough.jpg-bc9d5715d45e707df099a98135175e91.ctex"
+path.bptc="res://.godot/imported/sand_rough.jpg-bc9d5715d45e707df099a98135175e91.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/textures/pbr_cc0/sand_rough.jpg"
-dest_files=["res://.godot/imported/sand_rough.jpg-bc9d5715d45e707df099a98135175e91.ctex"]
+dest_files=["res://.godot/imported/sand_rough.jpg-bc9d5715d45e707df099a98135175e91.bptc.ctex"]
 
 [params]
 
