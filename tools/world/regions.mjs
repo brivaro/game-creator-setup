@@ -23,9 +23,58 @@ function ribbon(k, p) {
 }
 // Límite del recorrido: muro de colisión a dl/dr metros del eje. Siempre coincide con algo visible (valla, agua, seto, muro).
 export const BOUNDS = [], MIRRORS = [];
-function bound(k, pts, dl, dr, h = 3, gaps = []) {
+// Calzada y acequia tienen curvas distintas. Las colisiones y los postes comparten el mismo borde.
+const irrigation = spline(CANAL.map(([x, , z]) => [x, 2.5, z]), 1.6);
+const channelDistance = (x, z) => {
+  let best = Infinity;
+  for (let i = 1; i < irrigation.length; i++) {
+    const [a, , b] = irrigation[i - 1], dx = irrigation[i][0] - a, dz = irrigation[i][2] - b;
+    const t = clamp(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz));
+    best = Math.min(best, Math.hypot(x - a - t * dx, z - b - t * dz));
+  }
+  return best;
+};
+// Misma triangulación que el terreno cercano. La malla de la orilla tapa el lecho excavado.
+function postGround(x, z, d) {
+  const a = 2 * Math.floor(x / 2), b = 2 * Math.floor(z / 2), u = (x - a) / 2, v = (z - b) / 2;
+  const h00 = H(a, b), h10 = H(a + 2, b), h01 = H(a, b + 2), h11 = H(a + 2, b + 2);
+  const ground = ((a + b) / 2 & 1)
+    ? (u + v <= 1 ? h00 * (1 - u - v) + h10 * u + h01 * v : h11 * (u + v - 1) + h10 * (1 - v) + h01 * (1 - u))
+    : h00 * (1 - Math.max(u, v)) + h11 * Math.min(u, v) + h10 * Math.max(u - v, 0) + h01 * Math.max(v - u, 0);
+  const bank = lerp(2.72, sample(x, z, true).h + 0.015, smooth(0.2, 2.6, d - 1.4));
+  return d < 5.4 ? Math.max(ground, bank) : ground;
+}
+export const FIELD_POSTS = [];
+function fieldEdge(k, points, route, side) {
+  let prev = null;
+  for (let i = 0; i < points.length; i++) {
+    const [x, , z] = points[i], s = route[i * 2][3], d = channelDistance(x, z);
+    if (s > L.s('cruce') - 19 || d < 1.16 || (side > 0 && Math.abs(s - 226) < 2.2)) { prev = null; continue; }
+    const y = postGround(x, z, d), top = [x, y + 0.79, z];
+    if (i === 0) {
+      const start = side < 0 ? [-5.5,-4] : [10.2,-13.4];
+      K.guardrail(k, linear([[start[0],postGround(start[0], start[1], 99),start[1]], [x,y,z]], 1.2));
+      wallSeg(k, start, [x,z], 1.7, 4);
+    }
+    FIELD_POSTS.push([x, y, z, d, s, side]);
+    k.cyl('wood_grey', x, y - 0.22, z, 0.065, 0.052, 1.30, 10);
+    k.cyl('rope', x, y + 0.785, z, 0.062, 0.062, 0.056, 9);
+    if (i % 5 === 0) k.cyl('steel_white', x, y + 0.61, z, 0.061, 0.060, 0.085, 10);
+    if (prev && channelDistance((prev[0] + x) / 2, (prev[2] + z) / 2) > 1.12) {
+      const rope = [];
+      for (let j = 0; j <= 6; j++) {
+        const t = j / 6;
+        rope.push([lerp(prev[0], x, t), lerp(prev[1], top[1], t) - 0.48 * t * (1 - t), lerp(prev[2], z, t)]);
+      }
+      k.tube('rope', rope, 0.017, 6);
+    }
+    prev = top;
+  }
+}
+function bound(k, pts, dl, dr, h = 3, gaps = [], edge = null) {
   for (const [sg, f] of [[-1, dl], [1, dr]]) {
     if (f === null) continue; const o = []; for (let i = 0; i < pts.length; i += 2) { const p = pts[i], a = pts[Math.max(0, i - 2)], b = pts[Math.min(pts.length - 1, i + 2)], t = norm([b[0] - a[0], 0, b[2] - a[2]]), d = typeof f === 'function' ? f(p[3]) : f; o.push([p[0] - t[2] * d * sg, p[1], p[2] + t[0] * d * sg]); }
+    if (edge) edge(k, o, pts, sg);
     BOUNDS.push(o); for (let i = 0; i < o.length - 1; i++) { const a = o[i], b = o[i + 1], W = Math.hypot(b[0] - a[0], b[2] - a[2]); if (W > 0.05 && !gaps.some((g) => Math.hypot(g[0] - (a[0] + b[0]) / 2, g[1] - (a[2] + b[2]) / 2) < g[2])) k.at(chain(T((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), RY(Math.atan2(-(b[2] - a[2]), b[0] - a[0]) * 57.2958)), () => k.solid('limite', 0, h / 2 - 1, 0, W + 0.12, h + 2, 0.2)); }
   }
 }
@@ -51,7 +100,10 @@ const bump = (s, a, b, v, base, m = 6) => base + (v - base) * smooth(a - m, a, s
   }
   // Túnel del viaje
   const k = R('via_2'), [z0, z1] = L.TRAIN_TUNNEL; for (const z of [z0, z1]) { const p = tr.find((q) => q[2] <= z), s = z === z0 ? 1 : -1; k.at(chain(T(L.trackX(z), L.trackY(z) - 0.5, z), RY(s > 0 ? 0 : 180)), () => portal(k, 2.35, 4.3)); }
-  { const z = L.SOUTH_PORTAL, k0 = R('via_0'); k0.at(T(L.trackX(z), L.trackY(z) - 0.5, z), () => k0.at(RY(180), () => portal(k0, 2.35, 4.3))); k0.sweep('stone', tr.filter((p) => p[2] >= z - 1).map((p) => [p[0], p[1] - 0.5, p[2]]), arch(2.35, 4.3).reverse()); }
+  { const z = L.SOUTH_PORTAL, k0 = R('via_0'); k0.at(T(L.trackX(z), L.trackY(z) - 0.5, z), () => k0.at(RY(180), () => portal(k0, 2.35, 4.3))); k0.sweep('stone', tr.filter((p) => p[2] >= z - 1).map((p) => [p[0], p[1] - 0.5, p[2]]), arch(2.35, 4.3).reverse());
+    const cover = [[L.trackX(z), L.trackY(z) - 0.5, z], ...tr.filter(p => p[2] > z + 0.2).map(p => [p[0], p[1] - 0.5, p[2]])];
+    k0.sweep('stone', cover, [[-3.85,-1],[-3.85,5.25],[3.85,5.25],[3.85,-1]]);
+  }
   const tq = tr.filter((p) => p[2] <= z0 + 1 && p[2] >= z1 - 1).map((p) => [p[0], p[1] - 0.5, p[2]]); k.sweep('stone', tq, arch(2.35, 4.3).reverse());
   // Valle con aldea que se ve desde el tren, y torii en el mar
   const v = R('via_3'); [[-26, 470, 5], [-34, 500, 8], [-24, 528, 11], [-44, 478, 13], [-50, 520, 16]].forEach(([dx, z, sd]) => on(v, L.trackX(z) + dx, z, 90, () => K.house(v, { seed: sd, noLight: true }))); on(R('via_4'), L.trackX(330) + 42, 330, 90, () => K.torii(R('via_4'), 8.4, 7), -1.3);
@@ -65,7 +117,7 @@ function portal(k, hw, h) { const A = arch(hw, h, 14), W = hw + 2.2, top = h + 1
   const k = R('apeadero'), F = L.FLOOR, B = 3.2, X0 = 10.2, X1 = 17.6, Z0 = -13.4, Z1 = -1, ph = F - B;
   k.box('concrete_old', 20.0, B + ph / 2 - 0.4, -4, 4.7, ph + 0.8, 56, { tess: 1.4, skip: 'd' }); k.solid('metal_estacion', 20.0, F - 0.5, -4, 4.7, 1, 56); k.box('stone_cut', 22.22, F + 0.012, -4, 0.30, 0.03, 56, { skip: 'd' });
   for (let z = -31.4; z < 23.6; z += 0.6) k.box('line_yellow', 21.45, F + 0.012, z, 0.30, 0.024, 0.32, { skip: 'd' });
-  k.box('wood_floor', 13.9, F - 0.55, -7.2, X1 - X0, 1.1, Z1 - Z0, { tess: 1.4, tint: [0.72, 0.68, 0.62] }); k.solid('madera_hueca', 13.9, F - 0.5, -7.2, X1 - X0, 1, Z1 - Z0);
+  k.box('wood_floor', 13.925, F - 0.55, -7.2, X1 - X0 + 0.05, 1.1, Z1 - Z0, { tess: 1.4, tint: [0.72, 0.68, 0.62] }); k.solid('madera_hueca', 13.925, F - 0.5, -7.2, X1 - X0 + 0.05, 1, Z1 - Z0);
   const wd = 'wood_dark', st = 'stucco', h = 2.75, win = (a, b) => ({ s0: a, s1: b, y0: F + 0.95, y1: F + 2.05, frame: 'wood_dark', fill: 'glass', cross: 0.5, bars: 3, block: true });
   k.wall([X1, Z1], [X1, Z0], F, F + h, 0.14, wd, st, [win(0.6, 2.9), { s0: 3.9, s1: 6.1, y0: F, y1: F + 2.15, frame: 'wood', door: true }, win(6.8, 8.4), win(9.0, 11.8)]);
   k.wall([X0, Z0], [X0, Z1], F, F + h, 0.14, wd, st, [win(0.7, 3.3), { s0: 6.3, s1: 8.5, y0: F, y1: F + 2.15, frame: 'wood', door: true }, win(9.3, 11.6)]); k.wall([X0, Z1], [X1, Z1], F, F + h, 0.14, wd, st, [win(1.6, 3.4), win(4.2, 6.0)]); k.wall([X1, Z0], [X0, Z0], F, F + h, 0.14, wd, st, [win(2.6, 4.8)]);
@@ -81,7 +133,24 @@ function portal(k, hw, h) { const A = arch(hw, h, 14), W = hw + 2.2, top = h + 1
   for (let i = 0; i < 7; i++) k.at(T(21.2, F + 2.68, -10 + i * 2.6), () => K.furin(k));
   // oficina: mesa, estantes, bastidor de palancas (las palancas son nodos aparte)
   k.bbox('steel_dark', 15.6, F + 0.42, -12.75, 2.2, 0.84, 0.5, 0.02); k.solid('muro', 15.6, F + 0.45, -12.75, 2.2, 0.9, 0.55); k.box('steel', 15.6, F + 0.86, -12.75, 2.1, 0.03, 0.42); k.bbox('wood', 11.4, F + 0.74, -12.6, 1.9, 0.05, 0.8, 0.01); for (const e of [-0.85, 0.85]) k.box('wood', 11.4 + e, F + 0.36, -12.6, 0.06, 0.72, 0.7); k.solid('muro', 11.4, F + 0.4, -12.6, 1.9, 0.8, 0.8); const r = rng(8);
-  for (let s = 0; s < 3; s++) { k.box('wood', 17.35, F + 1.0 + s * 0.42, -10.3, 0.28, 0.03, 1.9); for (let i = 0; i < 11; i++) k.box(r.pick(['paint_blue', 'paint_green', 'paper', 'paint_red', 'wood_dark']), 17.33, F + 1.15 + s * 0.42, -11.1 + i * 0.16, 0.2, r.r(0.2, 0.28), r.r(0.04, 0.10)); } k.lathe('steel_white', 11.9, F + 0.77, -12.5, [[0.09, 0], [0.09, 0.03], [0.02, 0.05], [0.02, 0.30], [0.12, 0.33], [0.10, 0.42], [0.001, 0.43]], 14); k.light(11.9, F + 1.6, -12.0, [1, 0.8, 0.5], 0.8, 4, { always: true });
+  // Archivador bajo la ventana, con dos baldas y lomos apoyados.
+  const shelfX = 17.27, shelfZ = -11.42;
+  k.box('wood_dark', shelfX + 0.17, F + 0.44, shelfZ, 0.03, 0.88, 1.76);
+  for (const end of [-1, 1]) k.box('wood_dark', shelfX, F + 0.44, shelfZ + end * 0.86, 0.31, 0.88, 0.04);
+  k.solid('muro', shelfX, F + 0.44, shelfZ, 0.35, 0.88, 1.76);
+  for (let s = 0; s < 3; s++) {
+    const level = F + 0.08 + s * 0.39;
+    k.box('wood', shelfX, level, shelfZ, 0.31, 0.04, 1.68);
+    if (s === 2) break;
+    let z = shelfZ - 0.82;
+    for (let i = 0; i < 17; i++) {
+      const height = r.r(0.23, 0.32), w = r.r(0.045, 0.083);
+      k.box(r.pick(['paint_blue', 'paint_green', 'paper', 'paint_red', 'wood_dark']), shelfX, level + 0.02 + height / 2, z + w / 2, 0.25, height, w);
+      k.box('paper', shelfX - 0.126, level + 0.09, z + w / 2, 0.003, 0.04, w * 0.7);
+      z += w + 0.007;
+    }
+  }
+  k.lathe('steel_white', 11.9, F + 0.77, -12.5, [[0.09, 0], [0.09, 0.03], [0.02, 0.05], [0.02, 0.30], [0.12, 0.33], [0.10, 0.42], [0.001, 0.43]], 14); k.light(11.9, F + 1.6, -12.0, [1, 0.8, 0.5], 0.8, 4, { always: true });
   k.bbox('wood', 13.4, F + 1.55, -8.92, 0.62, 0.84, 0.04, 0.008); D_.stationOffice(k, F); D_.waitingRoom(k, F); k.light(12.0, F + 2.2, -5, [1, 0.90, 0.74], 1.5, 7.5, { always: true }); k.light(16.0, F + 2.2, -4.4, [0.86, 0.94, 1], 1.3, 6.5, { always: true });
   k.at(T(17.0, F, -8.4), () => { const r2 = rng(84); K.pot(k, 0, 0, 0, r2); K.blob(k, 'leaf_dark', 0, 0.75, 0, 0.42, 26, r2, { cs: 0.42, wind: 0.02 }); });
   // Zócalo, objetos perdidos, paragüero, mesa de lectura y lámparas del vestíbulo
@@ -99,10 +168,15 @@ function portal(k, hw, h) { const A = arch(hw, h, 14), W = hw + 2.2, top = h + 1
   // plaza
   { const road = L.PATHS.find((p) => p.id === 'camino').pts.slice(0, 8), C = [3.4, B, -6.6]; // contorno ovalado; se corta recto contra los escalones y no lleva bordillo en la boca del camino
     K.plaza(k, 'asphalt', 'asfalto', C, (a) => { const c = Math.cos(a), s = Math.sin(a), R = 1 / Math.pow(Math.pow(Math.abs(c) / 5.6, 2.6) + Math.pow(Math.abs(s) / 6.6, 2.6), 1 / 2.6); return c > 0.1 ? Math.min(R, (X0 - 2.0 - C[0]) / c) : R; }, (x, z) => x < X0 - 2.12 && road.every((p) => Math.hypot(p[0] - x, p[2] - z) > 2.2), (x, z, end) => { const [d, h] = road.reduce((m, p) => { const e = Math.hypot(p[0] - x, p[2] - z); return e < m[0] ? [e, p[1]] : m; }, [1e9, 0]); return (h + (end ? -0.30 : 0.013) - B) * smooth(2.7, 1.9, d); }); }
-  on(k, 8.7, -11.2, -90, () => D_.vending(k, { seed: 4 }), B); on(k, 8.6, -1.6, -90, () => K.mailbox(k), B); on(k, 8.4, -13.4, -60, () => K.bike(k), B); on(k, 8.3, -14.6, -75, () => K.bike(k), B); on(k, 8.9, 1.6, -90, () => D_.phoneBooth(k), B); K.pole; on(k, -2.5, 3.5, 0, () => K.pole(k, 8, { can: true, lamp: true }), B); on(k, 3.5, 5.4, 160, () => K.signDiamond(k), B);
-  K.guardrail(k, linear([[9.8, B, 4.2], [3, B, 6.6], [-4.5, B, 4.2]], 1.2)); for (const [a, b] of [[[9.8, 4.2], [3, 6.6]], [[3, 6.6], [-4.5, 4.2]], [[-4.5, 4.2], [-5.5, -4]], [[10.2, -13.4], [3.5, -18.5]], [[9.9, -1], [9.8, 4.2]]]) wallSeg(k, a, b, B);
+  on(k, 8.7, -11.2, -90, () => D_.vending(k, { seed: 4 }), B); on(k, 8.6, -1.6, -90, () => K.mailbox(k), B); on(k, 6.45, -12.1, -90, () => K.bike(k), B); on(k, 7.45, -12.1, -90, () => K.bike(k), B); on(k, 8.9, 1.6, -90, () => D_.phoneBooth(k), B); K.pole; on(k, -2.5, 3.5, 0, () => K.pole(k, 8, { can: true, lamp: true }), B); on(k, 3.5, 5.4, 160, () => K.signDiamond(k), B);
+  K.guardrail(k, linear([[9.8, B, 4.2], [3, B, 6.6], [-4.5, B, 4.2]], 1.2)); for (const [a, b] of [[[9.8, 4.2], [3, 6.6]], [[3, 6.6], [-4.5, 4.2]], [[-4.5, 4.2], [-5.5, -4]], [[9.9, -1], [9.8, 4.2]]]) wallSeg(k, a, b, B);
   for (const [z0, z1] of [[Z1 + 0.05, 24.3], [-32, Z0 - 0.05]]) { K.railing(k, linear([[17.75, F, z0], [17.75, F, z1]], 1.5), { mat: 'steel_white', h: 1.05, step: 1.5 }); wallSeg(k, [17.75, z0], [17.75, z1], F); } wallSeg(k, [22.44, 24.2], [22.44, -32], F); for (const z of [24.2, -32]) { K.railing(k, linear([[17.75, F, z], [22.3, F, z]], 1.5), { mat: 'steel_white', h: 1.05 }); wallSeg(k, [17.7, z], [22.4, z], F); }
-  bound(k, between('plaza', 'camino').concat(between('camino', 'granja').slice(1, 6)), 6.0, 6.0);
+  // Cierre de la plaza hasta el arranque de la cuerda, dejando libre la boca del camino.
+  for (const [a,b] of [[[-4.5,4.2],[-5.5,-4]]]) {
+    const line = linear([[a[0],0,a[1]], [b[0],0,b[1]]], 1.2).map(([x,,z]) => [x,postGround(x,z,99),z]);
+    K.guardrail(k, line);
+    wallSeg(k, a, b, 1.8, 4);
+  }
 }
 function wallSeg(k, a, b, y, h = 2.6) { const W = Math.hypot(b[0] - a[0], b[1] - a[1]); k.at(chain(T((a[0] + b[0]) / 2, y, (a[1] + b[1]) / 2), RY(Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 57.2958)), () => k.solid('limite', 0, h / 2, 0, W, h, 0.16)); }
 function shed(k, w, d) { k.quad('roof_red', [-w / 2, 0, d], [w / 2, 0, d], [w / 2, 0.55, 0], [-w / 2, 0.55, 0]); k.quad('wood_dark', [w / 2, -0.07, d], [-w / 2, -0.07, d], [-w / 2, 0.48, 0], [w / 2, 0.48, 0]); for (const e of [-1, 1]) { k.box('wood_dark', e * (w / 2 - 0.15), -1.05, d - 0.15, 0.13, 2.1, 0.13); } k.box('wood_dark', 0, -0.06, d - 0.1, w, 0.13, 0.1); }
@@ -118,14 +192,35 @@ function clock(k, hh, mm, one) { for (const s of one ? [1] : [1, -1]) k.at(RY(s 
     { // Orillas: nacen en el murete y se posan sobre el terreno natural, con su misma mezcla de hierba y tierra. Así no se ve dónde acaba cada una.
       const g = k.group('terrain'), Ls = [0, 0.35, 0.8, 1.4, 2.1, 2.8, 3.5, 4.1, 4.5], land = (x, z) => sample(x, z, true).h, bank = (l, y, x, z) => lerp(y + 0.22, land(x, z) + 0.015, smooth(0.2, 2.6, l)) - 0.16 * smooth(4.0, 4.5, l), r = rng(91);
       for (const s of [-1, 1]) { const E = Ls.map((l) => offset(q, s * (1.4 + l))), base = g.p.length / 3, nl = Ls.length; q.forEach((c, i) => Ls.forEach((l, e) => { const [x, , z] = E[e][i], d = 0.5, Y = (u, v) => bank(l, c[1], u, v), N = l < 2.2 ? [0, 1, 0] : norm([land(x - d, z) - land(x + d, z), 2 * d, land(x, z - d) - land(x, z + d)]), w = weights(x, z, sample(x, z, true), 1 - N[1]); g.p.push(x, Y(x, z), z); g.n.push(...N); g.uv.push(x, z); g.c.push(...w.slice(0, 4)); g.uv2.push(w[4], 1); }));
-        for (let i = 0; i < q.length - 1; i++) for (let e = 0; e < nl - 1; e++) { const a = base + i * nl + e, b = a + 1, c = a + nl, d = c + 1; if (s > 0) g.i.push(a, b, d, a, d, c); else g.i.push(a, d, b, a, c, d); }
+        for (let i = 0; i < q.length - 1; i++) for (let e = 0; e < nl - 1; e++) { const a = base + i * nl + e, b = a + 1, c = a + nl, d = c + 1; if (s > 0) g.i.push(a, b, d, a, d, c); else g.i.push(a, d, b, a, c, d);
+          const point = (index) => g.p.slice(index * 3, index * 3 + 3);
+          k.solidQuad('hierba', point(a), point(s > 0 ? b : c), point(d), point(s > 0 ? c : b)); }
         for (let e = 0; e < 7; e++) { const l = 0.4 + e * 0.5, o = offset(q, s * (1.4 + l)); o.forEach((p, i) => { if (r() > 0.7) return; const x = p[0] + r.r(-0.25, 0.25), z = p[2] + r.r(-0.8, 0.8); if (sample(x, z).near > 0.35) put(r() < 0.4 ? 'grass_b' : 'grass_a', x, bank(l, q[i][1], x, z) - 0.05, z, r.r(0, 360), r.r(0.8, 1.2)); }); } } } k.sweep('gravel', q, [[-1.1, -1.05], [1.1, -1.05]]); k.sweep('water_still', q.map((p) => [p[0], p[1] - 0.16, p[2]]), [[-1.09, 0], [1.09, 0]]); }
+  // Pasarela de servicio. Los dos pretiles de la acequia tienen paso solo bajo el tablero.
+  for (const side of [-1, 1]) {
+    const lip = offset(irrigation, side * 1.23);
+    for (let i = 1; i < lip.length; i++) {
+      const [x,,z] = lip[i - 1], [xx,,zz] = lip[i];
+      if (Math.max(z,zz) > -81 && Math.min(z,zz) < -77) continue;
+      wallSeg(k, [x,z], [xx,zz], 0.7, 2.13);
+      if (z < -59 && z > -108) {
+        K.railing(k, [[x,2.78,z], [xx,2.78,zz]], { h: 0.87, mat: 'steel_dark' });
+        wallSeg(k, [x,z], [xx,zz], 2.72, 1.2);
+      }
+    }
+  }
+  k.box('wood_grey', -65.2, 2.93, -79, 10.2, 0.20, 4.6, { tess: 1.2 });
+  k.solid('madera_hueca', -65.2, 2.65, -79, 10.2, 0.76, 4.6);
+  for (const z of [-81.2,-76.8]) {
+    K.railing(k, [[-69,3.03,z], [-61,3.03,z]], {h:0.87, mat:'steel_dark'});
+    wallSeg(k, [-69,z], [-61,z], 2.84, 1.2);
+  }
   // Granja con noria
   on(k, -80, -86, 90, () => K.house(k, { seed: 41, w: 9, d: 7, lit: false, wall: 'stucco' })); on(k, -78, -97.5, 60, () => K.house(k, { seed: 44, w: 5.4, d: 5, floors: 1, wall: 'wood_dark', lit: false })); on(k, -71.5, -92.2, 90, () => K.bench(k)); on(k, -73.2, -78.5, 90, () => D_.vending(k, { mat: 'paint_red', band: 'paint_cream', seed: 9, ramune: true }), 3.05); k.box('concrete', -73.2, 3.05, -78.5, 1.4, 0.06, 1.6); on(k, -70.5, -76.2, 20, () => K.bike(k)); for (let i = 0; i < 4; i++) k.at(T(-73.5 + i * 0.52, 3.05, -95.8 + (i % 2) * 0.4), () => { k.bbox(i % 2 ? 'paint_yellow' : 'paint_blue', 0, 0.16, 0, 0.48, 0.30, 0.36, 0.02); });
   // Mobiliario del camino
-  const cam = between('camino', 'cruce'), road = (i) => cam[Math.floor(i * (cam.length - 1))], side = (p, i, d) => { const a = cam[Math.max(0, cam.indexOf(p) - 2)], b = cam[Math.min(cam.length - 1, cam.indexOf(p) + 2)], t = norm([b[0] - a[0], 0, b[2] - a[2]]); return [p[0] - t[2] * d, p[2] + t[0] * d]; };
+  const cam = L.PATHS.find((p) => p.id === 'camino').pts.map(([x,y,z]) => [x,y,z,L.sAt(x,z)]), road = (i) => cam[Math.floor(i * (cam.length - 1))], side = (p, i, d) => { const a = cam[Math.max(0, cam.indexOf(p) - 2)], b = cam[Math.min(cam.length - 1, cam.indexOf(p) + 2)], t = norm([b[0] - a[0], 0, b[2] - a[2]]); return [p[0] - t[2] * d, p[2] + t[0] * d]; };
   let pv = null; for (let i = 0; i <= 6; i++) { const p = road(i / 6 * 0.97 + 0.01), [x, z] = side(p, i, 2.9), y = H(x, z); on(k, x, z, r.r(-8, 8), () => K.pole(k, 8, { can: i % 2 === 0, lamp: i % 2 === 1 })); const c = [x, y + 8, z]; if (pv) K.wires(k, pv, c, 0.8); pv = c; }
-  for (const [t, d, a, f] of [[0.10, 2.6, 150, (q) => K.signRound(q, 'paint_red', 2)], [0.36, -2.7, 60, K.mirror], [0.62, 2.6, 170, K.signDiamond], [0.72, 2.7, 205, K.mirror], [0.86, -2.7, 0, K.signTri]]) { const [x, z] = side(road(t), 0, d); on(k, x, z, a, () => f(k)); if (f === K.mirror) MIRRORS.push([x, H(x, z), z]); }
+  for (const [t, d, a, f] of [[0.10, 2.6, 150, (q) => K.signRound(q, 'paint_red', 2)], [0.36, -2.7, 60, K.mirror], [0.62, 2.6, 170, K.signDiamond], [0.72, 2.7, 205, K.mirror], [0.86, -2.7, 0, K.signTri]]) { const [x, z] = side(road(t), 0, d), y = postGround(x, z, channelDistance(x, z)); on(k, x, z, a, () => f(k), y); if (f === K.mirror) MIRRORS.push([x, y, z]); }
   on(k, -44, -56.5, 60, () => { k.box('stone', 0, 0.2, 0, 2.6, 0.6, 1.1); k.at(T(0, 0.5, 0), () => { for (const x of [-0.7, 0, 0.7]) k.at(T(x, 0, 0), () => K.jizo(k, x ? 0.62 : 0.8)); k.at(T(0, 1.35, 0), () => K.kawara(k, 2.9, 1.5, 0, 0.45, 'roof', { gable: 'wood_dark' })); for (const x of [-1.2, 1.2]) k.box('wood_dark', x, 0.65, 0.35, 0.1, 1.35, 0.1); k.box('wood_dark', 0, 0.65, -0.42, 2.5, 1.35, 0.06); }); k.solid('muro', 0, 1, 0, 2.7, 2, 1.2); });
   // Paso a nivel
   k.sweep('wood_grey', linear([[22.35, 3.215, -240], [23.42, 3.215, -240]], 0.5), [[-2.7, -0.2], [-2.7, 0], [2.7, 0], [2.7, -0.2]]); k.sweep('wood_grey', linear([[23.52, 3.215, -240], [24.48, 3.215, -240]], 0.5), [[-2.7, -0.2], [-2.7, 0], [2.7, 0], [2.7, -0.2]]); k.sweep('wood_grey', linear([[24.58, 3.215, -240], [25.65, 3.215, -240]], 0.5), [[-2.7, -0.2], [-2.7, 0], [2.7, 0], [2.7, -0.2]]); k.solid('madera_hueca', 24, 2.7, -240, 3.6, 1.03, 5.4);
@@ -134,7 +229,13 @@ function clock(k, hh, mm, one) { for (const s of one ? [1] : [1, -1]) k.at(RY(s 
   k.at(T(7.6, 3.12, -246.6), () => { k.box('concrete_old', 0, -0.12, 0.1, 3.0, 0.3, 2.2, { skip: 'd' }); k.solid('asfalto', 0, -0.47, 0.1, 3.0, 1, 2.2); for (const x of [-1.35, 1.35]) for (const z of [-0.85, 1.05]) { k.box('wood_dark', x, 1.15, z, 0.12, 2.3, 0.12); k.solid('muro', x, 1.15, z, 0.14, 2.3, 0.14); } k.box('wood_grey', 0, 1.1, -0.86, 2.7, 2.1, 0.05, { grain: 'y', tess: 0.8 }); k.solid('muro', 0, 1.1, -0.86, 2.7, 2.2, 0.1); k.at(chain(T(0, 2.28, -0.95)), () => { k.quad('corrugated', [-1.7, 0, 2.35], [1.7, 0, 2.35], [1.7, 0.34, -0.15], [-1.7, 0.34, -0.15], { tess: 1 }); k.quad('corrugated', [1.7, -0.03, 2.35], [-1.7, -0.03, 2.35], [-1.7, 0.31, -0.15], [1.7, 0.31, -0.15]); }); k.box('paint_red', -1.0, 1.75, -0.80, 0.34, 0.34, 0.03, { rz: 45 }); k.light(0, 1.9, 0.4, [1, 0.72, 0.40], 0.8, 4.5); }); on(k, 45, -236.4, 200, () => K.mirror(k)); on(k, 39, -243.9, -20, () => K.pole(k, 8, { lamp: true }));
   K.guardrail(k, linear([[30, 3.2, -243.4], [56, 4.35, -244.2]], 1.2)); K.guardrail(k, linear([[30, 3.2, -236.8], [56, 4.35, -237.4]], 1.2));
   { const a = L.along(L.s('cruce') - 40), b = L.along(L.s('cruce') - 39), ry = Math.atan2(-(b[2] - a[2]), b[0] - a[0]) * 57.2958 + 90; k.at(chain(T(...a), RY(ry)), () => { for (const s of [-1, 1]) { K.bambooFence(k, [[s * 2.75, -0.1, 0], [s * 5.2, -0.25, 0]], 1.45, 6 + s); k.solid('muro', s * 4.0, 1, 0, 2.6, 2.4, 0.2); k.box('wood_grey', s * 2.68, 0.7, 0, 0.16, 1.7, 0.16); } }); }
-  bound(k, cam, (s) => bump(s, L.s('granja') - 10, L.s('granja') + 12, 19, bump(s, L.s('cruce') - 12, L.s('cruce') + 20, 9.5, 4.0)), (s) => bump(s, L.s('cruce') - 6, L.s('cruce') + 20, 4.5, 4.0)); bound(k, L.ROUTE.filter((p) => p[0] > 28 && p[0] < 58 && p[2] < -230), 3.7, 3.4);
+  const shoulder = (s) => lerp(6.7, 4.0, smooth(25, 40, s));
+  const ditchSide = (s) => {
+    const q = cam.reduce((a,b) => Math.abs(a[3]-s) < Math.abs(b[3]-s) ? a : b);
+    const limit = Math.max(2.12, channelDistance(q[0], q[2]) - 1.31);
+    return bump(s, 107, 124, 24.2, bump(s, L.s('cruce') - 12, L.s('cruce') + 20, 9.5, bump(s, 81, 87, 7.3, Math.min(shoulder(s), limit))), 12);
+  };
+  bound(k, cam, ditchSide, (s) => bump(s, 223, 229, 5.65, bump(s, L.s('cruce') - 6, L.s('cruce') + 20, 4.5, bump(s, 81, 103, 21, bump(s, 169, 177, 8, shoulder(s)), 13)), 3), 3, [], fieldEdge); bound(k, L.ROUTE.filter((p) => p[0] > 28 && p[0] < 58 && p[2] < -230), 3.7, 3.4);
 }
 export const RAMUNE = [], FARM = [], RING = [];
 // Punto junto al recorrido: s metros, lat metros a la derecha. Devuelve posición y giro con +z mirando al camino.

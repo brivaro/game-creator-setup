@@ -187,7 +187,7 @@ vo_lines = PackedStringArray("vo.ch2.clock_wound_1", "vo.ch2.clock_wound_2")
 shape = SubResource("Box_3")
 
 [node name="WindingKey" type="Area3D" parent="."]
-transform = Transform3D(0.86603, 0.0, 0.5, 0.0, 1.0, 0.0, -0.5, 0.0, 0.86603, 11.15, 4.925, -12.4)
+transform = Transform3D(0.86603, 0.0, 0.5, 0.0, 1.0, 0.0, -0.5, 0.0, 0.86603, 11.15, 4.915, -12.4)
 script = ExtResource("3")
 collision_layer = 4
 collision_mask = 0
@@ -197,7 +197,7 @@ hide_on_use = true
 sfx = "coin"
 item_key = "item.key_wind"
 vo_lines = PackedStringArray("vo.ch2.key_wind")
-other_spots = PackedVector3Array(15.1, 5.035, -12.7, 12.1, 4.57, -2.55)
+other_spots = PackedVector3Array(15.93, 5.025, -12.64, 12.37, 4.553, -2.56)
 
 [node name="Shape" type="CollisionShape3D" parent="WindingKey"]
 shape = SubResource("Box_4")

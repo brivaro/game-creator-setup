@@ -108,8 +108,8 @@ func to_save_dict() -> Dictionary:
 	return {
 		"save_version": 2,
 		"flags": flags.keys(),
-		"memories": memories,
-		"lit_groups": lit_groups,
+		"memories": memories.duplicate(),
+		"lit_groups": lit_groups.duplicate(),
 		"chapter": current_chapter,
 		"checkpoint": checkpoint_id,
 		"progress_m": progress_m,

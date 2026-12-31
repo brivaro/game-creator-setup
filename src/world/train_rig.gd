@@ -99,8 +99,8 @@ func _make_dust() -> GPUParticles3D:
 	return dust
 
 ## Coloca el vagón a metres del inicio de su vía.
-func place(metres: float) -> void:
-	_at = clampf(metres, HALF_LEN, _curve.get_baked_length() - HALF_LEN)
+func place(distance_m: float) -> void:
+	_at = clampf(distance_m, HALF_LEN, _curve.get_baked_length() - HALF_LEN)
 	_apply_pose()
 	reset_physics_interpolation()
 

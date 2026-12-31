@@ -4,6 +4,7 @@ extends Interactable
 
 const RING_EVERY: float = 3.2
 
+var _playing: bool = false
 var _ring_in: float = 0.0
 
 func _process(delta: float) -> void:
@@ -15,14 +16,16 @@ func _process(delta: float) -> void:
 		AudioManager.play_at("phone_ring", global_position, 34.0)
 
 func can_interact() -> bool:
-	return GameState.has_flag("phone_rings") and super.can_interact()
+	return not _playing and GameState.has_flag("phone_rings") and super.can_interact()
 
 func _on_used(_player: Node3D) -> void:
+	_playing = true
 	AudioManager.play_at("phone_pick", global_position)
-	await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(1.1, false).timeout
 	# La canción se puede volver a escuchar contestando otra vez.
 	for note in RunVariation.solution("song"):
 		if not is_inside_tree():
 			return
 		AudioManager.play_note(note, global_position, true)
-		await get_tree().create_timer(0.62).timeout
+		await get_tree().create_timer(0.62, false).timeout
+	_playing = false

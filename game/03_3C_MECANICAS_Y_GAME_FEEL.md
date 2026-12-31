@@ -38,8 +38,8 @@ Andar pesa: arranca y frena con inercia, baja el ritmo en las escaleras, la cám
 1. **Mirar y tocar**, sentado en el tren, sin instrucciones.
 2. **Comparar con el cuaderno.** La lámina enseña el sitio como era. En seis lugares falta un objeto: se toca el hueco y vuelve un recuerdo.
 3. **Contar y ordenar.** Relojes, ruedas con números, palancas y campanas.
-4. **Montar en bici**, de la estación al mirador. Va a donde miras, tiene timbre y se queda donde la dejas. En el mirador hay que seguir a pie, pero se puede volver con ella a explorar los arrozales.
-5. **Usar la moneda** en el telescopio.
+4. **Montar en bici**, de la estación al mirador. Va a donde miras, tiene timbre y se queda donde la dejas. Si el guardado ocurre en marcha se conserva la última posición con apoyo. Recoger la moneda o completar un recuerdo guarda el avance desde el último punto de control. En el mirador hay que seguir a pie, pero se puede volver con ella a explorar los arrozales.
+5. **Usar la moneda** en el telescopio. La pausa congela la mirada. Al completarla se guarda el uso de la moneda y en las siguientes el banco está vacío, incluso al continuar.
 6. **Esconderse sin luz**, en el baño público. La primera vez que comparte sitio contigo: ronda en círculo, el vapor te tapa agachado y una radio lo distrae.
 7. **El farolillo**, a mitad de partida, en casa de Mio. Al cogerlo, él entra. Hay que apagarlo, meterse en el armario y verlo registrar el cuarto.
 8. **Encender para salir.** En el laberinto hay que prender tres faroles y cada uno le dice dónde estás.
@@ -74,3 +74,15 @@ Todo lo que se toca responde con sonido y movimiento. Un puzle que falla suena y
 ## Accesibilidad
 
 Subtítulos con nombre y color, avisos de alto contraste, balanceo y sacudida de 0 a 100 %, tiempo lento al leer, eje invertido, brillo, sustos suaves (sin grito, primer plano ni sacudida) y tres dificultades: en **tranquilo** el Revisor aparece igual, pero nunca te atrapa. Ninguna pista depende solo del color ni solo del sonido: cada campana tiene color, nota y dibujo propios (hoja, ola, sol, flor), y el peligro oscurece los bordes además de sonar.
+
+## Examinar y leer
+
+**Pausa → Objetos** muestra lo que llevas según las banderas del guardado y la cantidad de piedras. Elige una pieza y arrastra el ratón o mueve el stick derecho para girarla. La moneda gastada, el amuleto usado y la campanilla colgada salen de la lista. Las ceras de la mesa se examinan allí mismo. El cuaderno conserva los recuerdos y los sellos por separado.
+
+Tras cerrar la primera inspección de una pieza de bolsillo se muestra la ruta a Objetos con el botón de pausa. El farolillo en el suelo queda fuera del panel hasta recuperarlo. Los sólidos bloquean el rayo de interacción.
+
+Las zonas narrativas guardan su activación en la partida. La pista de comparación se explica una vez. Los otros lugares muestran una vez el título de su página. Una frase activa, en cola o iniciada en los últimos seis segundos no se vuelve a encolar. Al interrumpir una conversación se corta también la voz. Al volver a un guardado anterior puede volver a ocurrir lo que aún no se había guardado.
+
+Al recoger una de las dos llaves, el billete, el silbato, la moneda, el amuleto, las cerillas, el farolillo o la campana dorada, el visor permite girar la pieza con el ratón o el stick derecho. Interactuar o cancelar cierra el visor. En la mesa de sellos se desplaza la impresión sobre el papel con el ratón o el movimiento. Solo se añade al perfil al confirmar. Cancelar permite volver a intentarlo. En el diario, A y D o los botones superiores pasan la hoja alrededor del lomo.
+
+El cuerpo acompaña la postura a pie, al agacharse, en el asiento y en bici. Los brazos se orientan al manillar y los pies siguen las bielas. El movimiento comprueba espacio de cabeza y apoyo al remontar desniveles de hasta 30 cm. La vagoneta conserva su vista propia.

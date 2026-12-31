@@ -26,6 +26,15 @@ func _on_flag(name_: String) -> void:
 	elif not revert_flag.is_empty() and name_ == revert_flag:
 		_go(0.0)
 
+## Al terminar un cierre temporal, conserva el desbloqueo del puzle.
+func release_barrier(instant: bool) -> void:
+	if not GameState.has_flag(flag) or _amount >= 1.0:
+		return
+	if instant:
+		_pose(1.0)
+	else:
+		_go(1.0)
+
 func _go(target: float) -> void:
 	AudioManager.play_at(sfx, global_position)
 	if _tween and _tween.is_valid():

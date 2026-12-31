@@ -1,7 +1,7 @@
 class_name HouseVisit
 extends Node3D
 ## La visita. Al coger el farolillo, él entra en casa de Mio: se sienta a la mesa, busca, deja un billete y se va por el jardín.
-## No persigue. Pero si te ve fuera del armario, o con la luz encendida, te atrapa.
+## Si te ve se acerca, al perderte vuelve a su recorrido.
 
 @export var start_flag: String = ""
 @export var end_flag: String = ""
@@ -21,9 +21,13 @@ const PAUSE: Dictionary = {"sit": 5.2, "door": 1.5, "peer": 4.6, "offer": 2.4, "
 const POSE: Dictionary = {"sit": "seiza", "door": "door", "peer": "peer", "offer": "offer", "bow": "bow", "listen": "listen", "exit": "door"}
 
 var _figure: ConductorFigure
+var _attempt: int = 0
 var _step: int = 0
 var _wait: float = 0.0
 var _seen: float = 0.0
+var _approach: bool = false
+var _return_to: Vector3
+var _returning: bool = false
 var _click_in: float = 1.0
 var _player: PlayerController
 
@@ -41,15 +45,17 @@ func figure() -> ConductorFigure:
 	return _figure
 
 func _begin() -> void:
+	_attempt += 1
+	var attempt := _attempt
 	AudioManager.force_music("hunt")
-	await get_tree().create_timer(DELAY_SEC).timeout
-	if not is_inside_tree() or _figure or GameState.has_flag(end_flag):
+	await get_tree().create_timer(DELAY_SEC, false).timeout
+	if attempt != _attempt or not is_inside_tree() or _figure or GameState.has_flag(end_flag):
 		return
 	_player = get_tree().get_first_node_in_group("player") as PlayerController
 	# No entra mientras estés en la puerta: nadie le ve aparecer.
-	while is_inside_tree() and (not GameState.in_gameplay or _player.is_cinematic() or _player.global_position.distance_to(path[0]) < 4.5):
-		await get_tree().create_timer(0.4).timeout
-	if not is_inside_tree():
+	while attempt == _attempt and is_inside_tree() and (GameState.blocks_player() or _player.is_cinematic() or _player.global_position.distance_to(path[0]) < 4.5):
+		await get_tree().create_timer(0.4, false).timeout
+	if attempt != _attempt or not is_inside_tree() or _figure or GameState.has_flag(end_flag):
 		return
 	AudioManager.play_at("door", path[0], 24.0)
 	EventBus.vo_line_requested.emit("speaker.protagonist", "vo.ch6.hide")
@@ -60,10 +66,13 @@ func _begin() -> void:
 	_step = 0
 	_wait = 0.0
 	_seen = 0.0
+	_approach = false
+	_returning = false
 	_figure.global_position = path[0]
+	_figure.reveal()
 	set_physics_process(true)
-	await get_tree().create_timer(2.6).timeout
-	if _figure:
+	await get_tree().create_timer(2.6, false).timeout
+	if attempt == _attempt and _figure:
 		EventBus.vo_line_requested.emit("speaker.conductor", "vo.ch6.visit_1")
 
 ## Tras atraparte, se retira y la visita vuelve a empezar cuando entras otra vez.
@@ -85,16 +94,21 @@ func _physics_process(delta: float) -> void:
 		return
 	var before := _figure.global_position
 	var act := acts[_step]
-	if before.distance_to(path[_step]) > 0.12:
-		var dir := path[_step] - before
-		_figure.rotation.y = lerp_angle(_figure.rotation.y, atan2(-dir.x, -dir.z), minf(delta * 4.0, 1.0))
-		_figure.global_position = before.move_toward(path[_step], SPEED_MPS * delta)
+	var goal := _return_to if _returning else path[_step]
+	if _approach:
 		_figure.hold("")
+	elif before.distance_to(goal) > 0.12:
+		var dir := goal - before
+		_figure.rotation.y = lerp_angle(_figure.rotation.y, atan2(-dir.x, -dir.z), minf(delta * 4.0, 1.0))
+		_figure.global_position = before.move_toward(goal, SPEED_MPS * delta)
+		_figure.hold("")
+	elif _returning:
+		_returning = false
 	else:
 		_pause(act, delta)
 	if _figure == null:
 		return
-	_figure.animate(delta, before.distance_to(_figure.global_position) / delta, 0.35)
+	_figure.animate(delta, Tuning.VISIT_APPROACH_MPS if _approach else before.distance_to(_figure.global_position) / delta, 0.35)
 	_click_in -= delta
 	if _click_in <= 0.0:
 		_click_in = 2.8
@@ -142,8 +156,39 @@ func _look_for_player(delta: float) -> void:
 	if sees:
 		_figure.watch(camera)
 	EventBus.threat_changed.emit(_seen, "SUSPECT" if sees else "LISTEN")
-	if _seen >= 1.0:
+	if not sees:
+		if _approach:
+			_approach = false
+			_returning = true
+			_figure.stop_watching()
+		return
+	if _seen >= 1.0 and not _returning:
+		var target := _player.global_position
+		var feet := _figure.global_position
+		if feet.distance_to(target) > Tuning.conductor_reach_m:
+			# No atraviesa la mesa ni el armario para llegar a un rostro visible.
+			target.y = feet.y
+			var chest := Vector3.UP * 0.65
+			var ray := PhysicsRayQueryParameters3D.create(feet + chest, target + chest, 1)
+			var blocked := not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+			if _approach:
+				ray.from = _return_to + chest
+				blocked = blocked or feet.distance_to(_return_to) >= Tuning.VISIT_APPROACH_LIMIT_M or not get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+			if blocked:
+				_seen = 0.0
+				_returning = _approach
+				_approach = false
+				return
+			if not _approach:
+				_return_to = feet
+				_approach = true
+			var dir := target - feet
+			_figure.rotation.y = lerp_angle(_figure.rotation.y, atan2(-dir.x, -dir.z), minf(delta * 6.0, 1.0))
+			_figure.global_position = feet.move_toward(target, Tuning.VISIT_APPROACH_MPS * delta)
+			return
 		_seen = 0.0
+		_returning = _approach
+		_approach = false
 		if GameState.is_gentle():
 			EventBus.vo_line_requested.emit("speaker.conductor", "vo.caught")
 			return

@@ -10,8 +10,8 @@ var _gray_rect: ColorRect
 func _ready() -> void:
 	visible = false
 	_build_ui()
-	EventBus.debug_overlay_toggled.connect(func(show: bool) -> void:
-		visible = show
+	EventBus.debug_overlay_toggled.connect(func(shown: bool) -> void:
+		visible = shown
 	)
 
 func _process(_delta: float) -> void:
@@ -61,7 +61,7 @@ func _build_ui() -> void:
 
 	# Time-of-day preview buttons
 	var tod_row := HBoxContainer.new()
-	for preset in ["noon", "golden", "dusk", "blue", "night", "dawn"]:
+	for preset: String in ["noon", "golden", "dusk", "blue", "night", "dawn"]:
 		var pid: String = preset
 		var b := Button.new()
 		b.text = pid.capitalize()

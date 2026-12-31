@@ -31,7 +31,21 @@ const SND = {
   phone_ring: () => { const o = buf(2.1); for (let i = 0; i < 1.7 * SR; i++) { const t = i / SR, g = Math.max(0, Math.sin(TAU * 21 * t)) ** 0.6 * smooth(0, 0.02, t) * smooth(1.7, 1.55, t); for (const [f, a] of [[1320, 1], [1672, 0.8], [3960, 0.3]]) o[i] += a * g * Math.sin(TAU * f * t); } save('phone_ring', reverb(o, 0.7, 0.2), 0.6); },
   phone_pick: () => { const o = buf(0.7), r = rng(4), l = new LP(2400); for (let i = 0; i < o.length; i++) { const t = i / SR; o[i] = l.run(r() * 2 - 1) * (Math.exp(-t * 60) * 3 + (t > 0.2 ? Math.exp(-(t - 0.2) * 50) * 2 : 0) + 0.05); } save('phone_pick', o, 0.6); },
   radio: () => { const o = buf(8), r = rng(12), b = new BP(1500, 1.1); let v = 0; for (let i = 0; i < o.length; i++) { const t = i / SR; if (i % 3200 === 0) v = r() < 0.75 ? r.r(140, 260) : 0; const p = v ? ((t * v) % 1) * 2 - 1 : 0; o[i] = b.run(p * 0.6 * (0.5 + 0.5 * Math.sin(t * 19)) + (r() * 2 - 1) * (0.35 + 0.25 * Math.sin(t * 2.7))) * smooth(0, 0.4, t) * smooth(8, 7, t); } save('radio', o, 0.5); },
-  meow: () => { const o = buf(0.75), b1 = new BP(1100, 3), b2 = new BP(2600, 4); for (let i = 0; i < o.length; i++) { const t = i / SR, f = 520 + 260 * Math.sin(Math.PI * Math.min(1, t / 0.5)) - 120 * t, p = ((t * f) % 1) * 2 - 1; o[i] = (b1.run(p) * 1.4 + b2.run(p) * (0.4 + t)) * Math.sin(Math.PI * Math.min(1, t / 0.7)) ** 0.7; } save('meow', reverb(o, 0.4, 0.1), 0.5); },
+  meow: () => {
+    // Integra la frecuencia para que la caída de tono no corte la vocal.
+    const o = buf(0.79), b1 = new BP(1060, 3), b2 = new BP(2550, 4), random = rng(27);
+    let phase = 0;
+    for (let i = 0; i < o.length; i++) {
+      const t = i / SR, open = smooth(0.031, 0.146, t) * (1 - smooth(0.24, 0.58, t));
+      const f = 408 + 221 * smooth(0, 0.172, t) - 298 * smooth(0.225, 0.72, t) + 6 * Math.sin(TAU * 7.3 * t);
+      phase += TAU * f / SR * (1 + 0.011 * (random() - 0.5));
+      if (i % 40 === 0) { b1.set(730 + 580 * open, 2.8); b2.set(1720 + 960 * open, 3.8); }
+      const breath = (random() - 0.5) * 0.105, voice = Math.sin(phase) + 0.57 * Math.sin(2 * phase) + 0.31 * Math.sin(3 * phase) + 0.16 * Math.sin(4 * phase) + breath;
+      const gain = smooth(0, 0.037, t) * (1 - smooth(0.29, 0.76, t)) * (0.54 + 0.46 * open);
+      o[i] = gain * (0.35 * voice + 0.97 * b1.run(voice) + 0.67 * b2.run(voice));
+    }
+    save('meow', reverb(o, 0.30, 0.06), 0.42);
+  },
   hiss: () => { const o = buf(0.9), r = rng(2), b = new BP(5200, 0.8); for (let i = 0; i < o.length; i++) { const t = i / SR; o[i] = b.run(r() * 2 - 1) * env(t, 0.05, 0.32); } save('hiss', o, 0.6); },
   purr: () => { const o = buf(2.6), r = rng(3), l = new LP(340); for (let i = 0; i < o.length; i++) { const t = i / SR; o[i] = l.run(r() * 2 - 1) * Math.max(0, Math.sin(TAU * 25 * t)) ** 2 * (0.6 + 0.4 * Math.sin(TAU * 0.8 * t)) * smooth(0, 0.3, t) * smooth(2.6, 2.1, t); } save('purr', o, 0.5); },
   caw: () => { const o = buf(1.5); for (const a of [0, 0.55]) { const b1 = new BP(1250, 3), b2 = new BP(2100, 4), r = rng(5); for (let i = 0; i < 0.42 * SR; i++) { const t = i / SR, p = ((t * (430 - 130 * t)) % 1) * 2 - 1; o[Math.round(a * SR) + i] += (b1.run(p + (r() - 0.5) * 1.2) + b2.run(p) * 0.6) * Math.sin(Math.PI * t / 0.42) ** 0.6; } } save('caw', reverb(o, 1.0, 0.2), 0.55); },

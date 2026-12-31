@@ -28,9 +28,13 @@ func _ready() -> void:
 	)
 
 func _start() -> void:
+	AudioManager.play_at(sfx if not sfx.is_empty() else "punch", global_position, 24.0)
+	_step_in = STEP_EVERY
+	await get_tree().create_timer(0.48, false).timeout
 	_figure = ConductorFigure.build(1, is_equal_approx(flat_axis_x, 1.0))
 	add_child(_figure)
 	_figure.hold(pose)
+	_figure.reveal()
 	_figure.scale.x = flat_axis_x
 	if travel.length() > 0.1:
 		var yaw := atan2(-travel.x, -travel.z)

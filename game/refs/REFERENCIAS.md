@@ -2,6 +2,8 @@
 
 Qué mirar y qué tomar de cada imagen y vídeo. `.gdignore` evita que Godot importe esta carpeta.
 
+La carpeta `06_qa/` contiene capturas de incidencias del juego. Consultar el [roadmap y los criterios de corrección](../06_ROADMAP_FASES_Y_QA.md) para localizar cada caso. Las imágenes de esa carpeta muestran defectos que hay que revisar.
+
 ## 1. Imágenes
 
 | Archivo | Se usa en | Qué tomar |

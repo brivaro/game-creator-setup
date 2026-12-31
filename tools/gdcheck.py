@@ -414,7 +414,14 @@ class Parser:
             if t.t == 'eof' or not ann and t.ind < ind: break
             v = s.t.v
             if v == 'class_name': s.next(); target.name = s.next().v
-            elif v == 'extends': s.next(); target.base = s.type() if s.t.t != 'str' else 'Node'
+            elif v == 'extends':
+                s.next()
+                if s.t.t == 'str':
+                    path = s.next().v[1:-1].removeprefix('res://')
+                    base = next((sc for sc in s.w.values() if sc.path == path), None)
+                    target.base = base.name if base else 'Node'
+                else:
+                    target.base = s.type()
             elif v == 'signal':
                 s.next(); n = s.next().v; target.signals[n] = len(s.params()) if s.at('(') and not s.ended() else 0
             elif v == 'enum':
@@ -455,7 +462,7 @@ def main():
     for d in dirs:
         for r, _, fs in os.walk(os.path.join(ROOT, d)):
             for f in sorted(fs):
-                if f.endswith('.gd'): p = os.path.relpath(os.path.join(r, f), ROOT); scripts.append(Script(p, open(os.path.join(ROOT, p), encoding='utf8').read()))
+                if f.endswith('.gd'): p = os.path.relpath(os.path.join(r, f), ROOT).replace(os.sep, '/'); scripts.append(Script(p, open(os.path.join(ROOT, p), encoding='utf8').read()))
     by_path = {s.path: s for s in scripts}
     for s in scripts:
         s.autoload = False; m = re.search(r'^class_name (\w+)', s.src, re.M)
@@ -475,7 +482,7 @@ def main():
     for r, _, fs in os.walk(f'{ROOT}/src'):
         for f in fs:
             if not f.endswith(('.gd', '.tscn')): continue
-            p = os.path.relpath(os.path.join(r, f), ROOT); txt = open(os.path.join(ROOT, p), encoding='utf8').read()
+            p = os.path.relpath(os.path.join(r, f), ROOT).replace(os.sep, '/'); txt = open(os.path.join(ROOT, p), encoding='utf8').read()
             for q in re.findall(r'"((?:ui|vo|note|journal|item|speaker|chapter)\.[\w.]+)"', txt):
                 used.add(q)
                 if q not in keys and q + '.body' not in keys and not q.endswith(('.', '_')): errors.append(f'{p}: texto {q} no existe')
@@ -488,7 +495,7 @@ def main():
     for r, _, fs in os.walk(f'{ROOT}/src'):
         for f in fs:
             if not f.endswith('.tscn'): continue
-            ns += 1; p = os.path.relpath(os.path.join(r, f), ROOT); txt = open(os.path.join(ROOT, p), encoding='utf8').read(); ext = {}
+            ns += 1; p = os.path.relpath(os.path.join(r, f), ROOT).replace(os.sep, '/'); txt = open(os.path.join(ROOT, p), encoding='utf8').read(); ext = {}
             for m in re.finditer(r'^\[ext_resource ([^\]]*)\]', txt, re.M):
                 a = dict(re.findall(r'(\w+)="([^"]*)"', m[1])); ext[a['id']] = a['path'][6:]
                 if not os.path.exists(os.path.join(ROOT, a['path'][6:])): errors.append(f'{p}: no existe {a["path"]}')

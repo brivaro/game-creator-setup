@@ -120,7 +120,7 @@ distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
 [node name="Light2" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -33.27554, 8.29282, -55.84084)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -27.59843, 8.29998, -46.543)
 light_color = Color(0.72, 0.93, 1.0, 1.0)
 light_energy = 1.7
 omni_range = 10.0
@@ -130,7 +130,7 @@ distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
 [node name="Light3" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -54.02371, 8.30274, -130.48033)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -56.18721, 8.3, -128.93783)
 light_color = Color(0.72, 0.93, 1.0, 1.0)
 light_energy = 1.7
 omni_range = 10.0
@@ -140,7 +140,7 @@ distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
 [node name="Light4" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -14.83294, 8.31234, -201.41446)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -11.88559, 8.32275, -205.54031)
 light_color = Color(0.72, 0.93, 1.0, 1.0)
 light_energy = 1.7
 omni_range = 10.0
@@ -283,23 +283,27 @@ vo_lines = PackedStringArray("vo.ch3.coin")
 shape = SubResource("Box_5")
 
 [node name="RoadMirror1" type="Area3D" parent="."]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -57.96464, 5.05, -98.05585)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -58.14825, 5.27834, -91.34128)
 script = ExtResource("3")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
 vo_lines = PackedStringArray("vo.ch3.mirror")
+one_shot = true
+sets_flag = "mirror_seen_0"
 
 [node name="Shape" type="CollisionShape3D" parent="RoadMirror1"]
 shape = SubResource("Box_6")
 
 [node name="RoadMirror2" type="Area3D" parent="."]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -29.38037, 5.29267, -182.43188)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -28.5685, 5.15279, -184.71941)
 script = ExtResource("3")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
-vo_lines = PackedStringArray("vo.ch3.mirror")
+vo_lines = PackedStringArray("vo.ch3.mirror_return")
+one_shot = true
+sets_flag = "mirror_seen_1"
 
 [node name="Shape" type="CollisionShape3D" parent="RoadMirror2"]
 shape = SubResource("Box_6")
@@ -337,7 +341,7 @@ sync_to_physics = false
 shape = SubResource("Box_8")
 
 [node name="FieldLock" type="Node3D" parent="."]
-transform = Transform3D(-0.78087, 0.0, 0.62469, 0.0, 1.0, 0.0, -0.62469, 0.0, -0.78087, -12.32344, 3.97006, -210.0957)
+transform = Transform3D(0.78087, 0.0, -0.62469, 0.0, 1.0, 0.0, 0.62469, 0.0, 0.78087, -12.46712, 3.97006, -209.9161)
 script = ExtResource("8")
 variant_id = "lock"
 sets_flag = "field_open"

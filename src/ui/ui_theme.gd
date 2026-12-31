@@ -6,6 +6,8 @@ const FONT_BODY: Font = preload("res://assets/fonts/NotoSans-Variable.ttf")
 const FONT_DISPLAY_BOLD: Font = preload("res://assets/fonts/ShipporiMincho-Bold.ttf")
 const FONT_DISPLAY_MED: Font = preload("res://assets/fonts/ShipporiMincho-Medium.ttf")
 
+static var _font_locale: String = ""
+
 static func display_font() -> Font:
 	return FONT_DISPLAY_BOLD
 
@@ -18,8 +20,11 @@ static func body_font() -> Font:
 ## Las letras del juego no traen todos los caracteres chinos y coreanos: se completan con las del sistema,
 ## elegidas por idioma para que cada signo tenga su forma local.
 static func _apply_fallbacks() -> void:
+	# Los menús comparten las mismas fuentes. No sustituirlas mientras se compone el texto.
+	if _font_locale == Localization.current_locale:
+		return
+	_font_locale = Localization.current_locale
 	var sans: Dictionary = {
-		"ja": ["Yu Gothic UI", "Hiragino Sans", "Noto Sans CJK JP"],
 		"zh_CN": ["Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC"],
 		"ko": ["Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR"],
 	}
@@ -30,6 +35,11 @@ static func _apply_fallbacks() -> void:
 		fallback.append(system)
 	for font: Font in [FONT_BODY, FONT_DISPLAY_BOLD, FONT_DISPLAY_MED]:
 		font.fallbacks = fallback
+	# Shippori incluye el japonés y no depende de la instalación de Windows.
+	if Localization.current_locale == "ja":
+		var japanese: Array[Font] = [FONT_DISPLAY_MED]
+		var body := body_font()
+		body.fallbacks = japanese
 
 static func create_theme() -> Theme:
 	_apply_fallbacks()

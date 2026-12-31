@@ -45,10 +45,16 @@ func set_seated(on: bool) -> void:
 	_seated = on
 	if on:
 		_current_eye_y = SEATED_EYE_M
+		position = Vector3.UP * SEATED_EYE_M
+		camera.fov = Tuning.camera_fov_base
+		reset_physics_interpolation()
 
 ## Altura de ojos impuesta por un vehículo; 0 la devuelve a la de siempre.
 func set_eye(height_m: float) -> void:
 	_fixed_eye_m = height_m
+
+func absorb_step(height: float) -> void:
+	_current_eye_y -= height
 
 func update_rig(
 	delta: float,

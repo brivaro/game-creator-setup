@@ -21,16 +21,16 @@ func _ready() -> void:
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var scrim := TextureRect.new()
 	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 1.0])
-	gradient.colors = PackedColorArray([Color(0.02, 0.10, 0.17, 0.62), Color(0.02, 0.10, 0.17, 0.0)])
+	gradient.offsets = PackedFloat32Array([0.0, 0.44, 0.68, 1.0])
+	gradient.colors = PackedColorArray([Color(0.025, 0.062, 0.10, 0.85), Color(0.03, 0.07, 0.105, 0.72), Color(0.03, 0.09, 0.13, 0.40), Color(0.04, 0.10, 0.15, 0.0)])
 	var ramp := GradientTexture2D.new()
 	ramp.gradient = gradient
 	scrim.texture = ramp
 	scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_root.add_child(scrim)
-	scrim.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	scrim.anchor_right = 0.52
-	scrim.offset_right = 0.0
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	scrim.offset_right = 1100.0
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_column = VBoxContainer.new()
 	_root.add_child(_column)
 	_column.set_anchors_preset(Control.PRESET_CENTER_LEFT)
@@ -42,21 +42,23 @@ func _ready() -> void:
 	_column.add_theme_constant_override("separation", 6)
 
 	var title := Label.new()
-	title.text = "Summer Tide"
+	title.text = Localization.tr_key("ui.title")
 	title.add_theme_font_override("font", UIThemeFactory.display_font())
 	title.add_theme_font_size_override("font_size", 92)
 	_column.add_child(title)
 	_subtitle = Label.new()
 	_subtitle.add_theme_font_override("font", UIThemeFactory.serif_body_font())
-	_subtitle.add_theme_font_size_override("font_size", 22)
+	_subtitle.add_theme_font_size_override("font_size", 24)
+	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_subtitle.add_theme_constant_override("line_spacing", 4)
 	_column.add_child(_subtitle)
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0.0, 46.0)
+	gap.custom_minimum_size = Vector2(0.0, 38.0)
 	_column.add_child(gap)
 	_add_button("continue", "ui.menu.continue", func() -> void: resume_game.emit())
 	_add_button("play", "ui.menu.play", _on_play)
 	_add_button("settings", "ui.menu.settings", _open_settings)
-	_add_button("quit", "ui.menu.quit", func() -> void: get_tree().quit())
+	_add_button("quit", "ui.menu.quit", SceneFlow.quit_game)
 	_warning = Label.new()
 	_warning.add_theme_font_size_override("font_size", 16)
 	_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -104,6 +106,12 @@ func close() -> void:
 	tw.tween_property(_root, "modulate:a", 0.0, 1.6)
 	tw.tween_callback(func() -> void: visible = false)
 
+func _input(event: InputEvent) -> void:
+	if visible and _confirming and event.is_action_pressed("pause"):
+		_confirming = false
+		_refresh()
+		get_viewport().set_input_as_handled()
+
 func _on_play() -> void:
 	# Con partida guardada pide una segunda pulsación antes de borrarla.
 	if SaveSystem.has_save() and not _confirming:
@@ -113,6 +121,8 @@ func _on_play() -> void:
 	new_game.emit()
 
 func _open_settings() -> void:
+	_confirming = false
+	_refresh()
 	_column.visible = false
 	if _book:
 		_book.visible = false
@@ -130,23 +140,23 @@ func _add_button(key: String, _text_key: String, action: Callable) -> void:
 	var button := Button.new()
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	button.custom_minimum_size = Vector2(300.0, 0.0)
-	button.add_theme_font_size_override("font_size", 24)
+	button.custom_minimum_size = Vector2(320.0, 0.0)
+	button.add_theme_font_size_override("font_size", 27)
 	var clear := StyleBoxEmpty.new()
-	clear.content_margin_left = 4.0
+	clear.content_margin_left = 18.0
 	clear.content_margin_top = 9.0
 	clear.content_margin_bottom = 9.0
 	var active := StyleBoxFlat.new()
-	active.bg_color = Color(1.0, 1.0, 1.0, 0.0)
+	active.bg_color = Color(0.04, 0.075, 0.11, 0.42)
 	active.border_width_left = 4
 	active.border_color = Hud.VERMILION
-	active.content_margin_left = 20.0
+	active.content_margin_left = 18.0
 	active.content_margin_top = 9.0
 	active.content_margin_bottom = 9.0
 	button.add_theme_stylebox_override("normal", clear)
 	for state: String in ["hover", "focus", "pressed"]:
 		button.add_theme_stylebox_override(state, active)
-	button.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.82))
+	button.add_theme_color_override("font_color", Color(1.0, 0.97, 0.91, 0.98))
 	button.add_theme_color_override("font_hover_color", Color.WHITE)
 	button.add_theme_color_override("font_focus_color", Color.WHITE)
 	button.pressed.connect(func() -> void:

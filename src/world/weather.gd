@@ -18,6 +18,9 @@ var _dry: Array[Dictionary] = []
 var _thunder_in: float = 14.0
 var _covered: bool = false
 var _wet_now: float = -1.0
+var _moisture: float = 0.0
+var _roof_in: float = 0.0
+var _roof_ray := PhysicsRayQueryParameters3D.new()
 
 func setup(tod: TimeOfDay) -> void:
 	_tod = tod
@@ -38,9 +41,11 @@ func setup(tod: TimeOfDay) -> void:
 func set_progress(metres: float) -> void:
 	level = RunVariation.rain_at(metres)
 	_tod.rain = level
-	# El suelo tarda en secarse más que el cielo en abrirse.
-	var wet := maxf(level, _wet_now - 0.004) if _wet_now > level else level
-	if absf(wet - _wet_now) > 0.004:
+
+func _dry_ground(delta: float) -> void:
+	_moisture = maxf(level, _moisture - delta / Tuning.DRY_SECONDS)
+	var wet := _moisture
+	if absf(wet - _wet_now) >= 0.004 or (wet == 0.0 and _wet_now != wet):
 		_wet_now = wet
 		for item in _dry:
 			var mat := item["mat"] as StandardMaterial3D
@@ -55,10 +60,12 @@ func _exit_tree() -> void:
 		mat.albedo_color = item["color"] as Color
 
 func _physics_process(delta: float) -> void:
+	_dry_ground(delta)
 	var raining := level > 0.02
 	_drops.emitting = raining
 	_floor.visible = raining
 	if not raining:
+		_roof_in = 0.0
 		AudioManager.set_rain(0.0, false)
 		return
 	var camera := get_viewport().get_camera_3d()
@@ -70,9 +77,14 @@ func _physics_process(delta: float) -> void:
 	_drops.global_position = eye + ahead.normalized() * 5.0 + Vector3.UP * HEIGHT_M
 	_drops.amount_ratio = level
 	# El mapa de alturas solo se rehace al cambiar de casilla.
-	_floor.global_position = Vector3(snappedf(eye.x, 6.0), eye.y + 4.0, snappedf(eye.z, 6.0))
-	var up := PhysicsRayQueryParameters3D.create(eye, eye + Vector3.UP * 12.0, ROOF_MASK)
-	_covered = not get_world_3d().direct_space_state.intersect_ray(up).is_empty()
+	_floor.global_position = Vector3(snappedf(eye.x, 6.0), snappedf(eye.y, 2.0) + 4.0, snappedf(eye.z, 6.0))
+	_roof_in -= delta
+	if _roof_in <= 0.0:
+		_roof_in = Tuning.ROOF_INTERVAL
+		_roof_ray.from = eye
+		_roof_ray.to = eye + Vector3.UP * 12.0
+		_roof_ray.collision_mask = ROOF_MASK
+		_covered = not get_world_3d().direct_space_state.intersect_ray(_roof_ray).is_empty()
 	AudioManager.set_rain(level, _covered)
 	_thunder_in -= delta
 	if _thunder_in <= 0.0 and level > 0.7:

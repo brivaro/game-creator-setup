@@ -22,7 +22,7 @@ func _on_body(_body: Node3D) -> void:
 		return
 	GameState.set_flag(_done_flag())
 	AudioManager.play_at("announce", horn_at, REACH_M)
-	await get_tree().create_timer(CHIME_SEC).timeout
+	await get_tree().create_timer(CHIME_SEC, false).timeout
 	if not is_inside_tree():
 		return
 	AudioManager.play_at("announce_voice", horn_at, REACH_M)

@@ -13,6 +13,7 @@ const DENSE: Array[String] = ["ja", "zh_CN", "ko"]
 
 var current_locale: String = "es"
 var _tables: Dictionary = {}
+var _imported: Dictionary[String, Translation] = {}
 
 func _ready() -> void:
 	for locale: String in NAMES:
@@ -36,12 +37,18 @@ func set_locale(code: String) -> void:
 	EventBus.settings_changed.emit()
 
 func has_key(key: String) -> bool:
-	return (_tables["es"] as Dictionary).has(key)
+	return not _message("es", key).is_empty()
+
+func _message(locale: String, key: String) -> String:
+	# Las traducciones comprimidas permiten consultar claves, no enumerarlas.
+	if _imported.has(locale):
+		return String(_imported[locale].get_message(key))
+	return str((_tables[locale] as Dictionary).get(key, ""))
 
 func tr_key(key: String, args: Dictionary = {}) -> String:
 	var raw := key
 	for locale: String in [current_locale, FALLBACK, "es"]:
-		var found := str((_tables[locale] as Dictionary).get(key, ""))
+		var found := _message(locale, key)
 		if not found.is_empty():
 			raw = found
 			break
@@ -71,10 +78,7 @@ func _load_imported() -> void:
 		var path := "res://config/i18n/strings.%s.translation" % locale
 		if not ResourceLoader.exists(path):
 			continue
-		var table := load(path) as Translation
-		var out := _tables[locale] as Dictionary
-		for key: String in table.get_message_list():
-			out[key] = String(table.get_message(key))
+		_imported[locale] = load(path) as Translation
 
 func _load_csv() -> void:
 	var file := FileAccess.open(CSV_PATH, FileAccess.READ)

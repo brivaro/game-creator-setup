@@ -1,6 +1,6 @@
 // Validador del mundo sin motor: node tools/world/check.mjs
 // 1) caras coplanares (parpadeo)  2) suelo, altura libre y paso a lo largo del recorrido  3) fugas laterales  4) terreno que asoma por encima de lo pisable
-import { humanHand } from './hands.mjs'; import { Kit } from './kit.mjs'; import { BVH, trisOf, Geo } from './lib.mjs'; import { regions } from './regions.mjs'; import { buildTerrain, terrainCollider } from './terrain.mjs'; import * as L from './layout.mjs'; import { story } from './story.mjs'; import { T, RY, chain } from './lib.mjs';
+import { humanHand } from './hands.mjs'; import { Kit } from './kit.mjs'; import { BVH, trisOf, Geo } from './lib.mjs'; import { grow } from "./vegetation.mjs"; import { regions, MIRRORS, FIELD_POSTS, scatter } from './regions.mjs'; import { buildTerrain, terrainCollider } from './terrain.mjs'; import * as L from './layout.mjs'; import { story } from './story.mjs'; import { T, RY, chain } from './lib.mjs';
 let bad = 0; const fail = (t, a) => { if (a.length) { bad += a.length; console.log(`FALLO ${t}: ${a.length}`); for (const x of a.slice(0, 12)) console.log('   ', x); } else console.log(`ok    ${t}`); };
 // 1) Trama vertical de 0,25 m: dos superficies horizontales de distinto material a menos de 8 mm en la misma columna parpadean.
 {
@@ -10,6 +10,12 @@ let bad = 0; const fail = (t, a) => { if (a.length) { bad += a.length; console.l
   const hits = new Map(); for (const [k, v] of cell) if (v.length > 1) for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (Math.abs(v[i].y - v[j].y) < 0.008 && !(v[i].m === v[j].m && v[i].reg === v[j].reg)) { const X = Math.round(k / 200003), id = [v[i].reg + ':' + v[i].m, v[j].reg + ':' + v[j].m].sort().join(' <-> '); const h = hits.get(id) || { n: 0, at: `${(X * ST).toFixed(1)}, ${v[i].y.toFixed(2)}, ${((k - X * 200003) * ST).toFixed(1)}` }; h.n++; hits.set(id, h); }
   fail('caras coplanares (m² solapados)', [...hits].filter(([, h]) => h.n * ST * ST > 0.2).sort((a, b) => b[1].n - a[1].n).map(([id, h]) => `${(h.n * ST * ST).toFixed(1)} m²  ${id}  en ${h.at}`));
 }
+// No invadir el tablero de la pasarela con matas ni repetir una frase en los dos espejos.
+grow();
+const tufts = [...scatter.grass_a, ...scatter.grass_b].filter(m => Math.abs(m[12]+65.2) <= 5.2 && Math.abs(m[14]+79) <= 2.4);
+fail('pasarela libre de hierba', tufts.map(m => [m[12],m[14]]));
+const mirrors = story.arrozales.filter(o => o.id.startsWith('RoadMirror')).map(o => o.x.vo_lines.sarr[0]);
+fail('diálogos de los espejos', mirrors.filter((line,i) => mirrors.indexOf(line) !== i));
 // 2 y 3) Física: se recorre la línea con las colisiones reales.
 {
   const G = new Geo(), floor = [], wall = []; for (const k of Object.values(regions)) for (const [s, g] of k.cols) { const t = trisOf(g); for (const v of t) (s === 'limite' ? wall : floor).push(v); } for (const v of trisOf(terrainCollider())) floor.push(v); void G; const all = new BVH(new Float32Array(floor.concat(wall))), F = new BVH(new Float32Array(floor)), gates = new Geo(); for (const o of Object.values(story).flat()) if (o.c === 'FlagMover') gates.at(chain(T(...o.p), RY(o.ry || 0)), () => gates.box('col', ...o.body)); const shut = new BVH(new Float32Array(floor.concat(wall, trisOf(gates)))); // con las puertas cerradas
@@ -27,6 +33,42 @@ let bad = 0; const fail = (t, a) => { if (a.length) { bad += a.length; console.l
 { const m = new Map(); for (const [n, k] of Object.entries(regions)) for (const [mat, g] of k.groups) { if (/^leaf|^flower|^grass|^cloth/.test(mat)) continue; const p = g.p, N = g.n; for (let i = 0; i < g.i.length; i += 3) { const [a, b, c] = [g.i[i] * 3, g.i[i + 1] * 3, g.i[i + 2] * 3], u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]], v = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]], x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x); if (l < 1e-7) continue; if ((x[0] * (N[a] + N[b] + N[c]) + x[1] * (N[a + 1] + N[b + 1] + N[c + 1]) + x[2] * (N[a + 2] + N[b + 2] + N[c + 2])) / l < -0.6) { const id = `${n}:${mat}`, e = m.get(id) || { n: 0, at: [p[a], p[a + 1], p[a + 2]].map((q) => q.toFixed(1)).join(', ') }; e.n++; m.set(id, e); } } } fail('caras invertidas', [...m].filter(([, e]) => e.n > 12).sort((a, b) => b[1].n - a[1].n).map(([id, e]) => `${e.n} en ${id} p. ej. ${e.at}`)); }
 // 7) Manos de persona: del nudillo a la punta, el dedo medio ocupa menos del 52 % de la mano. En la del Revisor pasa del 65 %.
 { const k = new Kit(); humanHand(k, { side: 1, at: T(0, 0, 0), bend: 0, cell: 0.004 }); let tip = 0; for (const g of k.groups.values()) for (let i = 1; i < g.p.length; i += 3) tip = Math.min(tip, g.p[i]); const q = -tip / (0.095 - tip); fail('proporción de los dedos', q > 0.45 && q < 0.52 ? [] : [`el dedo medio ocupa el ${(q * 100).toFixed(0)} % de la mano`]); }
+// Desde el camino se debe ver la cara de los diales y el poste no puede invadir el asfalto.
+{
+  const path = L.PATHS.find((p) => p.id === 'camino'), issues = [];
+  for (const [x, , z] of MIRRORS) {
+    const gap = Math.min(...path.pts.map((p) => Math.hypot(p[0] - x, p[2] - z))) - path.hw;
+    if (gap < 0.4) issues.push('espejo en calzada ' + [x, z].map((n) => n.toFixed(2)));
+  }
+  const posts = new Geo();
+  posts.groups.set('wood_grey', regions.arrozales.groups.get('wood_grey'));
+  const timber = new BVH(new Float32Array(trisOf(posts)));
+  for (const [x,y,z,d,s,side] of FIELD_POSTS) {
+    const base = timber.hit([x + 0.02, y - 0.45, z + 0.01], [0.00001, 1, 0.00001], 1);
+    if (base > 0.45) issues.push('base de poste en el aire ' + [x,y,z]);
+    if (d < 1.15 || (s > 223.8 && s < 228.2 && side > 0) || y < 2.30) issues.push('poste sin apoyo o delante de la parada ' + [x,y,z]);
+  }
+  const lock = story.arrozales.find((o) => o.id === 'FieldLock'), front = L.along(L.s('cruce') - 42);
+  const a = lock.ry * Math.PI / 180;
+  if ((front[0] - lock.p[0]) * Math.sin(a) + (front[2] - lock.p[2]) * Math.cos(a) <= 0) issues.push('diales al dorso de la verja');
+  fail('arcén y cara del candado', issues);
+}
+// La llave debe descansar a la vista en todas las variantes, también entre los libros.
+{
+  const key = story.apeadero.find(o => o.id === 'WindingKey');
+  const furniture = new BVH(new Float32Array(trisOf(regions.apeadero)));
+  const issues = [];
+  for (const [x,y,z] of [key.p, ...key.x.other_spots.varr]) {
+    for (const [dx,dz] of [[0,0],[-0.043,0],[0.043,0],[0,0.06]]) {
+      const gap = furniture.hit([x+dx,y+0.7,z+dz], [0.00001,-1,0.00001], 1) - 0.7;
+      if (gap < -0.003 || gap > 0.012) {
+        issues.push('llave tapada o sin apoyo en ' + [x,y,z] + ' · diferencia ' + gap.toFixed(3));
+        break;
+      }
+    }
+  }
+  fail('llave de cuerda visible en las tres posiciones', issues);
+}
 // 5) Laberinto resoluble y con bucles
 { const M = L.MAZE, dead = M.open.filter((o) => o.size === 1).length; fail('laberinto', [...(M.reach < M.n * M.n ? [`solo ${M.reach} celdas accesibles`] : []), ...(M.sol.length < 10 ? [`solución demasiado corta: ${M.sol.length}`] : []), ...(dead > 5 ? [`${dead} callejones sin salida`] : [])]); console.log(`      solución de ${M.sol.length} celdas, ${dead} callejones`); }
 console.log(bad ? `\n${bad} avisos` : '\nmundo válido'); process.exitCode = bad ? 1 : 0;

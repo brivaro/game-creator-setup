@@ -38,7 +38,7 @@ tools/world/  (Node 22, sin dependencias)
 assets/world/ · assets/materials/ · config/lighting_presets/ · src/world/regions/*.tscn
 ```
 
-**Regla:** lo generado no se edita. Se cambia la fuente y se vuelve a generar. Para retocar una escena de `src/world/regions/` en el editor y conservarla, genera con `--keep-scenes`.
+**Regla:** lo generado no se edita. Se cambia la fuente y se vuelve a generar. El generador conserva los UID de importación de modelos, objetos y regiones. Si se retira una pieza del catálogo, revisar los archivos obsoletos antes de exportar. Para retocar una escena de `src/world/regions/` en el editor y conservarla, genera con `--keep-scenes`. Añadir `--refresh-scene=apeadero` permite regenerar solo esa región y conservar el resto de escenas editadas.
 
 ## Código del juego
 
@@ -50,7 +50,7 @@ assets/world/ · assets/materials/ · config/lighting_presets/ · src/world/regi
 | `src/vehicles/` | Lo que se monta: base común, bici y vagoneta |
 | `src/interact/` | Objetos, notas, palancas, secuencias, faroles, telescopio, teléfono, radios, señal, recuerdos y elección final |
 | `src/stealth/` | El Revisor, su cuerpo, su visita a casa de Mio, apariciones y capturas, sustos, carracas, espejo, escondites y estatuas |
-| `src/ui/` | HUD, cuaderno, notas, cuaderno de sellos, modo foto, menús, ajustes y panel F3 |
+| `src/ui/` | HUD, visor de objetos, cuaderno, notas, cuaderno de sellos, modo foto, menús, ajustes y panel F3 |
 | `src/tests/` | Pruebas sin ventana |
 | `config/` | `tuning.gd` (todos los números), luces por hora y textos |
 
@@ -58,7 +58,7 @@ assets/world/ · assets/materials/ · config/lighting_presets/ · src/world/regi
 
 **La hora y el sonido** dependen de los metros recorridos, con un suavizado para que no salten si el jugador corre.
 
-**Guardado:** `user://save_v2.json`, con versión y escritura segura. Se guarda en 14 puntos del recorrido y al resolver cada puzle. Los ajustes van aparte, en `user://settings_v1.json`, y los sellos y finales vistos, en `user://profile_v1.json`.
+**Guardado:** `user://save_v2.json`, con versión y escritura segura. Se guarda en 14 puntos del recorrido y al superar los obstáculos principales. La posición al continuar es la del último punto seguro. La semilla y las banderas se restauran antes de construir los puzles. La primera mirada completa por el telescopio guarda scope_used. La llegada del tren del mar distingue entre tren en marcha y tren ya detenido con el Revisor en el andén. Los ajustes van aparte, en `user://settings_v1.json`, y los sellos y finales vistos, en `user://profile_v1.json`.
 
 **Variación entre partidas:** `RunVariation` da a cada pieza una elección estable a partir de una semilla guardada con la partida. La primera partida usa siempre la opción cero. Las pistas escritas y las soluciones salen de los mismos datos, así que no pueden contradecirse. Un texto con versión `.again` la usa quien repite.
 
@@ -91,11 +91,14 @@ godot --headless --path . --script .agents/skills/godot-gdscript/assets/check_sc
 godot --headless --path . --script res://src/tests/compile_shaders.gd
 godot --headless --path . --script res://src/tests/test_ui_layout.gd
 godot --headless --path . --script res://src/tests/test_gameplay_rules.gd
+godot --headless --path . --fixed-fps 60 --script res://src/tests/test_story_zones.gd
 ```
 
 Para ver un cambio, lo normal es un guion corto con `tools/world/preview/stage.mjs`: está explicado en `.agents/skills/godot-seamless-world/references/probar-con-webgl.md`.
 
-Al exportar, el filtro de recursos incluye `*.json` y `*.csv`: el mundo y los textos se leen de ahí.
+En Windows, `godot --headless --export-pack "Windows Desktop" build/win/SummerTide.pck` crea el paquete local. Se ejecuta con `godot --main-pack build/win/SummerTide.pck`. Para generar el ejecutable independiente usar `godot --headless --export-release "Windows Desktop" build/win/SummerTide.exe`. En este equipo las plantillas están aisladas en build/qa/Godot/export_templates/4.8.stable. Para exportar, apuntar APPDATA a la ruta absoluta de build/qa solo en el proceso de prueba. Entregar el EXE con su PCK.
+
+Al exportar, el filtro de recursos incluye `*.json` y `*.csv`: Godot convierte el CSV en recursos Translation comprimidos. Consultar cada clave con get_message. Ejecutar el control del paquete desde build/win, porque desde la raíz se puede leer el CSV suelto y ocultar un error de exportación.
 
 ## Herramientas
 

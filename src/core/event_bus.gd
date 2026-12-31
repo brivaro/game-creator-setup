@@ -1,10 +1,10 @@
 extends Node
 ## Señales globales: la simulación emite hechos; audio, interfaz, efectos e IA escuchan sin conocerse.
 
+# El emisor y los oyentes de estas señales viven en otros nodos.
+@warning_ignore_start("unused_signal")
 signal step_taken(surface_type: StringName, intensity: float)
 signal lantern_toggled(is_on: bool)
-signal crouch_changed(is_crouched: bool)
-signal hide_state_changed(is_hidden: bool)
 
 signal prompt_changed(action_key: String)
 signal hint_requested(text_key: String, action_name: String, seconds: float)
@@ -21,6 +21,7 @@ signal story_event(event_name: String)
 signal chapter_changed(chapter_index: int, title_key: String)
 signal checkpoint_saved()
 signal ending_chosen(kind: String)
+signal stamp_requested(id: String)
 signal stamp_collected(id: String)
 
 signal threat_changed(level: float, state_name: String)
@@ -35,3 +36,4 @@ signal debug_overlay_toggled(visible: bool)
 signal debug_cones_toggled(visible: bool)
 signal debug_waypoint_requested(chapter_index: int)
 signal debug_time_requested(preset_id: String)
+@warning_ignore_restore("unused_signal")

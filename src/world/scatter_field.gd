@@ -35,7 +35,8 @@ func _build(model_name: String, view_range: Array, floats: PackedFloat32Array, c
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.visibility_range_begin = float(view_range[0])
+		# El relevo entra durante la salida de la copa cercana.
+		node.visibility_range_begin = maxf(0.0, float(view_range[0]) - FADE_M)
 		node.visibility_range_begin_margin = FADE_M if float(view_range[0]) > 0.0 else 0.0
 		# El alcance se mide al centro de la celda: sin relevo lejano se le suma su radio.
 		node.visibility_range_end = float(view_range[1]) + cell_radius

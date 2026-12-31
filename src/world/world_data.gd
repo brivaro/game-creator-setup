@@ -44,9 +44,9 @@ static func to_path(value: Variant) -> PackedVector3Array:
 func project(pos: Vector3, near_s: float) -> float:
 	var best := near_s
 	var best_d := INF
-	for i in range(route.size() - 1):
-		if route_s[i + 1] < near_s - SEARCH_M or route_s[i] > near_s + SEARCH_M:
-			continue
+	var first := maxi(0, route_s.bsearch(near_s - SEARCH_M) - 1)
+	var last := mini(route.size() - 1, route_s.bsearch(near_s + SEARCH_M, false))
+	for i in range(first, last):
 		var c := Geometry3D.get_closest_point_to_segment(pos, route[i], route[i + 1])
 		var d := c.distance_squared_to(pos)
 		if d < best_d:

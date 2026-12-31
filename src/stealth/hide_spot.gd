@@ -25,4 +25,3 @@ func _change(entered: bool) -> void:
 	var hidden_now := _inside > 0
 	if hidden_now != GameState.is_hidden:
 		GameState.is_hidden = hidden_now
-		EventBus.hide_state_changed.emit(hidden_now)

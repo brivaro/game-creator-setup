@@ -6,9 +6,7 @@ extends Interactable
 @export var second_vo: PackedStringArray = PackedStringArray()
 
 const FIGURE_LAYER: int = 1 << 18
-const VIEW_SECONDS: float = 7.5
 
-var _uses: int = 0
 var _figure: ConductorFigure
 var _seen: float = 0.0
 
@@ -29,21 +27,27 @@ func interact(player: Node3D) -> void:
 	var viewer := player as PlayerController
 	if viewer == null or viewer.is_cinematic():
 		return
-	AudioManager.play_at(sfx, global_position)
-	_uses += 1
-	if _uses == 1:
+	var first := not GameState.has_flag("scope_used")
+	if first:
+		AudioManager.play_at(sfx, global_position)
+		_seen = 0.0
 		_spawn_figure()
-	elif _figure:
+	for line in (vo_lines if first else second_vo):
+		EventBus.vo_line_requested.emit("speaker.protagonist", line)
+	viewer.scope_finished.connect(_finish_view, CONNECT_ONE_SHOT)
+	viewer.look_through(global_position + Vector3(0.0, 1.36, 0.0), look_target, Tuning.SCOPE_FOV, Tuning.SCOPE_SECONDS, FIGURE_LAYER)
+
+func _finish_view(completed: bool) -> void:
+	if _figure:
 		_figure.queue_free()
 		_figure = null
-	for line in (vo_lines if _uses == 1 else second_vo):
-		EventBus.vo_line_requested.emit("speaker.protagonist", line)
-	await viewer.look_through(global_position + Vector3(0.0, 1.36, 0.0), look_target, 5.5, VIEW_SECONDS, FIGURE_LAYER)
-	GameState.set_flag("scope_used")
+	if completed:
+		GameState.set_flag("scope_used")
 
 func _spawn_figure() -> void:
 	_figure = ConductorFigure.build(FIGURE_LAYER)
-	get_tree().current_scene.add_child(_figure)
+	_figure.top_level = true
+	add_child(_figure)
 	_figure.global_position = look_target - Vector3(0.0, 1.2, 0.0)
 	var to_me := global_position - _figure.global_position
 	_figure.rotation.y = atan2(-to_me.x, -to_me.z)

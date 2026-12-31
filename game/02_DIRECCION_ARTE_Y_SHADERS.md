@@ -61,3 +61,9 @@ Sin caras coplanares, todas las texturas 3D con mipmaps y compresión, y detalle
 2. Se entiende adónde ir sin leer nada.
 3. Hay algo que se mueve, algo usado y algo raro.
 4. Una vuelta lenta de 360° sin parpadeos.
+
+## Lectura sobre el paisaje
+
+El encuadre del menú conserva el tren y la línea del mar. Un degradado oscuro detrás del título y las opciones protege la lectura al pasar junto a los árboles. En ajustes, el azul tinta separa los controles del paisaje. Una marca lateral y un contorno independiente distinguen la sección elegida y el foco.
+
+En los arrozales, los postes y la cuerda siguen los límites del camino, respetando los accesos. La silueta lejana del árbol grande usa su propia malla. Revisar la transición también en movimiento desde el tren.

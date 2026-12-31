@@ -72,4 +72,5 @@ func _scare() -> void:
 	get_tree().current_scene.add_child(_figure)
 	_figure.global_position = Vector3(player.global_position.x, global_position.y + 0.05, player.global_position.z) + away.normalized() * 2.3
 	_figure.rotation.y = atan2(away.x, away.z)
-	AudioManager.play_ui("sting")
+	AudioManager.play_ui("punch")
+	_figure.reveal()

@@ -23,31 +23,31 @@ func _ready() -> void:
 	style.set_corner_radius_all(3)
 	style.content_margin_left = 64.0
 	style.content_margin_right = 64.0
-	style.content_margin_top = 52.0
+	style.content_margin_top = 42.0
 	style.content_margin_bottom = 44.0
 	style.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
 	style.shadow_size = 26
 	style.shadow_offset = Vector2(0.0, 10.0)
 	sheet.add_theme_stylebox_override("panel", style)
-	add_child(sheet)
-	sheet.set_anchors_preset(Control.PRESET_CENTER)
-	sheet.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	sheet.grow_vertical = Control.GROW_DIRECTION_BOTH
-	sheet.custom_minimum_size = Vector2(640.0, 0.0)
+	var center := CenterContainer.new()
+	add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.add_child(sheet)
+	sheet.custom_minimum_size = Vector2(800.0, 0.0)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 20)
 	sheet.add_child(column)
-	_title = _ink_label(27, UIThemeFactory.display_font())
+	_title = _ink_label(32, UIThemeFactory.display_font())
 	column.add_child(_title)
 	var rule := ColorRect.new()
 	rule.color = Hud.VERMILION
 	rule.custom_minimum_size = Vector2(44.0, 2.0)
 	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(rule)
-	_body = _ink_label(20, UIThemeFactory.serif_body_font())
-	_body.add_theme_constant_override("line_spacing", 8)
+	_body = _ink_label(22, UIThemeFactory.serif_body_font())
+	_body.add_theme_constant_override("line_spacing", 6)
 	column.add_child(_body)
-	_close = _ink_label(15, UIThemeFactory.body_font())
+	_close = _ink_label(18, UIThemeFactory.body_font())
 	_close.modulate.a = 0.6
 	_close.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	column.add_child(_close)
@@ -55,6 +55,8 @@ func _ready() -> void:
 	EventBus.settings_changed.connect(_refresh)
 
 func open(note_key: String) -> void:
+	while GameState.note_open or GameState.diary_open:
+		await get_tree().process_frame
 	_key = note_key
 	_opened_at = Time.get_ticks_msec()
 	GameState.note_open = true

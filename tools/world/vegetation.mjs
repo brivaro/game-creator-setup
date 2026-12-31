@@ -17,7 +17,8 @@ const rockShape = (k, seed, sc) => { const r = rng(seed), cuts = Array.from({ le
   Object.assign(g, o); g.i = g.i.map((_, i) => i); smoothNormals(k, 'rock', 32); };
 // near/far: hasta dónde se dibuja cada nivel. fade: cruce gradual, sin aparición brusca.
 export const MODELS = {
-  tree_a: { f: (k) => K.treeBroad(k, 11, 8.6, 'leaf_broad'), range: [0, 96], far: 'tree_a_far' }, tree_b: { f: (k) => K.treeBroad(k, 23, 7.2, 'leaf_dark'), range: [0, 96], far: 'tree_b_far' }, tree_c: { f: (k) => K.treeBroad(k, 37, 10.2, 'leaf_broad'), range: [0, 96], far: 'tree_a_far' },
+  tree_a: { f: (k) => K.treeBroad(k, 11, 8.6, 'leaf_broad'), range: [0, 96], far: 'tree_a_far' }, tree_b: { f: (k) => K.treeBroad(k, 23, 7.2, 'leaf_dark'), range: [0, 96], far: 'tree_b_far' }, tree_c: { f: (k) => K.treeBroad(k, 37, 10.2, 'leaf_broad'), range: [0, 96], far: 'tree_c_far' },
+  tree_c_far: { f: (k) => { const r = rng(37); k.tube('bark', [[0, -0.5, 0], [0, 5.4, 0]], [0.37, 0.21], 6); K.blob(k, 'leaf_broad', 0, 6.8, 0, 3.2, 18, r, { cs: 1.05, wind: 0.1 }); }, range: [96, 900] },
   tree_a_far: { f: (k) => { const r = rng(5); k.tube('bark', [[0, -0.5, 0], [0, 4.6, 0]], [0.32, 0.18], 5); K.blob(k, 'leaf_broad', 0, 5.7, 0, 2.7, 15, r, { cs: 1.05, wind: 0.1 }); }, range: [96, 900] }, tree_b_far: { f: (k) => { const r = rng(6); k.tube('bark', [[0, -0.5, 0], [0, 3.9, 0]], [0.28, 0.15], 5); K.blob(k, 'leaf_dark', 0, 4.8, 0, 2.4, 14, r, { cs: 1.1, wind: 0.1 }); }, range: [96, 900] },
   pine_a: { f: (k) => K.treePine(k, 3, 7.5), range: [0, 260] }, pine_b: { f: (k) => K.treePine(k, 8, 6.2), range: [0, 260] }, cedar_0: { f: (k) => K.treeCedar(k, 1, 25, 0.44), range: [0, 420] }, cedar_1: { f: (k) => K.treeCedar(k, 2, 29, 0.5), range: [0, 420] }, cedar_2: { f: (k) => K.treeCedar(k, 3, 21, 0.38), range: [0, 420] },
   bamboo_0: { f: (k) => K.bambooClump(k, 1, 9.5, 7), range: [0, 200] }, bamboo_1: { f: (k) => K.bambooClump(k, 2, 8, 6), range: [0, 200] }, bush_a: { f: (k) => K.bush(k, 1, 0.75, 'leaf_dark'), range: [0, 110] }, bush_b: { f: (k) => K.bush(k, 2, 0.95, 'leaf_broad'), range: [0, 110] },
@@ -45,4 +46,13 @@ export function grow() {
   for (const p of near) for (let i = 0; i < 3; i++) { const a = r() * 6.283, d = r.r(3.2, 15), x = p[0] + Math.cos(a) * d, z = p[2] + Math.sin(a) * d, q = sample(x, z); if (q.h < 1.4 || q.mud || q.near < 1.4 || !free(x, z, 0.5)) continue; put(r.pick(['bush_a', 'bush_b', 'bush_a']), x, q.h - 0.12, z, r.r(0, 360), r.r(0.6, 1.2)); }
   const patch = (m, x, z, R1, n, s = 1) => { for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * R1, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, q = sample(px, pz); if (q.h < 1 || q.mud || q.near < 0.2 || !free(px, pz, 0.12) || Math.abs(sample(px, pz, true).h - q.h) > 0.08) continue; put(m, px, q.h - 0.03, pz, m === 'sunflower' ? 90 + r.r(-28, 28) : r.r(0, 360), s * r.r(0.82, 1.2)); } }; // los girasoles miran todos al este
   patch('sunflower', -66, -70, 6, 90); patch('sunflower', 2.5, 9.5, 4, 40); { const f = (s, lat, R1, n) => { const q = beside(s, lat); patch('hollyhock', q.x, q.z, R1, n); }; f(72, 4.6, 2.4, 26); f(88, 6.2, 3.4, 44); f(99, 5.6, 2.8, 34); f(52, 4.4, 2.0, 18); f(47, -4.6, 2.4, 18); const q = beside(58, -5.4); patch('sunflower', q.x, q.z, 3.4, 40); } patch('sunflower', 14, -249, 4, 40); patch('higanbana', -42, -64, 6, 80); patch('higanbana', -37, -176, 7, 110); for (let i = 0; i < 6; i++) patch('higanbana', 455 + i * 8.4, -340 + (i % 2 ? 1 : -1) * 4.7, 2.6, 70); patch('higanbana', 548, -446, 4, 70); patch('higanbana', 640, -286, 5, 80); patch('higanbana', 760, -209, 4, 60); patch('hydrangea', 533, -443, 3.2, 14); patch('hydrangea', 547, -458.5, 4, 14); patch('hydrangea', -68, -98, 4, 12);
+  // El desbroce se aplica al final para conservar la secuencia de siembra de la isla.
+  const stop = beside(226, 4.5);
+  for (const id of ['grass_a','grass_b']) {
+    scatter[id] = scatter[id].filter(m => {
+      const x = m[12], z = m[14];
+      if (Math.abs(x + 65.2) < 5.55 && Math.abs(z + 79) < 2.8) return false;
+      return Math.hypot(x - stop.x, z - stop.z) > 2.65;
+    });
+  }
 }

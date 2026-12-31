@@ -108,7 +108,7 @@ export function buildTerrain(log) {
 export function terrainCollider() {
   const geo = new Geo(), g = geo.group('col'), st = 1.5, idx = new Map(), id = (i, j) => { const k = i * 65536 + j + 32768; let v = idx.get(k); if (v === undefined) { v = g.p.length / 3; g.p.push(i * st, H(i * st, j * st), j * st); idx.set(k, v); } return v; }, done = new Set(), SK = [L.s('puente'), L.s('isla'), L.TUN[0] + 1, L.TUN[1] - 1];
   for (const p of L.ROUTE) {
-    if (p[3] > SK[0] && p[3] < SK[1] || p[3] > SK[2] && p[3] < SK[3]) continue; const R = 17, a = Math.floor((p[0] - R) / st), b = Math.floor((p[2] - R) / st), n = Math.ceil(2 * R / st);
+    if (p[3] > SK[0] && p[3] < SK[1] || p[3] > SK[2] && p[3] < SK[3]) continue; const R = p[3] > 66 && p[3] < 146 ? 29 : 17, a = Math.floor((p[0] - R) / st), b = Math.floor((p[2] - R) / st), n = Math.ceil(2 * R / st);
     for (let i = a; i < a + n; i++) for (let j = b; j < b + n; j++) { const k = i * 65536 + j; if (done.has(k)) continue; done.add(k); if (H(i * st, j * st) < -1.2) continue; const q = id(i, j), r = id(i + 1, j), s = id(i, j + 1), t = id(i + 1, j + 1); g.i.push(q, s, r, r, s, t); }
   }
   const v = (i) => [g.p[i * 3], g.p[i * 3 + 1], g.p[i * 3 + 2]], o = []; for (let i = 0; i < g.i.length; i += 3) if (!cutOut(v(g.i[i]), v(g.i[i + 1]), v(g.i[i + 2]))) o.push(g.i[i], g.i[i + 1], g.i[i + 2]); g.i = o;

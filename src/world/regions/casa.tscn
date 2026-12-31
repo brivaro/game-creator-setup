@@ -228,6 +228,7 @@ collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
 sets_flag = "crayons"
+item_key = "item.crayons"
 one_shot = true
 vo_lines = PackedStringArray("vo.ch6.crayons_1", "vo.ch6.crayons_2", "vo.ch6.crayons_3")
 

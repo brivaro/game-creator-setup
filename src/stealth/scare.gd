@@ -70,7 +70,7 @@ func _play() -> void:
 			var figure := ConductorFigure.build()
 			figure.pose_now("rise")
 			add_child(figure)
-			await get_tree().create_timer(1.1).timeout
+			await get_tree().create_timer(1.1, false).timeout
 			figure.vanish(0.5)
 	for line in vo_lines:
 		EventBus.vo_line_requested.emit("speaker.protagonist", line)
@@ -108,7 +108,7 @@ func _lights_out() -> void:
 	for light in near:
 		light.visible = false
 		AudioManager.play_at("light_off", light.global_position, 30.0)
-		await get_tree().create_timer(0.42).timeout
-	await get_tree().create_timer(3.0).timeout
+		await get_tree().create_timer(0.42, false).timeout
+	await get_tree().create_timer(3.0, false).timeout
 	for light in near:
 		light.visible = true

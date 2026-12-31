@@ -53,13 +53,35 @@ func toggle() -> void:
 func drop(player: PlayerController) -> void:
 	if _dropped or not GameState.has_flag("has_lantern") or not player.is_on_floor():
 		return
+	# El asa tiene que caber y la base debe apoyarse en suelo transitable.
+	var space := player.get_world_3d().direct_space_state
+	var start := player.global_position + Vector3.UP * 0.5
+	var forward := -Basis(Vector3.UP, player.look_yaw()).z
+	var at := start + forward * Tuning.LANTERN_DROP_M
+	var ray := PhysicsRayQueryParameters3D.create(start, at + forward * Tuning.LANTERN_CLEARANCE_M, 1)
+	if not space.intersect_ray(ray).is_empty():
+		return
+	ray.from = at
+	ray.to = at + Vector3.DOWN
+	var hit := space.intersect_ray(ray)
+	if hit.is_empty() or (hit["normal"] as Vector3).y < 0.85:
+		return
+	var ground: Vector3 = hit["position"]
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = Tuning.LANTERN_CLEARANCE_M
+	clearance.shape = shape
+	clearance.collision_mask = 1
+	clearance.transform = Transform3D(Basis.IDENTITY, ground + Vector3.UP * 0.17)
+	if not space.intersect_shape(clearance, 1).is_empty():
+		return
 	_dropped = true
 	if GameState.lantern_on:
 		GameState.lantern_on = false
 		EventBus.lantern_toggled.emit(false)
 	var lantern := DroppedLantern.new()
 	player.get_parent().add_child(lantern)
-	lantern.global_position = player.global_position - Basis(Vector3.UP, player.look_yaw()).z * 0.7
+	lantern.global_position = ground
 	AudioManager.play_at("lantern", lantern.global_position)
 
 func pick_up(lit: bool) -> void:
@@ -70,6 +92,8 @@ func pick_up(lit: bool) -> void:
 ## Al reaparecer, el farolillo vuelve a la mano aunque se quedara atrás.
 func recover() -> void:
 	for node in get_tree().get_nodes_in_group("bait"):
+		if node is DroppedLantern:
+			(node as DroppedLantern).enabled = false
 		node.queue_free()
 	_dropped = false
 

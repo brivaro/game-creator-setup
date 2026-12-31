@@ -2,6 +2,8 @@
 
 > Contiene la historia completa, finales incluidos.
 
+El paso a nivel permite volver a la estación y a la máquina después del tren. Las barreras se levantan al quedar libre la vía si se han resuelto las palancas. La gata sigue el último hito alcanzado incluso cuando quedan pistas opcionales atrás.
+
 ## La historia
 
 **Antes.** Hace diecisiete veranos, una criatura de siete años pasaba las vacaciones con su tía Mio, jefa de estación de Umishima. Una noche vio luces, creyó que era un tren y subió. No llevaba el billete picado. Mio se cambió por ella: se sentó en su sitio. Oficialmente, desapareció a las 17:42.
@@ -49,7 +51,7 @@ Es el cobrador de un tren que se hundió en 1961 y que no llega nunca. Busca al 
 
 **Un regulador de tensión** lo aleja si lleva unos cuarenta segundos encima de ti y lo acerca si llevas medio minuto sin saber de él. Lo manda a una zona cercana, nunca a tu posición: no hace trampas. Si te atrapa varias veces seguidas, afloja un poco sin decirlo.
 
-**Al atraparte** abre los brazos, espera un instante y te coge la cabeza con las dos manos. El billete de la boca se levanta y sale una lengua de billetes. Vuelves al último punto de guardado sin perder puzles, con cuatro segundos de margen.
+**Al atraparte** el Revisor conserva su posición. La cámara se vuelve hacia él, se oye el picabilletes y la mirada cae de lado hasta el suelo antes del negro. Con sustos suaves queda el fundido sin caída. Vuelves al último punto de guardado sin perder puzles, con cuatro segundos de margen. En la casa, ver al jugador inicia el acercamiento. Solo lo alcanza de cerca con el camino despejado.
 
 Todos los números están en `config/tuning.gd`.
 
@@ -92,6 +94,8 @@ Hay ocho mesas de sello, una por lugar: tren, estación, arrozales, mirador, hel
 
 ## Finales
 
+Una vez elegida la respuesta, la cámara acompaña la despedida en primera persona. En los dos finales de andén pasa del Revisor a Mio. Dentro del tren, el asiento mira a la ventana que da al andén. En los tres la última página del cuaderno conserva el texto, el sello y la opción de volver al menú.
+
 - **Entregar el billete.** El Revisor lo anula y deja un asiento libre. Mio aparece en el andén, al amanecer.
 - **Subir al tren.** Ocupas su sitio. Ella despierta en el andén con el cuaderno en las manos.
 - **Pedirle el suyo** (solo con los seis recuerdos). Nadie le picó nunca el billete, y por eso no puede bajarse. Al preguntárselo, se baja. Quedan el farol en el suelo, el tren vacío y Mio.
@@ -111,3 +115,11 @@ Hay ocho mesas de sello, una por lugar: tren, estación, arrozales, mirador, hel
 ## Medidas del espacio
 
 Jugador de 1,72 m, agachado 1,05. Pasos de 2,4 m o más. Puertas de 2,05 m. Laberinto de 7 × 7 celdas de 6 m, con varias vueltas y solo dos callejones sin salida.
+
+## El asiento de enfrente
+
+Durante el primer túnel vuelve la mano. Baja el ambiente y desde el asiento aún vacío llegan dos golpes de perforadora. Solo entonces se deja ver el Revisor. Con sustos fuertes desactivados se omite el acento musical de esa aparición. La segunda visión de la mano al final da sentido a la primera.
+
+
+## Sección para tambien mejorar otras cosas
+La mano que me coje, se corta y es algo raro, que de mas miedo y susto al aparecer.

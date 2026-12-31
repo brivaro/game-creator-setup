@@ -2,8 +2,12 @@
 
 Se actualiza el mismo día que entra un recurso.
 
+## Referencias de control de calidad
+
+Las 58 capturas de Summer Tide en `game/refs/06_qa/` fueron aportadas por el autor del proyecto para documentar incidencias. Se conservan sin editar para revisión interna, fuera de la importación de Godot y del material promocional.
+
 ## Motor
-- **Godot Engine 4.8** — MIT. Incluye **Jolt Physics** — MIT.
+- **Godot Engine 4.8** — MIT. Incluye **Jolt Physics** — MIT. Plantillas x86_64 de [Godot 4.8 estable](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) para la exportación local de Windows.
 
 ## Recursos de terceros
 
@@ -37,3 +41,7 @@ Se actualiza el mismo día que entra un recurso.
 
 ## Nombres
 Líneas, estaciones, bebidas y carteles son inventados. No aparece ninguna marca real.
+
+## Elementos procedurales del viaje
+
+Vagón, túnel, barcas, granja, puente de la acequia, llaves, manos, figura del espejo, camisa, mangas, pantalón y calzado, postes y cuerdas de los arrozales, silueta lejana del árbol grande y revisión del maullido sintético. Recursos propios generados con código del proyecto en tools/world/props.mjs, kit.mjs, regions.mjs, vegetation.mjs y audio.mjs con asistencia de Codex (OpenAI). Se reutilizan los materiales del proyecto. Las capturas son renderizados del mundo generado.

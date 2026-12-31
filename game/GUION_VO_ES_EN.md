@@ -2,13 +2,13 @@
 
 > Hoja generada con `python3 tools/export_vo_script.py` desde `config/i18n/strings.csv`: se edita el CSV, no este fichero.
 
-197 líneas y unos 13 minutos por idioma, calculados por tiempo de lectura.
+198 líneas y unos 13 minutos por idioma, calculados por tiempo de lectura.
 
 Cada grabación va en `assets/audio/vo/<es|en>/<clave>.ogg`, por ejemplo `assets/audio/vo/es/vo.ch6.knock.ogg`. El juego la usa en cuanto existe, sin tocar código, y alarga el subtítulo si la voz dura más. Las líneas sin fichero salen solo como subtítulo.
 
 Formato: OGG Vorbis, mono, 48 kHz, −16 LUFS, pico máximo −1,5 dBTP, menos de 40 ms de silencio al principio y al final. Sin reverberación grabada: la pone el juego. Si una voz se hace con IA, el modelo, la versión y la licencia se apuntan en `CREDITS.md`.
 
-## Protagonista (165)
+## Protagonista (166)
 
 Edad y género abiertos. Habla para sí, bajo y seco. Nunca explica lo que ya se ve.
 
@@ -49,6 +49,7 @@ Edad y género abiertos. Habla para sí, bajo y seco. Nunca explica lo que ya se
 | `vo.ch3.jizo` | Tres jizos. Alguien les ha cambiado los baberos hace muy poco. | Three jizo. Someone changed their bibs very recently. |
 | `vo.ch3.scarecrow_1` | ¿Ese espantapájaros no miraba al otro lado? | Wasn't that scarecrow facing the other way? |
 | `vo.ch3.scarecrow_2` | Se han girado. Todos. | They've turned. All of them. |
+| `vo.ch3.mirror_return` | Esta vez no voy a mirar atrás. | This time I’m not looking back. |
 | `vo.ch3.mirror` | En el espejo no viene nadie. Detrás tampoco. | No one coming in the mirror. No one behind me either. |
 | `vo.ch3.farm` | El ventilador está encendido y el té, templado. Se han ido hoy. | The fan is on and the tea's still warm. They left today. |
 | `vo.ch3.coin` | Una moneda olvidada en el cajetín. Me vendrá bien. | A coin left in the tray. That could be useful. |

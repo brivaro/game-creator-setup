@@ -32,7 +32,14 @@ func _on_entered(_body: Node3D) -> void:
 		return
 	GameState.unlock_page(page)
 	_target.enabled = true
-	EventBus.hint_requested.emit("ui.hint.compare", "", 5.0)
+	var hint_flag := "hint_compare_%d" % memory_id
+	if not GameState.has_flag(hint_flag):
+		GameState.set_flag(hint_flag)
+		if not GameState.has_flag("compare_taught"):
+			GameState.set_flag("compare_taught")
+			EventBus.hint_requested.emit("ui.hint.compare", "", 5.0)
+		else:
+			EventBus.hint_requested.emit("journal.p%d.title" % page, "", 3.0)
 
 func _on_found(_who: Interactable) -> void:
 	_target.enabled = false

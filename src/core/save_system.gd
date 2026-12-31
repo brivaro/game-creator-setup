@@ -21,9 +21,15 @@ func save_game() -> void:
 		push_warning("Could not write save file: %s" % SAVE_PATH)
 		return
 	file.store_string(JSON.stringify(GameState.to_save_dict(), "\t"))
+	file.flush()
+	var error := file.get_error()
 	file.close()
-	if DirAccess.rename_absolute(tmp_path, SAVE_PATH) == OK:
-		EventBus.checkpoint_saved.emit()
+	if error == OK:
+		error = DirAccess.rename_absolute(tmp_path, SAVE_PATH)
+	if error != OK:
+		push_warning("No se pudo actualizar la partida: %s" % error_string(error))
+		return
+	EventBus.checkpoint_saved.emit()
 
 func load_game() -> bool:
 	if not has_save():
@@ -62,6 +68,7 @@ func save_settings() -> void:
 		"diary_slowmo": GameState.diary_slowmo,
 		"difficulty": GameState.difficulty,
 		"full_scares": GameState.full_scares,
+		"fullscreen": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN,
 		"bus_volumes": GameState.bus_volumes,
 	}
 	var file: FileAccess = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
@@ -97,9 +104,11 @@ func load_settings() -> void:
 	GameState.diary_slowmo = bool(data.get("diary_slowmo", false))
 	GameState.difficulty = clampi(int(data.get("difficulty", 1)), 0, 2)
 	GameState.full_scares = bool(data.get("full_scares", true))
+	if bool(data.get("fullscreen", false)) and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	var vols: Variant = data.get("bus_volumes", null)
 	if vols is Dictionary:
 		var vol_dict: Dictionary = vols as Dictionary
-		for key in GameState.bus_volumes.keys():
+		for key: String in GameState.bus_volumes:
 			if vol_dict.has(key):
 				GameState.bus_volumes[key] = clampf(float(vol_dict[key]), 0.0, 1.0)

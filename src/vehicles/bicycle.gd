@@ -50,6 +50,15 @@ func _ready() -> void:
 	_heading = global_rotation.y
 	_visual.rotation.z = PARKED_TILT
 
+func body_frame() -> Transform3D:
+	return _visual.global_transform
+
+func pedal(side: float) -> Vector3:
+	return _crank.transform * Vector3(side * 0.13, -side * 0.165, 0.0)
+
+func elbow(side: float) -> Vector3:
+	return _bars.transform * Vector3(side * 0.292, 1.15, 0.63)
+
 func _boarded() -> void:
 	_heading = global_rotation.y
 	_speed = 0.0
@@ -63,11 +72,15 @@ func _left(player: PlayerController) -> void:
 	_hands.visible = false
 	_visual.rotation.z = PARKED_TILT
 	global_rotation = Vector3(0.0, _heading, 0.0)
-	GameState.bike_at = global_position
-	GameState.bike_yaw = _heading
 	if player:
+		if player.is_on_floor():
+			_remember_position()
 		player.move_and_collide(Basis(Vector3.UP, _heading) * Vector3(-0.62, 0.0, 0.25))
 		AudioManager.play_at("bike_stand", global_position)
+
+func _remember_position() -> void:
+	GameState.bike_at = global_position
+	GameState.bike_yaw = _heading
 
 func drive(player: PlayerController, input: Vector2, delta: float) -> void:
 	var target := Tuning.bike_speed_mps if input.y < -0.1 else 0.0
@@ -85,11 +98,14 @@ func drive(player: PlayerController, input: Vector2, delta: float) -> void:
 	var ahead := Basis(Vector3.UP, _heading)
 	var fall := -0.1 if player.is_on_floor() else player.velocity.y - Tuning.gravity_mps2 * delta
 	player.velocity = ahead * Vector3(0.0, 0.0, -_speed) + Vector3(0.0, fall, 0.0)
-	player.move_and_slide()
+	player.move_on_path()
 	var real := player.get_real_velocity()
 	_speed = minf(_speed, Vector2(real.x, real.z).length() + 0.8)
 
 	global_transform = Transform3D(ahead, player.global_position + ahead * Vector3(0.0, 0.0, -AHEAD_M))
+	# También se guarda al cruzar un punto de control pedaleando.
+	if player.is_on_floor():
+		_remember_position()
 	_visual.rotation.z = _lean
 	_bars.rotation.y = _steer * 0.8
 	if input.y < -0.1:
@@ -112,7 +128,9 @@ func ring() -> void:
 
 func _check_limits(player: PlayerController) -> void:
 	for i in range(0, limits.size(), 2):
-		if (player.global_position - limits[i]).dot(limits[i + 1]) > 0.0:
+		var offset := player.global_position - limits[i]
+		# La línea de la estación también cruza la carretera doscientos metros después.
+		if offset.length_squared() <= Tuning.BIKE_LIMIT_RADIUS_M ** 2 and offset.dot(limits[i + 1]) > 0.0:
 			player.global_position -= limits[i + 1] * 0.25
 			if not _warned:
 				_warned = true

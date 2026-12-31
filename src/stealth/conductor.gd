@@ -127,7 +127,7 @@ func _arrive() -> void:
 	_waking = true
 	visible = false
 	set_physics_process(false)
-	await get_tree().create_timer(wake_delay).timeout
+	await get_tree().create_timer(wake_delay, false).timeout
 	_waking = false
 	if not is_inside_tree() or GameState.has_flag(stop_flag):
 		return
@@ -137,7 +137,9 @@ func _arrive() -> void:
 		EventBus.vo_line_requested.emit("speaker.protagonist", wake_vo)
 	if once:
 		AudioManager.force_music("hunt")
+	_figure.reveal()
 	visible = true
+	_mercy = maxf(_mercy, Tuning.REVEAL_SEC)
 	set_physics_process(true)
 	_enter(State.PATROL)
 
@@ -316,7 +318,7 @@ func _physics_process(delta: float) -> void:
 					_path = _route(_cut_off_point())
 				if _travel(_pursuit_speed() * 0.9, delta):
 					_enter(State.SEARCH)
-			if _state == State.PURSUIT and _mercy <= 0.0 and global_position.distance_to(_player.global_position) < Tuning.conductor_reach_m:
+			if _state == State.PURSUIT and _mercy <= 0.0 and global_position.distance_to(_player.global_position) < Tuning.conductor_reach_m and _line_of_sight():
 				_catch()
 				return
 		State.ATTENTION:

@@ -34,9 +34,13 @@ func _process(delta: float) -> void:
 		_shown += 1
 
 func _say_when_seen(line: String) -> void:
+	var heard := "heard_" + line
+	if GameState.has_flag(heard):
+		return
 	while is_inside_tree():
-		await get_tree().create_timer(0.3).timeout
+		await get_tree().create_timer(0.3, false).timeout
 		var camera := get_viewport().get_camera_3d()
 		if camera and camera.is_position_in_frustum(global_position):
+			GameState.set_flag(heard)
 			EventBus.vo_line_requested.emit("speaker.protagonist", line)
 			return

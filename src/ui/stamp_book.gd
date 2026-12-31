@@ -39,7 +39,7 @@ func _ready() -> void:
 	_count = _ink(16, UIThemeFactory.body_font(), Rect2(392.0, 38.0, 120.0, 26.0), HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in Profile.PLACE_STAMPS.size():
 		var id := Profile.PLACE_STAMPS[i]
-		_slot(id, "stamp." + id, Vector2(40.0 + float(i % 4) * 122.0, 84.0 + float(i / 4) * 148.0), SMALL, Profile.stamps.has(id), float((i * 37) % 11 - 5) * 0.022)
+		_slot(id, "stamp." + id, Vector2(40.0 + float(i % 4) * 122.0, 84.0 + floorf(float(i) / 4.0) * 148.0), SMALL, Profile.stamps.has(id), float((i * 37) % 11 - 5) * 0.022)
 	var rule := ColorRect.new()
 	rule.color = Color(Hud.INK, 0.25)
 	rule.position = Vector2(48.0, 392.0)

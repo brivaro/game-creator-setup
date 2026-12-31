@@ -57,6 +57,7 @@ func _ready() -> void:
 	_ui = _flat(&"UI", 4)
 	_heart = _flat(&"SFX", 1)
 	_voice = _flat(&"SFX", 1)
+	EventBus.vo_flush_requested.connect(_stop_voice)
 	_decks = [_flat(&"Music", 1), _flat(&"Music", 1)]
 	_rain = _flat(&"Ambience", 1)
 	_rain.volume_db = SILENT_DB
@@ -131,6 +132,10 @@ func _play_ui_stream(sound: String, volume_db: float) -> void:
 	_ui.volume_db = volume_db
 	_ui.pitch_scale = randf_range(0.97, 1.03)
 	_ui.play()
+
+func _stop_voice() -> void:
+	_voice.stop()
+	_duck = 0.0
 
 ## Voz grabada de una línea, si existe (assets/audio/vo/<idioma>/<clave>.ogg). Siempre baja ambiente y música.
 ## Devuelve cuánto dura la línea: el tiempo de lectura o el de la grabación, el que sea mayor.

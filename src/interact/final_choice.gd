@@ -6,6 +6,7 @@ extends Node3D
 
 func _ready() -> void:
 	_set_enabled(GameState.has_flag(flag))
+	EventBus.memory_found.connect(_on_memory)
 	EventBus.flag_set.connect(func(name_: String) -> void:
 		if name_ == flag:
 			_set_enabled(true)
@@ -13,6 +14,10 @@ func _ready() -> void:
 	(get_node("Give") as Interactable).used.connect(func(_w: Interactable) -> void: _choose("give"))
 	(get_node("Ask") as Interactable).used.connect(func(_w: Interactable) -> void: _choose("ask"))
 	(get_node("Board") as Interactable).used.connect(func(_w: Interactable) -> void: _choose("board"))
+
+func _on_memory(_id: int) -> void:
+	if GameState.has_flag(flag) and not GameState.has_flag("ending"):
+		_set_enabled(true)
 
 func _set_enabled(enabled: bool) -> void:
 	for child in get_children():

@@ -38,6 +38,7 @@ func _ready() -> void:
 	var cat := GuideCat.new()
 	cat.name = "GuideCat"
 	add_child(cat)
+	cat.winding_key = get_node("../Apeadero/WindingKey") as Node3D
 	cat.setup(raw["cat"] as Array)
 	_on_chapter(GameState.current_chapter, "")
 	EventBus.chapter_changed.connect(_on_chapter)

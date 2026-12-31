@@ -21,7 +21,9 @@ static func for_action(action: String) -> String:
 				return "LT" if (event as InputEventJoypadMotion).axis == JOY_AXIS_TRIGGER_LEFT else "RT"
 		elif event is InputEventKey:
 			var key := event as InputEventKey
-			var code := key.keycode if key.keycode != KEY_NONE else DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
+			var code := key.keycode
+			if code == KEY_NONE:
+				code = key.physical_keycode if DisplayServer.get_name() == "headless" else DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
 			return OS.get_keycode_string(code)
 		elif event is InputEventMouseButton:
 			return "Clic" if Localization.current_locale == "es" else "Click"

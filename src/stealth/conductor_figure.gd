@@ -170,6 +170,11 @@ func face_position() -> Vector3:
 func mouth_position() -> Vector3:
 	return _skel.global_transform * _skel.get_bone_global_pose(_ids[int(_index["head"])]) * MOUTH
 
+func reveal() -> void:
+	set_dissolve(1.0)
+	show()
+	create_tween().tween_method(set_dissolve, 1.0, 0.0, Tuning.REVEAL_SEC).set_trans(Tween.TRANS_SINE)
+
 func set_dissolve(amount: float) -> void:
 	for mat in _materials:
 		mat.set_shader_parameter("dissolve", amount)

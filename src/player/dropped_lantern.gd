@@ -14,6 +14,8 @@ func _init() -> void:
 	action_key = "ui.action.take_lantern"
 	sfx = "lantern"
 	name = "DroppedLantern"
+	one_shot = true
+	hide_on_use = true
 
 func _ready() -> void:
 	var shape := CollisionShape3D.new()

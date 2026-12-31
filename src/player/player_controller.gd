@@ -12,6 +12,10 @@ const HIDDEN_LAYERS: int = (1 << 18) | (1 << 19)
 @onready var footstep_detector: FootstepDetector = $FootstepDetector
 
 signal stood_up()
+signal scope_finished(completed: bool)
+
+var _scope: Camera3D
+var _scope_motion: Tween
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
@@ -24,19 +28,23 @@ var _focused: Interactable
 var _cinematic: bool = false
 var _train: TrainRig
 var _seated: bool = false
+var _rising: bool = false
 var _seat_yaw: float = 0.0
 var _scripted_move: Vector2 = Vector2.ZERO
 var _ride: Vehicle
+var _body := TravelBody.new()
+var _step_hit := KinematicCollision3D.new()
 
 func _ready() -> void:
+	add_child(_body)
 	collision_layer = 2
 	collision_mask = 1
 	floor_snap_length = 0.35
 	_stamina = Tuning.stamina_max
 	interact_ray.target_position = Vector3(0.0, 0.0, -Tuning.interact_ray_m)
-	interact_ray.collision_mask = 4
+	interact_ray.collision_mask = 1 | 4
 	interact_ray.collide_with_areas = true
-	interact_ray.collide_with_bodies = false
+	interact_ray.collide_with_bodies = true
 	camera_rig.camera.cull_mask = 0xFFFFF & ~HIDDEN_LAYERS
 
 # --- Colocación ---------------------------------------------------------------
@@ -56,6 +64,7 @@ func sit_in(train: TrainRig, local_pos: Vector3, yaw_deg: float) -> void:
 	_seated = true
 	_seat_yaw = deg_to_rad(yaw_deg)
 	camera_rig.set_seated(true)
+	reset_physics_interpolation()
 
 ## El jugador pasa a ser hijo del vagón: comparten una única transformación interpolada y nada tiembla.
 func board(train: TrainRig, local_pos: Vector3, yaw_deg: float) -> void:
@@ -83,10 +92,14 @@ func is_seated() -> bool:
 
 func _stand_up() -> void:
 	_seated = false
+	_rising = true
 	camera_rig.set_seated(false)
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tw.tween_property(self, "position", Vector3(0.0, 0.0, position.z), 0.9)
-	stood_up.emit()
+	tw.tween_callback(func() -> void:
+		_rising = false
+		stood_up.emit()
+	)
 
 # --- Vehículos --------------------------------------------------------------------
 
@@ -125,25 +138,38 @@ func is_cinematic() -> bool:
 ## Mira por un visor durante unos segundos con una cámara propia.
 func look_through(from: Vector3, target: Vector3, fov: float, seconds: float, extra_layer: int) -> void:
 	set_cinematic(true)
-	var scope := Camera3D.new()
-	get_tree().current_scene.add_child(scope)
-	scope.cull_mask = (0xFFFFF & ~HIDDEN_LAYERS) | extra_layer
-	scope.fov = fov * 2.2
-	scope.far = 2000.0
-	scope.look_at_from_position(from, target, Vector3.UP)
-	scope.make_current()
+	_scope = Camera3D.new()
+	_scope.top_level = true
+	add_child(_scope)
+	_scope.cull_mask = camera_rig.camera.cull_mask | extra_layer
+	_scope.near = Tuning.SCOPE_NEAR_M
+	_scope.far = 2000.0
+	_scope.fov = fov * 2.2
+	_scope.look_at_from_position(from, target, Vector3.UP)
+	_scope.reset_physics_interpolation()
+	_scope.make_current()
+	_scope_motion = _scope.create_tween().set_parallel(true)
+	_scope_motion.tween_property(_scope, "fov", fov, Tuning.SCOPE_ZOOM_SEC).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_scope_motion.tween_method(_sway_scope.bind(_scope.rotation), 0.0, seconds, seconds)
+	_scope_motion.finished.connect(_close_scope.bind(true), CONNECT_ONE_SHOT)
 	EventBus.story_event.emit("scope_on")
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(scope, "fov", fov, 1.6).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	var start := scope.rotation
-	tw.tween_method(func(t: float) -> void:
-		scope.rotation = start + Vector3(sin(t * 5.1) * 0.0012, sin(t * 3.7) * 0.0016, 0.0)
-	, 0.0, seconds, seconds)
-	await get_tree().create_timer(seconds).timeout
-	EventBus.story_event.emit("scope_off")
+
+func _sway_scope(t: float, start: Vector3) -> void:
+	_scope.rotation = start + Vector3(sin(t * 5.1) * 0.0012, sin(t * 3.7) * 0.0016, 0.0) * GameState.screen_shake_scale
+
+func cancel_scope() -> void:
+	if _scope:
+		_scope_motion.kill()
+		_close_scope(false)
+
+func _close_scope(completed: bool) -> void:
 	camera_rig.camera.make_current()
-	scope.queue_free()
+	_scope.queue_free()
+	_scope = null
+	_scope_motion = null
 	set_cinematic(false)
+	EventBus.story_event.emit("scope_off")
+	scope_finished.emit(completed)
 
 func is_looking_at(point: Vector3, min_dot: float) -> bool:
 	var camera := camera_rig.camera
@@ -203,9 +229,7 @@ func _set_look(yaw: float, pitch: float) -> void:
 	camera_rig.set_pitch(_pitch)
 
 func _set_crouched(on: bool) -> void:
-	if on != _crouched:
-		_crouched = on
-		EventBus.crouch_changed.emit(on)
+	_crouched = on
 
 func _toggle_diary() -> void:
 	GameState.diary_open = not GameState.diary_open
@@ -215,6 +239,12 @@ func _toggle_diary() -> void:
 # --- Movimiento -------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_move_player(delta)
+	_body.visible = GameState.in_gameplay and not _cinematic and (_ride == null or _ride is Bicycle)
+	if _body.visible:
+		_body.pose(self, camera_rig, _ride as Bicycle, _seated, delta, _seat_yaw - _yaw if _seated else 0.0)
+
+func _move_player(delta: float) -> void:
 	if GameState.blocks_player() or _cinematic:
 		if _train == null and not GameState.is_paused and not is_on_floor() and GameState.in_gameplay:
 			velocity = Vector3(0.0, velocity.y - Tuning.gravity_mps2 * delta, 0.0)
@@ -232,12 +262,12 @@ func _physics_process(delta: float) -> void:
 		_poll_interactable()
 		return
 
-	if GameState.hold_crouch:
+	if GameState.hold_crouch and not _seated and not _rising:
 		_set_crouched(Input.is_action_pressed("crouch"))
 	_update_capsule(delta)
 
 	var input_dir := _scripted_move if _scripted_move != Vector2.ZERO else Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if _seated:
+	if _seated or _rising:
 		input_dir = Vector2.ZERO
 	var sprinting := _update_stamina(delta, input_dir)
 	footstep_detector.poll_surface()
@@ -258,16 +288,42 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, wish.z * speed, rate)
 	if _train:
 		velocity.y = 0.0
-		if not _seated:
+		if not _seated and not _rising:
 			position = _train.clamp_inside(position + velocity * delta, position)
 	else:
 		velocity.y = -0.1 if is_on_floor() else velocity.y - Tuning.gravity_mps2 * delta
-		move_and_slide()
+		move_on_path()
 
 	var lean := Input.get_axis("lean_left", "lean_right") if GameState.hold_lean else _lean_toggle
 	var surface: StringName = &"madera_hueca" if _train else footstep_detector.current_surface
 	camera_rig.update_rig(delta, Vector2(velocity.x, velocity.z).length(), _train != null or is_on_floor(), _crouched, sprinting, climbing, lean, Input.is_action_pressed("focus_zoom"), surface)
 	_poll_interactable()
+
+## Prueba la cápsula entera antes de subir. Un muro, un techo o una pendiente fuerte anulan el paso.
+func move_on_path() -> void:
+	var grounded := is_on_floor()
+	var forward := Vector3(velocity.x, 0, velocity.z)
+	move_and_slide()
+	if not grounded or not is_on_wall() or forward.length_squared() < 0.001:
+		return
+	var up := Vector3.UP * Tuning.MAX_STEP_M
+	var probe := global_transform
+	if test_move(probe, up):
+		return
+	probe.origin += up
+	var across := forward.normalized() * Tuning.PLAYER_CAPSULE_RADIUS_M
+	if test_move(probe, across):
+		return
+	probe.origin += across
+	if not test_move(probe, -up, _step_hit) or _step_hit.get_normal().y < cos(floor_max_angle):
+		return
+	var rise := up.y + _step_hit.get_travel().y
+	if rise < safe_margin * 2.0:
+		return
+	global_position = probe.origin + _step_hit.get_travel()
+	velocity = forward
+	camera_rig.absorb_step(rise)
+	apply_floor_snap()
 
 func _update_stamina(delta: float, input_dir: Vector2) -> bool:
 	var wants := Input.is_action_pressed("sprint") if GameState.hold_sprint else _sprint_toggled

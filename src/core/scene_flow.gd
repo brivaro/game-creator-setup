@@ -8,9 +8,11 @@ var boot_mode: String = "menu"
 
 var _rect: ColorRect
 var _busy: bool = false
+var _quitting: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit = false
 	var layer := CanvasLayer.new()
 	layer.layer = 100
 	add_child(layer)
@@ -19,6 +21,25 @@ func _ready() -> void:
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_rect)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		quit_game()
+
+func quit_game() -> void:
+	if _quitting:
+		return
+	_quitting = true
+	var tree := get_tree()
+	tree.paused = true
+	_rect.color.a = 1.0
+	# Dejar que el mezclador retire los bucles antes de cerrar el motor.
+	AudioManager.set_process(false)
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for source in tree.root.find_children("*", kind, true, false):
+			source.call("stop")
+	await tree.create_timer(Tuning.AUDIO_DRAIN_SEC, true, false, true).timeout
+	tree.quit()
 
 func fade_in(seconds: float = 1.2) -> void:
 	var tw := create_tween()
@@ -46,7 +67,4 @@ func reload_world(mode: String) -> void:
 	tw.tween_property(_rect, "color:a", 1.0, 0.45)
 	await tw.finished
 	_busy = false
-	if mode == "menu":
-		# Los objetos leen las banderas al crearse: el mundo del menú debe nacer limpio.
-		GameState.reset_run()
 	get_tree().change_scene_to_file(WORLD_PATH)

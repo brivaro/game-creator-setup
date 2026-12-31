@@ -30,7 +30,7 @@ func _ready() -> void:
 	visual.material_override = WorldMaterials.get_material("slab")
 	add_child(visual)
 	body_entered.connect(_on_hit)
-	get_tree().create_timer(LIFE_SEC).timeout.connect(queue_free)
+	get_tree().create_timer(LIFE_SEC, false).timeout.connect(queue_free)
 
 func _on_hit(_body: Node) -> void:
 	AudioManager.play_at("pebble_hit", global_position, 30.0)

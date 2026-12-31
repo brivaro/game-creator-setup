@@ -17,7 +17,7 @@ func can_interact() -> bool:
 	return GameState.has_flag(wake_flag) and super.can_interact()
 
 func _wake() -> void:
-	await get_tree().create_timer(DELAY_SEC).timeout
+	await get_tree().create_timer(DELAY_SEC, false).timeout
 	if is_inside_tree():
 		AudioManager.play_at("radio", global_position, 14.0)
 		for line in vo_lines:

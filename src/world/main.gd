@@ -9,6 +9,8 @@ const SEAT_POS: Vector3 = Vector3(-0.92, 0.0, 0.9)
 const SEAT_YAW: float = -90.0
 const FALL_Y: float = -4.0
 const SEA_STOP_X: float = 795.9
+const MIO_PLATFORM := Vector3(804.8, 2.35, -214.1)
+const MIO_WINDOW := Vector3(800.4, 2.35, -214.2)
 
 @onready var world: Node3D = $World
 @onready var player: PlayerController = $Player
@@ -27,17 +29,26 @@ var _tod_m: float = 0.0
 var _ride_marks: Dictionary = {}
 var _tunnel_figure: ConductorFigure
 var _ghost: TrainRig
+var _crossing := CrossingSignal.new()
 var _mirage: TrainRig
 var _sea_train: TrainRig
 var _final_figure: ConductorFigure
 var _catch_scene: CatchScene
 var _weather: Weather
+var _jumping: bool = false
+
+func _enter_tree() -> void:
+	# Los puzles y las pistas deben leer la misma semilla desde el primer instante.
+	if SceneFlow.boot_mode == "menu":
+		GameState.reset_run()
 
 func _ready() -> void:
 	get_tree().paused = false
 	GameState.in_gameplay = false
 	GameState.reset_transient()
 	WorldMaterials.apply(world)
+	add_child(_crossing)
+	_crossing.setup($World/Arrozales/BarWest, $World/Arrozales/BarEast)
 	data = WorldData.new()
 	tod.setup(data)
 	_weather = Weather.new()
@@ -53,12 +64,13 @@ func _ready() -> void:
 	add_child(_catch_scene)
 	EventBus.story_event.connect(_on_story_event)
 	EventBus.flag_set.connect(_on_flag)
+	EventBus.memory_found.connect(_on_memory_found)
 	EventBus.ending_chosen.connect(_on_ending)
 	menu.new_game.connect(_begin_new_game)
 	menu.resume_game.connect(_begin_saved_game)
 
 	AudioManager.set_progress(-0.5)
-	if SceneFlow.boot_mode == "continue" and SaveSystem.load_game():
+	if SceneFlow.boot_mode == "continue":
 		SceneFlow.boot_mode = "menu"
 		_enter_walk_from_save()
 	else:
@@ -78,7 +90,6 @@ func _enter_menu() -> void:
 	menu.open()
 
 func _begin_new_game() -> void:
-	GameState.reset_run()
 	SaveSystem.delete_save()
 	phase = Phase.INTRO
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -96,8 +107,11 @@ func _begin_new_game() -> void:
 	# Diferido: el aviso sale en mitad del movimiento del jugador y aquí se le cambia de padre.
 	train.player_left.connect(_on_player_left, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 	EventBus.chapter_changed.emit(1, "chapter.1.title")
-	await get_tree().create_timer(3.2).timeout
-	EventBus.note_opened.emit("note.letter")
+	await get_tree().create_timer(Tuning.LETTER_DELAY_SEC, false).timeout
+	while phase == Phase.RIDE and GameState.blocks_player():
+		await get_tree().process_frame
+	if phase == Phase.RIDE and not GameState.has_flag("read_letter"):
+		EventBus.note_opened.emit("note.letter")
 
 func _begin_saved_game() -> void:
 	SceneFlow.fade_through(func() -> void:
@@ -117,6 +131,8 @@ func _enter_walk_from_save() -> void:
 	GameState.in_gameplay = true
 	phase = Phase.WALK
 	_place_at_checkpoint()
+	if GameState.has_flag("last_train"):
+		_start_sea_train(GameState.has_flag("train_waiting"))
 	player.camera_rig.camera.make_current()
 	EventBus.chapter_changed.emit(GameState.current_chapter, _chapter_key(GameState.current_chapter))
 
@@ -181,19 +197,21 @@ func _tick_ride() -> void:
 		_tunnel_figure = ConductorFigure.build()
 		_tunnel_figure.pose_now("sit")
 		# Enfrente de ti, en el mismo banco corrido, con la cara vuelta.
-		_tunnel_figure.position = Vector3(0.94, -0.02, -2.3)
+		var seat_z := -2.3 if player.position.z > -0.6 else 2.3
+		_tunnel_figure.position = Vector3(0.94, -0.02, seat_z)
 		_tunnel_figure.rotation.y = PI * 0.5
 		_tunnel_figure.visible = false
 		train.add_child(_tunnel_figure)
 		train.set_blackout(1.0)
 		_remember_hand()
 	if _tunnel_figure and _tunnel_figure.visible:
-		_tunnel_figure.watch(player.camera_rig.camera.global_position)
-		_tunnel_figure.animate(get_physics_process_delta_time(), 0.0, 0.15)
+		if player.position.distance_to(_tunnel_figure.position) < 1.5:
+			_dismiss_passenger()
+		else:
+			_tunnel_figure.watch(player.camera_rig.camera.global_position)
+			_tunnel_figure.animate(get_physics_process_delta_time(), 0.0, 0.15)
 	if _mark("tunnel_out", z < float(tunnel[1]) + 14.0):
-		if _tunnel_figure:
-			_tunnel_figure.queue_free()
-			_tunnel_figure = null
+		_dismiss_passenger()
 		train.set_blackout(0.0)
 		_say(["vo.ch1.after_tunnel"])
 	if _mark("torii", z < 395.0):
@@ -203,14 +221,37 @@ func _tick_ride() -> void:
 			EventBus.vo_line_requested.emit("speaker.station", line)
 
 ## A oscuras vuelve el recuerdo de la mano. Cuando la luz parpadea otra vez, el asiento de enfrente está ocupado.
+func _dismiss_passenger() -> void:
+	if not _tunnel_figure:
+		return
+	var passenger := _tunnel_figure
+	_tunnel_figure = null
+	var fade := passenger.create_tween()
+	fade.tween_method(passenger.set_dissolve, 0.0, 1.0, 0.38)
+	fade.tween_callback(passenger.queue_free)
+
 func _remember_hand() -> void:
+	player.set_cinematic(true)
 	await HandMemory.play(player.camera_rig.camera, false)
+	player.set_cinematic(false)
 	if _tunnel_figure == null:
 		return
-	_tunnel_figure.visible = true
-	train.set_blackout(0.80)
-	AudioManager.play_ui("sting")
+	# El ruido sale del asiento vacío antes de que vuelva la luz.
+	AudioManager.hush(3.0)
 	AudioManager.play_at("punch", _tunnel_figure.global_position + Vector3.UP, 20.0)
+	await get_tree().create_timer(0.85, false).timeout
+	if not is_instance_valid(_tunnel_figure):
+		return
+	AudioManager.play_at("punch", _tunnel_figure.global_position + Vector3.UP, 20.0)
+	await get_tree().create_timer(0.45, false).timeout
+	if not is_instance_valid(_tunnel_figure):
+		return
+	if player.position.distance_to(_tunnel_figure.position) < 1.8:
+		_tunnel_figure.position.z = -_tunnel_figure.position.z
+	_tunnel_figure.reveal()
+	train.set_blackout(0.80)
+	if GameState.full_scares:
+		AudioManager.play_ui("sting")
 	_say(["vo.ch1.tunnel"])
 
 func _on_arrived() -> void:
@@ -223,11 +264,11 @@ func _on_player_left() -> void:
 	GameState.checkpoint_id = "anden"
 	GameState.set_flag("ticket")
 	SaveSystem.save_game()
-	await get_tree().create_timer(5.0).timeout
+	await get_tree().create_timer(5.0, false).timeout
 	if train == null:
 		return
 	train.set_doors(false)
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(1.6, false).timeout
 	if train:
 		train.depart(13.0)
 		_say(["vo.ch2.train_leaves"])
@@ -254,6 +295,8 @@ func _physics_process(delta: float) -> void:
 		if _mirage.global_position.y < -3.6:
 			_mirage.queue_free()
 			_mirage = null
+	if _ghost and _ghost.global_position.z < _crossing.global_position.z - Tuning.CROSSING_CLEAR_M:
+		_crossing.stop()
 	if _ghost and _ghost.global_position.z < -452.0:
 		_ghost.queue_free()
 		_ghost = null
@@ -277,8 +320,9 @@ func _tick_walk(delta: float) -> void:
 			GameState.current_chapter = n
 			GameState.unlock_page(mini(n, 8))
 			EventBus.chapter_changed.emit(n, str(chapter["key"]))
+	var current_order := _checkpoint_order(GameState.checkpoint_id)
 	for cp in data.checkpoints:
-		if GameState.progress_m >= float(cp["s"]) and _checkpoint_order(str(cp["id"])) > _checkpoint_order(GameState.checkpoint_id):
+		if GameState.progress_m >= float(cp["s"]) and _checkpoint_order(str(cp["id"])) > current_order:
 			GameState.checkpoint_id = str(cp["id"])
 			GameState.recent_catches = 0
 			SaveSystem.save_game()
@@ -300,6 +344,7 @@ func _on_caught(who: Node3D) -> void:
 	_catch_scene.release()
 
 func respawn(quiet: bool) -> void:
+	player.cancel_scope()
 	if phase != Phase.WALK:
 		return
 	player.set_cinematic(true)
@@ -316,7 +361,13 @@ func _place_at_checkpoint() -> void:
 	player.camera_rig.lantern_rig.recover()
 	if player.get_parent() != self:
 		player.reparent(self, false)
-	player.teleport_to(WorldData.to_vec3(cp["pos"]) + Vector3(0.0, 0.1, 0.0), float(cp["yaw"]))
+	var spawn := WorldData.to_vec3(cp["pos"]) + Vector3.UP * 0.1
+	var yaw := float(cp["yaw"])
+	# La barrera vuelve a cerrarse antes del siguiente punto de guardado.
+	if GameState.checkpoint_id == "cruce" and GameState.has_flag("crossing_passed"):
+		spawn = ($World/Arrozales/CrossingPassed as Area3D).global_position - Vector3.UP * Tuning.CROSSING_FEET_M
+		yaw = -90.0
+	player.teleport_to(spawn, yaw)
 	_tod_m = maxf(GameState.progress_m, float(cp["s"]))
 	GameState.progress_m = _tod_m
 	_weather.set_progress(_tod_m)
@@ -334,7 +385,7 @@ func _chapter_key(n: int) -> String:
 func _on_story_event(event: String) -> void:
 	match event:
 		"ghost_train":
-			AudioManager.play_at("crossing_bell", Vector3(24.0, 5.4, -240.0), 60.0)
+			_crossing.start()
 			_ghost = _new_train(_track, "GhostTrain")
 			var rider := ConductorFigure.build()
 			rider.pose_now("rise")
@@ -354,32 +405,57 @@ func _on_story_event(event: String) -> void:
 			AudioManager.hush(7.0)
 			AudioManager.play_at("shrine_bell", player.global_position + Vector3(-40.0, 6.0, 10.0), 120.0)
 
+func _on_memory_found(_id: int) -> void:
+	if phase == Phase.WALK and get_tree().current_scene == self and not GameState.checkpoint_id.is_empty():
+		SaveSystem.save_game()
+
 func _on_flag(flag: String) -> void:
 	if flag == "last_train":
-		_sea_train = _new_train(WorldData.to_path(data.raw["sea_track"]), "SeaTrain")
-		_sea_train.place(0.0)
-		_sea_train.arrived.connect(_on_sea_train_arrived, CONNECT_ONE_SHOT)
-		_sea_train.depart(11.0, _sea_train.metres_at(SEA_STOP_X, true))
+		_start_sea_train(false)
+	if phase == Phase.WALK and not _jumping and not GameState.checkpoint_id.is_empty():
+		match flag:
+			"station_open", "coin", "field_open", "crossing_open", "scope_used", "song_done", "visit_over", "lanterns_done", "bell_rung", "signal_open", "last_train", "train_waiting":
+				SaveSystem.save_game()
 
-func _on_sea_train_arrived() -> void:
+func _start_sea_train(waiting: bool) -> void:
+	_sea_train = _new_train(WorldData.to_path(data.raw["sea_track"]), "SeaTrain")
+	var stop := _sea_train.metres_at(SEA_STOP_X, true)
+	if waiting:
+		_sea_train.cruise = 0.0
+		_sea_train.place(stop)
+		_show_final_figure(true)
+		return
+	_sea_train.place(0.0)
+	_sea_train.arrived.connect(_on_sea_train_arrived, CONNECT_ONE_SHOT)
+	_sea_train.depart(11.0, stop)
+
+func _show_final_figure(restored: bool) -> void:
 	_sea_train.set_doors(true)
-	tod.blend_to("dawn", 46.0)
+	tod.blend_to("dawn", 0.1 if restored else 46.0)
 	_final_figure = ConductorFigure.build()
 	_final_figure.pose_now("offer")
 	add_child(_final_figure)
 	_final_figure.global_position = Vector3(797.4, 2.35, -214.6)
 	_final_figure.rotation.y = PI
+
+func _on_sea_train_arrived() -> void:
+	_show_final_figure(false)
 	for line: String in ["vo.ch8.conductor_1", "vo.ch8.conductor_2"]:
 		EventBus.vo_line_requested.emit("speaker.conductor", line)
 	# Antes de elegir, la mano otra vez. Ahora se ve quién soltó a quién.
-	await get_tree().create_timer(7.5).timeout
+	await get_tree().create_timer(7.5, false).timeout
 	await HandMemory.play(player.camera_rig.camera, true)
 	_say(["vo.ch8.choose"])
 	GameState.unlock_page(9)
 	GameState.set_flag("train_waiting")
 
 func _on_ending(kind: String) -> void:
+	if phase != Phase.WALK:
+		return
 	phase = Phase.ENDING
+	player.set_cinematic(true)
+	if kind != "board":
+		_look_at_platform(_final_figure.global_position + Vector3.UP * 1.45, Tuning.ENDING_LOOK_SEC, Tuning.camera_fov_base)
 	GameState.ending = kind
 	GameState.set_flag("ending")
 	AudioManager.play_music("end_" + kind)
@@ -396,52 +472,65 @@ func _on_ending(kind: String) -> void:
 	Profile.finish_run(kind)
 	hud.show_finale(kind)
 
+func _look_at_platform(point: Vector3, seconds: float, fov: float) -> void:
+	var camera := player.camera_rig.camera
+	var direction := camera.global_position.direction_to(point)
+	var rig := player.camera_rig.global_basis.orthonormalized()
+	var target := (rig.inverse() * Basis.looking_at(direction)).get_rotation_quaternion()
+	var pan := camera.create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pan.tween_property(camera, "quaternion", target, seconds)
+	pan.tween_property(camera, "fov", fov, seconds)
+
+func _reveal_mio() -> void:
+	_leave_on_platform("mio", MIO_PLATFORM, PI * 0.5)
+	_look_at_platform(MIO_PLATFORM + Vector3.UP * 1.15, Tuning.ENDING_TURN_SEC, Tuning.ENDING_MIO_FOV)
+
 func _ending_give() -> void:
 	AudioManager.play_at("punch", _final_figure.global_position, 20.0)
 	_say(["vo.end.give_1"])
 	EventBus.vo_line_requested.emit("speaker.conductor", "vo.end.give_2")
 	_final_figure.click()
 	_final_figure.hold("bow", 2.0)
-	await get_tree().create_timer(6.0).timeout
+	await get_tree().create_timer(6.0, false).timeout
 	var leaving := _final_figure
 	_final_figure = null
 	leaving.vanish(2.4)
 	_sea_train.set_doors(false)
-	await get_tree().create_timer(2.0).timeout
+	await get_tree().create_timer(2.0, false).timeout
 	_sea_train.reverse = true
 	_sea_train.depart(9.0)
-	_leave_on_platform("mio", Vector3(811.4, 2.35, -212.4), -PI * 0.5)
-	await get_tree().create_timer(9.0).timeout
+	_reveal_mio()
+	await get_tree().create_timer(9.0, false).timeout
 	EventBus.vo_line_requested.emit("speaker.mio", "vo.end.give_3")
 	_say(["vo.end.give_4"])
-	await get_tree().create_timer(15.0).timeout
+	await get_tree().create_timer(15.0, false).timeout
 
 ## Final de los seis recuerdos: se le pide el billete a él, que nunca pudo bajarse.
 func _ending_ask() -> void:
 	_say(["vo.end.ask_1"])
-	await get_tree().create_timer(4.5).timeout
+	await get_tree().create_timer(4.5, false).timeout
 	AudioManager.hush(5.0)
 	for line: String in ["vo.end.ask_2", "vo.end.ask_3"]:
 		EventBus.vo_line_requested.emit("speaker.conductor", line)
 	_final_figure.hold("rise", 0.8)
-	await get_tree().create_timer(6.0).timeout
+	await get_tree().create_timer(6.0, false).timeout
 	_final_figure.hold("bow", 0.9)
-	await get_tree().create_timer(3.0).timeout
+	await get_tree().create_timer(3.0, false).timeout
 	var leaving := _final_figure
 	_final_figure = null
 	_leave_on_platform("con_lamp", leaving.global_position + Vector3(0.45, 0.262, 0.0), 0.4)
 	leaving.vanish(5.0)
 	AudioManager.play_at("shrine_bell", leaving.global_position, 60.0)
-	await get_tree().create_timer(5.5).timeout
+	await get_tree().create_timer(5.5, false).timeout
 	_sea_train.set_doors(false)
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(1.6, false).timeout
 	_sea_train.reverse = true
 	_sea_train.depart(7.0)
-	_leave_on_platform("mio", Vector3(811.4, 2.35, -212.4), -PI * 0.5)
-	await get_tree().create_timer(10.0).timeout
+	_reveal_mio()
+	await get_tree().create_timer(10.0, false).timeout
 	EventBus.vo_line_requested.emit("speaker.mio", "vo.end.ask_4")
 	_say(["vo.end.ask_5"])
-	await get_tree().create_timer(15.0).timeout
+	await get_tree().create_timer(15.0, false).timeout
 
 func _leave_on_platform(prop: String, pos: Vector3, yaw: float) -> void:
 	var node := (load("res://assets/world/props/%s.glb" % prop) as PackedScene).instantiate() as Node3D
@@ -452,17 +541,18 @@ func _leave_on_platform(prop: String, pos: Vector3, yaw: float) -> void:
 
 func _ending_board() -> void:
 	_say(["vo.end.board_1"])
-	player.set_cinematic(true)
 	SceneFlow.fade_through(func() -> void:
-		player.sit_in(_sea_train, SEAT_POS, SEAT_YAW)
-		player.set_cinematic(false)
+		# Desde el asiento opuesto se ve a Mio por la ventanilla al arrancar.
+		player.sit_in(_sea_train, Vector3(-SEAT_POS.x, 0.0, SEAT_POS.z), -SEAT_YAW)
+		player.camera_rig.camera.fov = Tuning.ENDING_WINDOW_FOV
+		_leave_on_platform("mio", MIO_WINDOW, 0.0)
 		_sea_train.set_doors(false)
 		_sea_train.reverse = true
 		_sea_train.depart(8.0)
 	, 0.8, 1.4)
-	await get_tree().create_timer(12.0).timeout
+	await get_tree().create_timer(12.0, false).timeout
 	_say(["vo.end.board_2", "vo.end.board_3"])
-	await get_tree().create_timer(16.0).timeout
+	await get_tree().create_timer(16.0, false).timeout
 
 # --- Utilidades ---------------------------------------------------------------------
 
@@ -489,6 +579,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func toggle_pause() -> void:
 	GameState.is_paused = not GameState.is_paused
 	get_tree().paused = GameState.is_paused
+	hud.visible = not GameState.is_paused
 	pause_menu.call("set_open", GameState.is_paused)
 	_sync_mouse()
 
@@ -498,6 +589,7 @@ func _sync_mouse() -> void:
 
 ## Salto de capítulo del panel F3: activa todo lo anterior y coloca en su punto de guardado.
 func _debug_jump(chapter: int) -> void:
+	player.cancel_scope()
 	var ids: Array[String] = ["anden", "anden", "camino", "puente", "puerto", "casa", "jardin", "tunel"]
 	var flags: Array[String] = ["ticket", "station_open", "field_open", "crossing_open", "song_done", "has_lantern", "lanterns_done", "bell_rung"]
 	if phase == Phase.MENU:
@@ -513,8 +605,10 @@ func _debug_jump(chapter: int) -> void:
 		train.queue_free()
 		train = null
 	phase = Phase.WALK
-	for i in [0, 1, 1, 4, 4, 5, 6, 8][chapter - 1]:
+	_jumping = true
+	for i: int in [0, 1, 1, 4, 4, 5, 6, 8][chapter - 1]:
 		GameState.set_flag(flags[i])
+	_jumping = false
 	GameState.current_chapter = chapter
 	GameState.progress_m = 0.0
 	GameState.unlock_page(chapter)

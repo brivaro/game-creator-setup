@@ -42,7 +42,7 @@ func _ready() -> void:
 func is_lit() -> bool:
 	return _spent
 
-func interact(player: Node3D) -> void:
+func interact(_player: Node3D) -> void:
 	if not can_interact():
 		return
 	if not GameState.lantern_on:

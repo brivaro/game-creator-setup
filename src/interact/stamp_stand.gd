@@ -5,5 +5,4 @@ extends Interactable
 @export var stamp_id: String = ""
 
 func _on_used(_player: Node3D) -> void:
-	Profile.add_stamp(stamp_id)
-	EventBus.stamp_collected.emit(stamp_id)
+	EventBus.stamp_requested.emit(stamp_id)

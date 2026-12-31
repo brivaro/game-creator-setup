@@ -1,5 +1,5 @@
 // Genera el mundo completo: node tools/world/build.mjs [--fast]   (--fast omite la oclusión horneada)
-import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { availableParallelism } from 'node:os'; import { mkdirSync, writeFileSync, rmSync } from 'node:fs'; import { resolve } from 'node:path';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'; import { availableParallelism } from 'node:os'; import { mkdirSync, writeFileSync } from 'node:fs'; import { resolve } from 'node:path';
 import { writeGLB, BVH, bakeAO, trisOf, Geo, clamp } from './lib.mjs'; import { MATERIALS } from './materials.mjs'; import { regions } from './regions.mjs'; import { sample, buildTerrain, buildSea, terrainCollider } from './terrain.mjs';
 const ROOT = resolve(import.meta.dirname, '../..'), OUT = `${ROOT}/assets/world`, fast = process.argv.includes('--fast');
 const names = Object.keys(regions), glass = /^(glass|water|shoji|glow|mirror|steam)/;
@@ -11,7 +11,7 @@ function region(n) { // malla fija + colisiones de una zona, con su oclusión
   return { n, ...writeGLB(`${OUT}/regions/${n}.glb`, out, MATERIALS) };
 }
 if (!isMainThread) { parentPort.on('message', (n) => (n === null ? process.exit(0) : parentPort.postMessage(region(n)))); } else {
-  const t0 = Date.now(), { emit } = await import('./scenes.mjs'); rmSync(`${OUT}/regions`, { recursive: true, force: true }); mkdirSync(`${OUT}/regions`, { recursive: true });
+  const t0 = Date.now(), { emit } = await import('./scenes.mjs'); mkdirSync(`${OUT}/regions`, { recursive: true });
   const q = [...names].sort((a, b) => regions[b].tris() - regions[a].tris()), N = Math.min(availableParallelism() - 1, 8, q.length); let bytes = 0;
   const jobs = Promise.all(Array.from({ length: N }, () => new Promise((ok, no) => { const w = new Worker(new URL(import.meta.url), { argv: process.argv.slice(2) }); const nx = () => w.postMessage(q.length ? q.shift() : null); w.on('message', (m) => { bytes += m.bytes; nx(); }); w.on('error', no); w.on('exit', ok); nx(); })));
   const ter = buildTerrain(); { // sombra de contacto de los edificios sobre el terreno

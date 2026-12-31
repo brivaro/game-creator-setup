@@ -15,6 +15,9 @@ var _close: Label
 var _seals: Array[Panel] = []
 var _page: int = 1
 var _tween: Tween
+var _turning: Tween
+var _leaf: Control
+var _under: Control
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -71,10 +74,11 @@ func _ready() -> void:
 	EventBus.diary_page_unlocked.connect(func(page: int) -> void: _page = page)
 
 func _on_toggled(open: bool) -> void:
+	_finish_turn()
 	AudioManager.play_ui("paper")
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_tween = create_tween().set_ignore_time_scale().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	if open:
 		_refresh()
 		visible = true
@@ -103,14 +107,65 @@ func _input(event: InputEvent) -> void:
 
 func _turn(step: int) -> void:
 	var next := clampi(_page + step, 1, GameState.unlocked_pages)
-	if next == _page:
+	if next == _page or _leaf:
 		return
-	_page = next
 	AudioManager.play_ui("paper")
-	var tw := create_tween().set_trans(Tween.TRANS_SINE)
-	tw.tween_property(_book, "modulate:v", 0.72, 0.09)
-	tw.tween_callback(_refresh)
-	tw.tween_property(_book, "modulate:v", 1.0, 0.16)
+	var right := step > 0
+	_under = _copy_page(not right)
+	_leaf = _copy_page(right)
+	_page = next
+	_refresh()
+	_turning = create_tween().set_ignore_time_scale()
+	_turning.tween_method(_fold, 0.0, 1.0, Tuning.TURN_SECONDS * 0.5)
+	_turning.tween_callback(func() -> void:
+		_under.queue_free()
+		_under = null
+		_leaf.queue_free()
+		_leaf = _copy_page(not right)
+		_fold(1.0)
+	)
+	_turning.tween_method(_fold, 1.0, 0.0, Tuning.TURN_SECONDS * 0.5)
+	_turning.tween_callback(_clear_pages)
+
+# La cara que sale y el reverso nuevo giran sobre la misma costura.
+func _copy_page(right: bool) -> Control:
+	var side := BOOK_SIZE.x * 0.5
+	var page := Panel.new()
+	page.size = Vector2(side, BOOK_SIZE.y)
+	page.position.x = side if right else 0.0
+	page.pivot_offset.x = 0.0 if right else side
+	page.add_theme_stylebox_override("panel", UIThemeFactory._stylebox(Hud.PAPER, Color.TRANSPARENT, 0, 5, 0, 0))
+	_book.add_child(page)
+	var parts: Array[Control] = []
+	if right:
+		parts.append_array([_title, _body, _counter, _close])
+	else:
+		parts.append(_art)
+		parts.append_array(_seals)
+	for item in parts:
+		var copy := item.duplicate() as Control
+		page.add_child(copy)
+		copy.position = item.position - page.position
+	return page
+
+func _fold(t: float) -> void:
+	_leaf.scale.x = maxf(0.001, cos(t * PI * 0.5))
+	_leaf.scale.y = 1.0 + 0.032 * sin(t * PI)
+	_leaf.position.y = BOOK_SIZE.y * (1.0 - _leaf.scale.y) * 0.5
+	_leaf.modulate = Color.WHITE.lerp(Color("b59c76"), t * t * 0.8)
+
+func _clear_pages() -> void:
+	if _under:
+		_under.queue_free()
+	if _leaf:
+		_leaf.queue_free()
+	_under = null
+	_leaf = null
+
+func _finish_turn() -> void:
+	if _turning and _turning.is_valid():
+		_turning.kill()
+	_clear_pages()
 
 func _refresh() -> void:
 	_page = clampi(_page, 1, GameState.unlocked_pages)

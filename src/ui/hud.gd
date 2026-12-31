@@ -15,11 +15,15 @@ const SPEAKER_COLORS: Dictionary = {
 var _root: Control
 var _dot: Panel
 var _prompt: Label
+var _hint_fade: Tween
+var _sub_fade: Tween
 var _hint: Label
 var _hint_left: float = 0.0
 var _subs: PanelContainer
 var _sub_label: RichTextLabel
 var _queue: Array[Dictionary] = []
+var _speaking: String = ""
+var _recent_lines: Dictionary = {}
 var _sub_left: float = 0.0
 var _card: Control
 var _card_num: Label
@@ -30,9 +34,15 @@ var _scope: ColorRect
 var _threat: float = 0.0
 var _note: NoteReader
 var _diary: DiaryView
+var _inspection: Control
+var _objects_pending: bool = false
 var _finale: Control
 var _last_action: String = ""
 var _tools: Label
+var _paper: Panel
+var _stamp_label: Label
+var _stamp_id: String = ""
+var _pressed: bool = false
 var _stamp: TextureRect
 var _flash: ColorRect
 
@@ -54,27 +64,49 @@ func _ready() -> void:
 	_tools = _label(18, HORIZONTAL_ALIGNMENT_LEFT)
 	_place(_tools, Control.PRESET_BOTTOM_LEFT, Vector2(44.0, -84.0), Vector2(420.0, 50.0))
 	_tools.modulate.a = 0.0
-	_stamp = TextureRect.new()
-	_stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_place(_stamp, Control.PRESET_CENTER, Vector2(-170.0, -210.0), Vector2(340.0, 340.0))
-	_stamp.pivot_offset = Vector2(170.0, 170.0)
-	_stamp.modulate.a = 0.0
 	_flash = ColorRect.new()
 	_flash.color = Color(1.0, 0.98, 0.92, 0.0)
 	_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_flash)
+	_paper = Panel.new()
+	_paper.add_theme_stylebox_override("panel", UIThemeFactory._stylebox(PAPER, Color("c9ac83"), 2, 5, 0, 0))
+	_place(_paper, Control.PRESET_CENTER, Vector2(-324, -320), Vector2(648, 640))
+	_paper.hide()
+	_stamp_label = _label(21, HORIZONTAL_ALIGNMENT_CENTER, _paper)
+	_stamp_label.add_theme_color_override("font_color", INK)
+	_stamp_label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	_stamp_label.position = Vector2(22, 532)
+	_stamp_label.size = Vector2(604, 88)
+	_stamp = TextureRect.new()
+	_stamp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(_stamp, Control.PRESET_CENTER, Vector2(-170, -216), Vector2(340, 340))
+	_stamp.pivot_offset = Vector2(170, 170)
+	_stamp.hide()
 	_note = NoteReader.new()
 	_root.add_child(_note)
 	_diary = DiaryView.new()
 	_root.add_child(_diary)
+	_inspection = preload("res://src/ui/item_inspection.gd").new()
+	_root.add_child(_inspection)
+	_inspection.connect("pocket_item_closed", func() -> void:
+		_objects_pending = not GameState.has_flag("objects_hint")
+	)
 
 	EventBus.prompt_changed.connect(_on_prompt)
 	EventBus.hint_requested.connect(_on_hint)
-	EventBus.vo_line_requested.connect(func(speaker: String, key: String) -> void: _queue.append({"speaker": speaker, "key": key}))
+	EventBus.vo_line_requested.connect(_queue_voice)
 	EventBus.vo_flush_requested.connect(func() -> void:
 		_queue.clear()
+		if _hint_fade:
+			_hint_fade.kill()
+		if _sub_fade:
+			_sub_fade.kill()
+		_hint_left = 0.0
+		_hint.modulate.a = 0.0
+		_speaking = ""
+		_subs.modulate.a = 0.0
 		_sub_left = 0.0
 	)
 	EventBus.chapter_changed.connect(_on_chapter)
@@ -88,6 +120,7 @@ func _ready() -> void:
 			_dot.visible = event == "scope_off"
 	)
 	EventBus.tools_changed.connect(_show_tools)
+	EventBus.stamp_requested.connect(_prepare_stamp)
 	EventBus.stamp_collected.connect(_on_stamp)
 	EventBus.photo_mode_changed.connect(func(on: bool) -> void: visible = not on)
 	EventBus.amulet_broken.connect(func() -> void:
@@ -107,26 +140,43 @@ func _ready() -> void:
 		if flag == "has_lantern":
 			_on_hint("ui.hint.lantern", "lantern_toggle", 4.0)
 		elif flag == "visit_over":
-			await get_tree().create_timer(3.0).timeout
+			await get_tree().create_timer(3.0, false).timeout
 			_on_hint("ui.hint.lantern_night", "", 6.0)
 		elif flag == "furin_gold":
-			await get_tree().create_timer(5.0).timeout
+			await get_tree().create_timer(5.0, false).timeout
 			_on_hint("ui.hint.steam", "", 8.0)
 		elif flag == "maze_entered":
 			_on_hint("ui.hint.crouch", "crouch", 7.0)
-			await get_tree().create_timer(9.0).timeout
+			await get_tree().create_timer(9.0, false).timeout
 			_on_hint("ui.hint.lantern_drop", "lantern_drop", 8.0)
 	)
 
 func _input(event: InputEvent) -> void:
 	var before := InputGlyph.using_pad
 	InputGlyph.note_event(event)
+	_stamp_input(event)
 	if before != InputGlyph.using_pad:
 		_on_prompt(_last_action)
 
 func _process(delta: float) -> void:
+	if not _stamp_id.is_empty() and not _pressed:
+		var stick := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		if stick != Vector2.ZERO:
+			_move_stamp(stick * Tuning.STAMP_SPEED * delta)
+	var obscured := GameState.note_open or GameState.diary_open or GameState.is_paused
+	var ending := GameState.has_flag("ending")
+	_dot.visible = not obscured and not _scope.visible and not ending
+	_prompt.visible = not obscured and not _last_action.is_empty()
+	_card.visible = not obscured and not ending
+	_hint.visible = not obscured and not _scope.visible and not ending
+	_subs.visible = not obscured
 	_tick_subtitles(delta)
-	if _hint_left > 0.0:
+	if _objects_pending and not obscured and not _scope.visible and GameState.in_gameplay:
+		if _queue.is_empty() and _sub_left <= 0.0 and _hint_left <= 0.0 and _card.modulate.a <= 0.0:
+			_objects_pending = false
+			_on_hint("ui.hint.objects", "pause", Tuning.OBJECTS_HINT_SEC)
+			GameState.set_flag("objects_hint")
+	if not obscured and _hint_left > 0.0:
 		_hint_left -= delta
 		if _hint_left <= 0.0:
 			_fade(_hint, 0.0, 0.5)
@@ -187,8 +237,18 @@ func _build_subtitles() -> void:
 	_subs.add_child(_sub_label)
 	_subs.modulate.a = 0.0
 
+func _queue_voice(speaker: String, key: String) -> void:
+	if key.is_empty() or (_sub_left > 0.0 and key == _speaking):
+		return
+	if Time.get_ticks_msec() < int(_recent_lines.get(key, 0)):
+		return
+	for pending in _queue:
+		if pending["key"] == key:
+			return
+	_queue.append({"speaker": speaker, "key": key})
+
 func _tick_subtitles(delta: float) -> void:
-	if GameState.is_paused or GameState.note_open:
+	if GameState.is_paused or GameState.note_open or GameState.diary_open:
 		return
 	if _sub_left > 0.0:
 		_sub_left -= delta
@@ -198,7 +258,9 @@ func _tick_subtitles(delta: float) -> void:
 	if _queue.is_empty():
 		return
 	var line: Dictionary = _queue.pop_front()
-	var key := Localization.variant_of(str(line["key"]))
+	_speaking = str(line["key"])
+	_recent_lines[_speaking] = Time.get_ticks_msec() + int(Tuning.VO_REPEAT_SEC * 1000)
+	var key := Localization.variant_of(_speaking)
 	var text := Localization.tr_key(key)
 	_sub_left = AudioManager.play_voice(key, Localization.reading_seconds(text))
 	if not GameState.subtitles_enabled:
@@ -253,23 +315,65 @@ func _show_tools() -> void:
 	tw.tween_interval(4.0)
 	tw.tween_property(_tools, "modulate:a", 0.0, 0.8)
 
-func _on_stamp(id: String) -> void:
+func _prepare_stamp(id: String) -> void:
+	if not _stamp_id.is_empty() or GameState.blocks_player():
+		return
+	_stamp_id = id
+	GameState.note_open = true
 	_stamp.texture = load(StampBook.TEX % id) as Texture2D
-	_stamp.rotation = randf_range(-0.14, 0.14)
-	_stamp.scale = Vector2.ONE * 1.9
-	_flash.color = Color(Hud.PAPER, 0.0)
-	var tw := create_tween()
-	tw.tween_property(_flash, "color:a", 0.86, 0.25)
-	tw.tween_property(_stamp, "modulate:a", 1.0, 0.05)
-	tw.parallel().tween_property(_stamp, "scale", Vector2.ONE, 0.13).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func() -> void:
-		AudioManager.play_ui("stamp")
-		EventBus.camera_shake_requested.emit(0.12)
-	)
-	tw.tween_interval(1.5)
-	tw.tween_property(_stamp, "modulate:a", 0.0, 0.5)
-	tw.parallel().tween_property(_flash, "color:a", 0.0, 0.6)
-	_show_toast(Localization.tr_key("ui.hud.stamp", {"name": Localization.tr_key("stamp." + id), "cur": Profile.stamps.size(), "total": Profile.PLACE_STAMPS.size()}))
+	_stamp.rotation = -0.07
+	_stamp.scale = Vector2.ONE
+	_stamp.modulate = Color(1.0, 1.0, 1.0, 0.58)
+	_stamp.position = _root.size * 0.5 + Vector2(-170, -216)
+	_stamp.show()
+	_paper.show()
+	_flash.color = Color(0.02, 0.03, 0.05, 0.58)
+	_stamp_label.text = "%s   ·   %s    %s" % [Localization.tr_key("ui.stamp.move"), Localization.tr_key("ui.prompt.interact", {"key": InputGlyph.for_action("interact"), "action": Localization.tr_key("ui.action.stamp")}), Localization.tr_key("ui.hint.close", {"key": InputGlyph.for_action("pause")})]
+	AudioManager.play_ui("paper")
+
+func _move_stamp(by: Vector2) -> void:
+	var home := _root.size * 0.5 + Vector2(-170, -216)
+	var limit := Vector2.ONE * Tuning.STAMP_TRAVEL
+	_stamp.position = home + (_stamp.position + by - home).clamp(-limit, limit)
+
+func _stamp_input(event: InputEvent) -> void:
+	if _stamp_id.is_empty():
+		return
+	get_viewport().set_input_as_handled()
+	if _pressed:
+		return
+	if event is InputEventMouseMotion:
+		_move_stamp((event as InputEventMouseMotion).relative)
+	elif event.is_action_pressed("pause") or event.is_action_pressed("diary_toggle"):
+		_close_stamp()
+	elif event.is_action_pressed("interact"):
+		_pressed = true
+		_stamp_label.text = ""
+		var press := create_tween()
+		press.tween_property(_stamp, "scale", Vector2.ONE * 1.16, 0.12).set_trans(Tween.TRANS_SINE)
+		press.tween_property(_stamp, "scale", Vector2.ONE * 0.96, 0.085).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		press.tween_callback(func() -> void:
+			Profile.add_stamp(_stamp_id)
+			EventBus.stamp_collected.emit(_stamp_id)
+		)
+		press.tween_property(_stamp, "scale", Vector2.ONE, 0.21).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		press.parallel().tween_property(_stamp, "modulate", Color("bd3026"), 0.25).from(Color("631419"))
+		press.tween_interval(1.0)
+		press.tween_callback(_close_stamp)
+
+func _close_stamp() -> void:
+	_stamp.hide()
+	_paper.hide()
+	_flash.color.a = 0.0
+	_stamp_id = ""
+	_pressed = false
+	GameState.note_open = false
+
+func _on_stamp(id: String) -> void:
+	_stamp.modulate.a = 1.0
+	AudioManager.play_ui("stamp")
+	EventBus.camera_shake_requested.emit(0.12)
+	_stamp_label.text = Localization.tr_key("ui.hud.stamp", {"name": Localization.tr_key("stamp." + id), "cur": Profile.stamps.size(), "total": Profile.PLACE_STAMPS.size()})
 
 func _burst(alpha: float, seconds: float) -> void:
 	_flash.color = Color(1.0, 0.98, 0.92, alpha if GameState.full_scares else alpha * 0.35)
@@ -282,16 +386,23 @@ func show_finale(kind: String) -> void:
 	(_finale as ColorRect).color = Color(0.03, 0.04, 0.07, 0.0)
 	_finale.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_finale)
+	var column := VBoxContainer.new()
+	_finale.add_child(column)
+	column.anchor_left = 0.1
+	column.anchor_right = 0.9
+	column.anchor_top = 0.07
+	column.anchor_bottom = 0.93
+	column.add_theme_constant_override("separation", 14)
 	var page := TextureRect.new()
 	page.texture = load("res://assets/world/diary/page_9_%s.png" % kind) as Texture2D
 	page.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	page.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_place(page, Control.PRESET_CENTER, Vector2(-380.0, -330.0), Vector2(760.0, 430.0), _finale)
-	var title := _label(42, HORIZONTAL_ALIGNMENT_CENTER, _finale)
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(page)
+	var title := _label(42, HORIZONTAL_ALIGNMENT_CENTER, column)
 	title.add_theme_font_override("font", UIThemeFactory.display_font())
 	title.text = Localization.tr_key("ui.finale.title_" + kind)
-	_place(title, Control.PRESET_CENTER, Vector2(-500.0, 122.0), Vector2(1000.0, 60.0), _finale)
-	var body := _label(19, HORIZONTAL_ALIGNMENT_CENTER, _finale)
+	var body := _label(19, HORIZONTAL_ALIGNMENT_CENTER, column)
 	body.text = Localization.tr_key("journal.p9." + kind) + "\n\n" + Localization.tr_key("ui.finale.body", {"cur": GameState.memories.size(), "total": GameState.MEMORY_TOTAL})
 	if kind != "ask":
 		body.text += "\n" + Localization.tr_key("ui.finale.hint")
@@ -299,26 +410,36 @@ func show_finale(kind: String) -> void:
 	var seal := TextureRect.new()
 	seal.texture = load(StampBook.TEX % ("end_" + kind)) as Texture2D
 	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_place(seal, Control.PRESET_CENTER, Vector2(300.0, -120.0), Vector2(230.0, 230.0), _finale)
-	seal.pivot_offset = Vector2(115.0, 115.0)
+	page.add_child(seal)
+	page.resized.connect(_fit_seal.bind(page, seal))
+	_fit_seal(page, seal)
 	seal.rotation = -0.16
 	seal.scale = Vector2.ONE * 2.2
 	seal.modulate.a = 0.0
-	var press := create_tween()
+	var press := seal.create_tween()
 	press.tween_interval(3.4)
 	press.tween_property(seal, "modulate:a", 1.0, 0.05)
 	press.parallel().tween_property(seal, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
 	press.tween_callback(func() -> void: AudioManager.play_ui("stamp"))
-	_place(body, Control.PRESET_CENTER, Vector2(-430.0, 190.0), Vector2(860.0, 100.0), _finale)
 	var button := Button.new()
 	button.text = Localization.tr_key("ui.finale.replay")
-	_place(button, Control.PRESET_CENTER, Vector2(-130.0, 320.0), Vector2(260.0, 48.0), _finale)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.custom_minimum_size = Vector2(260, 48)
+	column.add_child(button)
 	button.pressed.connect(func() -> void: SceneFlow.reload_world("menu"))
 	_finale.modulate.a = 0.0
-	var tw := create_tween().set_parallel(true)
+	var tw := _finale.create_tween().set_parallel(true)
 	tw.tween_property(_finale, "modulate:a", 1.0, 2.6)
 	tw.tween_property(_finale, "color:a", 0.88, 2.6)
 	tw.chain().tween_callback(button.grab_focus)
+
+func _fit_seal(page: TextureRect, seal: TextureRect) -> void:
+	var paper := page.texture.get_size()
+	paper *= minf(page.size.x / paper.x, page.size.y / paper.y)
+	var diameter := minf(190.0, paper.y * 0.29)
+	seal.size = Vector2.ONE * diameter
+	seal.pivot_offset = seal.size * 0.5
+	seal.position = (page.size + paper) * 0.5 - seal.size * 1.18
 
 # --- Piezas ----------------------------------------------------------------------------
 
@@ -332,14 +453,14 @@ func _label(size_px: int, align: HorizontalAlignment, parent: Node = null) -> La
 		parent.add_child(label)
 	return label
 
-func _place(node: Control, preset: Control.LayoutPreset, offset: Vector2, size: Vector2, parent: Node = null) -> void:
+func _place(node: Control, preset: Control.LayoutPreset, origin: Vector2, size: Vector2, parent: Node = null) -> void:
 	if node.get_parent() == null:
 		(parent if parent else _root).add_child(node)
 	node.set_anchors_preset(preset)
-	node.offset_left = offset.x
-	node.offset_top = offset.y
-	node.offset_right = offset.x + size.x
-	node.offset_bottom = offset.y + size.y
+	node.offset_left = origin.x
+	node.offset_top = origin.y
+	node.offset_right = origin.x + size.x
+	node.offset_bottom = origin.y + size.y
 
 func _full_rect(shader: Shader) -> ColorRect:
 	var rect := ColorRect.new()
@@ -353,4 +474,12 @@ func _full_rect(shader: Shader) -> ColorRect:
 	return rect
 
 func _fade(node: CanvasItem, alpha: float, seconds: float) -> void:
-	create_tween().tween_property(node, "modulate:a", alpha, seconds)
+	var previous := _hint_fade if node == _hint else _sub_fade
+	if previous:
+		previous.kill()
+	var fade := create_tween()
+	fade.tween_property(node, "modulate:a", alpha, seconds)
+	if node == _hint:
+		_hint_fade = fade
+	else:
+		_sub_fade = fade

@@ -12,7 +12,7 @@
 | Música | Composición propia, en partitura editable y MIDI | `tools/world/music.mjs`, `game/music/` |
 | Sellos del menú | Dibujo propio por código | `assets/world/stamps/` |
 | Pasos | Síntesis propia, seis superficies con cuatro variantes | `assets/audio/sfx/steps/` |
-| Letras | Shippori Mincho y Noto Sans, OFL | `assets/fonts/` |
+| Letras | Shippori Mincho y Noto Sans, OFL. Respaldo japonés con Shippori Mincho Medium, chino y coreano con fuentes del sistema | `assets/fonts/` |
 
 **Medidas:** 1 unidad es 1 metro, +Y arriba, −Z al norte. Las piezas apoyan en su base. Las colisiones son cajas simples o suelo fijo.
 
@@ -21,6 +21,7 @@
 ## Lo que se mueve
 
 - **Viento:** copas, hierba, arroz, cortinas, coladas, tiras de fiesta y billetes, todo con la misma ráfaga.
+- **Paso a nivel**. Las cuatro lentes de `crossing_signal.gd` alternan cada 0,44 s siguiendo la campana 3D. Su ciclo de veinte golpes es independiente del sonido puntual de la señal del túnel.
 - **Máquinas:** tren con puertas, agarraderas y vaivén; barreras; noria; molinillos que se paran si te acercas.
 - **Animales:** gaviotas en el aire y en la barandilla, garzas, cuervos, cangrejos, carpas, libélulas, luciérnagas y la gata.
 - **El Revisor:** esqueleto de 88 huesos y 21 poses que se mezclan. Arrastra una pierna, te sigue con la cabeza sin mover el cuerpo, le crujen las vértebras, tamborilea con los dedos y el farol le cuelga a plomo. Escucha, se endereza cuando sospecha, se asoma a los escondites, se cuadra y hace reverencias.
@@ -56,3 +57,9 @@ Cinco buses: general, música, efectos, ambiente e interfaz. El ambiente cambia 
 ## Formato
 
 WAV a 32 kHz para lo sintetizado, 44,1 o 48 kHz para lo grabado, y OGG para las voces. Menos de 40 ms de silencio al principio. Tres variantes o más en lo que se repite.
+
+## Recursos de primera persona y gato
+
+Las piezas de ropa y calzado se generan en props.mjs con el prefijo travel_. TravelBody las articula en ejecución. La inspección reutiliza los modelos del mundo en un SubViewport que se libera al cerrar.
+
+El maullido es sintético. audio.mjs integra la frecuencia para conservar la fase al cambiar de tono. GuideCat sigue puntos de paso en la estación y la granja, comprueba el apoyo y el espacio en cada paso físico y espera ante un obstáculo. La caricia inclina la cabeza y tiene un intervalo de 2,4 s. Para la mezcla final sigue pendiente comparar con una grabación autorizada.

@@ -12,10 +12,12 @@ func _initialize() -> void:
 			shader.get_shader_uniform_list()
 			count += 1
 	print("Compiled %d shaders" % count)
-	quit(0)
+	quit(0 if count > 0 and count == paths.size() else 1)
 
 func _find(dir: String, ext: String) -> PackedStringArray:
 	var found := PackedStringArray()
+	if FileAccess.file_exists(dir.path_join(".gdignore")):
+		return found
 	for file in DirAccess.get_files_at(dir):
 		if file.get_extension() == ext:
 			found.append(dir.path_join(file))
