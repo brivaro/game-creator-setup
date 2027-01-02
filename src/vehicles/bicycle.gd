@@ -16,6 +16,8 @@ const PARKED_TILT: float = 0.13
 ## Parejas de punto y dirección: si lo sobrepasas hacia ahí, hay que seguir a pie.
 @export var limits: PackedVector3Array = PackedVector3Array()
 @export var walk_vo: String = ""
+## La de la noche de la cosecha no recuerda dónde se quedó ni enseña los mandos.
+@export var remembers: bool = true
 
 var _visual: Node3D
 var _bars: Node3D
@@ -44,7 +46,9 @@ func _ready() -> void:
 	for node in _visual.find_children("*", "MeshInstance3D", true, false):
 		if not _meshes.has(node):
 			_meshes.append(node as MeshInstance3D)
-	if GameState.bike_at != Vector3.INF:
+	if remembers:
+		add_to_group("day_bike")
+	if remembers and GameState.bike_at != Vector3.INF:
 		global_position = GameState.bike_at
 		rotation.y = GameState.bike_yaw
 	_heading = global_rotation.y
@@ -65,7 +69,8 @@ func _boarded() -> void:
 	_hands.visible = true
 	rider.teleport_to(global_position + Basis(Vector3.UP, _heading) * Vector3(0.0, 0.0, AHEAD_M), rad_to_deg(_heading))
 	AudioManager.play_at("bike_stand", global_position)
-	EventBus.hint_requested.emit("ui.hint.bike", "whistle", 8.0)
+	if remembers:
+		EventBus.hint_requested.emit("ui.hint.bike", "whistle", 8.0)
 
 func _left(player: PlayerController) -> void:
 	_speed = 0.0
@@ -79,6 +84,8 @@ func _left(player: PlayerController) -> void:
 		AudioManager.play_at("bike_stand", global_position)
 
 func _remember_position() -> void:
+	if not remembers:
+		return
 	GameState.bike_at = global_position
 	GameState.bike_yaw = _heading
 

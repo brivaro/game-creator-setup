@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/world/grass.gdshader" id="1"]
+
+[resource]
+resource_name = "grass_far"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.17, 0.33, 0.09, 1.0)
+shader_parameter/tip_color = Color(0.56, 0.75, 0.25, 1.0)
+shader_parameter/fade_start = 30.0
+shader_parameter/fade_end = 46.0
+shader_parameter/appear_start = 13.0
+shader_parameter/appear_end = 20.0

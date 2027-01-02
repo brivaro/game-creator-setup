@@ -68,7 +68,10 @@ func save_settings() -> void:
 		"diary_slowmo": GameState.diary_slowmo,
 		"difficulty": GameState.difficulty,
 		"full_scares": GameState.full_scares,
-		"fullscreen": DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN,
+		"graphics": GameState.graphics,
+		"subtitle_size": GameState.subtitle_size,
+		"subtitle_bg": GameState.subtitle_bg,
+		"bindings": InputBindings.changes(),
 		"bus_volumes": GameState.bus_volumes,
 	}
 	var file: FileAccess = FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
@@ -104,11 +107,48 @@ func load_settings() -> void:
 	GameState.diary_slowmo = bool(data.get("diary_slowmo", false))
 	GameState.difficulty = clampi(int(data.get("difficulty", 1)), 0, 2)
 	GameState.full_scares = bool(data.get("full_scares", true))
-	if bool(data.get("fullscreen", false)) and DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	GameState.subtitle_size = clampi(int(data.get("subtitle_size", 1)), 0, Tuning.SUBTITLE_PX.size() - 1)
+	GameState.subtitle_bg = clampi(int(data.get("subtitle_bg", 1)), 0, 2)
+	_load_graphics(data)
+	var bindings: Variant = data.get("bindings", {})
+	InputBindings.apply(bindings as Dictionary if bindings is Dictionary else {})
 	var vols: Variant = data.get("bus_volumes", null)
 	if vols is Dictionary:
 		var vol_dict: Dictionary = vols as Dictionary
 		for key: String in GameState.bus_volumes:
 			if vol_dict.has(key):
 				GameState.bus_volumes[key] = clampf(float(vol_dict[key]), 0.0, 1.0)
+
+## Lo que falta o no vale se queda como de fábrica. Los ajustes antiguos solo guardaban «fullscreen».
+func _load_graphics(data: Dictionary) -> void:
+	var saved: Variant = data.get("graphics", {})
+	var from: Dictionary = saved as Dictionary if saved is Dictionary else {}
+	var graphics := GameState.graphics
+	var quality := str(from.get("quality", Tuning.QUALITY_DEFAULT))
+	graphics["quality"] = quality if Tuning.QUALITY.has(quality) or quality == Graphics.CUSTOM else Tuning.QUALITY_DEFAULT
+	var base := str(from.get("base", Tuning.QUALITY_DEFAULT))
+	graphics["base"] = base if Tuning.QUALITY.has(base) else Tuning.QUALITY_DEFAULT
+	var custom: Dictionary = {}
+	var wanted: Variant = from.get("custom", {})
+	if wanted is Dictionary:
+		for group: String in Graphics.OPTIONS:
+			if not (wanted as Dictionary).has(group):
+				continue
+			var value: Variant = (wanted as Dictionary)[group]
+			var options := Graphics.OPTIONS[group] as Array
+			if Graphics.GROUPS.has(group):
+				if options.has(str(value)):
+					custom[group] = str(value)
+			else:
+				custom[group] = clampi(int(value), 0, options.size() - 1)
+	graphics["custom"] = custom
+	var scale := float(from.get("scale", 0.0))
+	graphics["scale"] = clampf(scale, 0.5, 1.0) if scale > 0.0 else 0.0
+	graphics["vsync"] = bool(from.get("vsync", true))
+	graphics["fps_cap"] = clampi(int(from.get("fps_cap", 0)), 0, 480)
+	graphics["fov"] = clampf(float(from.get("fov", 70.0)), Tuning.FOV_MIN, Tuning.FOV_MAX)
+	graphics["show_fps"] = bool(from.get("show_fps", false))
+	var window := str(from.get("window", "borderless" if bool(data.get("fullscreen", false)) else "windowed"))
+	graphics["window"] = window if window in Graphics.WINDOW_MODES else "windowed"
+	if graphics["window"] != "windowed":
+		Graphics.set_window_mode(str(graphics["window"]))

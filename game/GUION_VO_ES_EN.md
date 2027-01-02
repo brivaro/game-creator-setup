@@ -2,13 +2,13 @@
 
 > Hoja generada con `python3 tools/export_vo_script.py` desde `config/i18n/strings.csv`: se edita el CSV, no este fichero.
 
-198 líneas y unos 13 minutos por idioma, calculados por tiempo de lectura.
+323 líneas y unos 20 minutos por idioma, calculados por tiempo de lectura.
 
 Cada grabación va en `assets/audio/vo/<es|en>/<clave>.ogg`, por ejemplo `assets/audio/vo/es/vo.ch6.knock.ogg`. El juego la usa en cuanto existe, sin tocar código, y alarga el subtítulo si la voz dura más. Las líneas sin fichero salen solo como subtítulo.
 
 Formato: OGG Vorbis, mono, 48 kHz, −16 LUFS, pico máximo −1,5 dBTP, menos de 40 ms de silencio al principio y al final. Sin reverberación grabada: la pone el juego. Si una voz se hace con IA, el modelo, la versión y la licencia se apuntan en `CREDITS.md`.
 
-## Protagonista (166)
+## Protagonista (291)
 
 Edad y género abiertos. Habla para sí, bajo y seco. Nunca explica lo que ya se ve.
 
@@ -180,6 +180,131 @@ Edad y género abiertos. Habla para sí, bajo y seco. Nunca explica lo que ya se
 | `vo.bath.out` | Fuera. Se ha quedado contando taquillas. | Out. He's still in there, counting lockers. |
 | `vo.bath.mural` | El torii del mar, pintado desde el agua. Desde donde solo se ve si vas en ese tren. | The torii in the sea, painted from the water. You'd only see it that way from that train. |
 | `vo.bath.basket` | Casilla diecisiete. Mi ropa de los siete años, doblada. | Locker seventeen. My clothes from when I was seven, folded. |
+| `vo.ch3.farmhouse` | Cerrada con tablas. Dentro huele a humo de hace un rato. | Boarded up. It smells of smoke inside, and not old smoke. |
+| `vo.ch3.scarecrow_3` | Antes no estaban junto a la cuerda. | They weren't by the rope before. |
+| `vo.night.wake_1` | Es de noche. | It's night. |
+| `vo.night.wake_2` | Todo está más alto de lo que recuerdo. | Everything is taller than I remember. |
+| `vo.night.barred` | Atrancada por fuera. | Barred from outside. |
+| `vo.night.visit_1` | Con permiso. Falta un menor en la lista. | Pardon the intrusion. There is a minor missing from the list. |
+| `vo.night.barefoot` | Ha entrado sin descalzarse. Ya venía así. | He didn't take his shoes off at the door. He wasn't wearing any. |
+| `vo.night.hatch_need` | Una trampilla. Le falta el asidero. | A hatch. The handle's missing. |
+| `vo.night.handle` | El asidero. Lo colgaban arriba para que no jugáramos con él. | The handle. They kept it up here so we wouldn't play with it. |
+| `vo.night.hatch_open` | Se ha oído en toda la casa. | The whole house heard that. |
+| `vo.night.under` | Por aquí cabía. Todavía quepo. | I used to fit through here. I still do. |
+| `vo.night.out` | La bici. Antes de que dé la vuelta a la casa. | The bike. Before he comes around the house. |
+| `vo.night.runner` | Algo corre por el arrozal. A mi lado. | Something's running through the paddy. Right beside me. |
+| `vo.night.day_1` | Las cinco menos diez. Sigo con el candado en la mano. | Ten to five. I'm still holding the padlock. |
+| `vo.night.day_2` | Y la kokeshi también. | And the kokeshi. |
+| `vo.night.kokeshi` | Una kokeshi. En la base pone «Hana, 1961». | A kokeshi doll. The base says "Hana, 1961." |
+| `vo.night.masks` | Cuando era de noche no me gustaba pasar por aquí. | I never liked walking past here at night. |
+| `vo.alley.service` | La puerta de servicio. El cerrojo está por este lado. | The service door. The bolt's on this side. |
+| `vo.alley.out` | El callejón de atrás. Desde aquí lo oigo contar. | The back alley. I can hear him counting from here. |
+| `vo.alley.gate_shut` | Cerrada por el otro lado. | Locked from the other side. |
+| `vo.alley.gate_open` | Sale a la escalera. Ya puedo ir y venir. | It comes out at the steps. Now I can come and go. |
+| `vo.alley.walk` | Va por la calle. Al mismo paso que yo. | He's out on the street. Keeping pace with me. |
+| `vo.alley.boiler` | La caldera está encendida. Alguien le sigue echando leña. | The boiler's lit. Someone is still feeding it. |
+| `vo.alley.inari` | Les han puesto comida a los zorros. Hoy. | Someone's left food for the foxes. Today. |
+| `vo.alley.bento` | Una fiambrera, al calor de la caldera. En la tapa: «Kiyo». | A lunchbox, keeping warm by the boiler. On the lid: "Kiyo." |
+| `vo.works.start` | Obras. Estas lonas llevan años puestas. | Roadworks. These tarps have been up for years. |
+| `vo.works.hatch` | Una escalera de servicio. Baja por debajo del tablero. | A service ladder. It goes down under the deck. |
+| `vo.works.steps` | Alguien anda por arriba. Se para cuando me paro. | Someone's walking up there. They stop when I stop. |
+| `vo.works.watch` | Un reloj de bolsillo. Las 17:42, cómo no. En la tapa: «Genzo». | A pocket watch. 17:42, of course. On the lid: "Genzo." |
+| `vo.school.music` | La sala de música. El piano tiene una tecla bajada. | The music room. One of the piano keys is pressed down. |
+| `vo.school.harmonica` | Una armónica. Al dorso: «Maestro Satoru». | A harmonica. On the back: "Mr. Satoru." |
+| `vo.maze.comb` | Una peineta de novia, clavada en el bambú. Tiene un nombre: Otsune. | A bride's comb, stuck in the bamboo. There's a name on it: Otsune. |
+| `vo.depot.enter` | Objetos perdidos. Lo que se dejaron los que no bajaron. | Lost property. What they left behind, the ones who never got off. |
+| `vo.depot.counter` | Cinco bandejas. Cinco nombres. Están vacías. | Five trays. Five names. All empty. |
+| `vo.depot.missing` | No tengo lo suyo. | I don't have what's theirs. |
+| `vo.depot.clocks` | Todos a la misma hora. | All stopped at the same time. |
+| `vo.lost.kokeshi` | Hana. Seis años. Ya puedes soltarte. | Hana. Six years old. You can let go now. |
+| `vo.lost.watch` | Genzo. Iba a recoger a su hijo. | Genzo. He was on his way to pick up his son. |
+| `vo.lost.bento` | Kiyo. La comida era para otra persona. | Kiyo. The lunch was for someone else. |
+| `vo.lost.harmonica` | El maestro Satoru. Se sabía una sola canción. | Mr. Satoru. He only knew one song. |
+| `vo.lost.comb` | Otsune. Se casaba el domingo. | Otsune. She was getting married on Sunday. |
+| `vo.lost.all` | Cinco. Ya no se agarra nadie a su abrigo. | Five. No one's holding on to his coat anymore. |
+| `vo.end.home_1` | Pueden bajar. Todos. Usted también. | You can get off now. All of you. You too. |
+| `vo.end.home_2` | ...Fin de trayecto. Gracias por viajar con nosotros. | ...End of the line. Thank you for travelling with us. |
+| `vo.end.home_3` | El de las ocho para en todas. ¿Te importa? | The eight o'clock stops everywhere. Do you mind? |
+| `vo.end.home_4` | Ponte tú en la ventana. | You take the window seat. |
+| `vo.school.uwabaki` | Un par de zapatillas. Nadie vino a por ellas. | A pair of school shoes. Nobody came back for them. |
+| `vo.school.staff` | Cuatro notas. Encima de cada una, un dibujo. | Four notes. A little drawing over each one. |
+| `vo.school.portraits` | Juraría que miraban al frente. | I could swear they were looking ahead. |
+| `vo.school.hutch` | No hay conejos. El agua está limpia. | No rabbits. The water is clean. |
+| `vo.school.asagao` | Mi nombre en la etiqueta. Alguien la riega. | My name on the tag. Somebody waters it. |
+| `vo.depot.hanger` | Una percha vacía. La etiqueta, en blanco. | An empty hanger. The tag is blank. |
+| `vo.works.door_shut` | La dejé abierta. | I left it open. |
+| `vo.works.binoculars` | Apuntan a la vía vieja. Alguien esperaba el tren. | Aimed at the old line. Someone was waiting for the train. |
+| `vo.works.marks` | Una raya por cada vez. La última está recién hecha. | One line for each time. The last one is fresh. |
+| `vo.works.ticket` | Un billete. Empapado. Picado hoy. | A ticket. Soaked through. Punched today. |
+| `vo.market.enter` | Todavía huele a pescado. Se acaban de ir. | It still smells of fish. They've only just left. |
+| `vo.market.cold` | Hace frío aquí dentro. En pleno agosto. | It's cold in here. In the middle of August. |
+| `vo.market.board` | Los precios del día nueve. Nadie los ha borrado. | Prices from the ninth. Nobody wiped them off. |
+| `vo.market.radio` | La radio del patrón. Apagada. Y todavía tibia. | The skipper's radio. Switched off. Still warm. |
+| `vo.market.scale` | El plato está vacío. La aguja no. | The pan is empty. The needle isn't. |
+| `vo.market.coats` | Cinco chubasqueros. Cinco pares de botas. | Five raincoats. Five pairs of boots. |
+| `vo.market.net` | La red a medio coser. La aguja, colgando. | A net half mended. The needle still hanging. |
+| `vo.market.stuck` | La palanca no cede. Todavía. | The lever won't budge. Not yet. |
+| `vo.market.click` | ...Está ahí fuera. | ...It's out there. |
+| `vo.market.coat` | Este está empapado. Y chorrea. | This one is soaked. Still dripping. |
+| `vo.market.gone` | Cinco. Había seis. | Five. There were six. |
+| `vo.market.shrine` | Cinco pares de zapatos, mirando a la pared. | Five pairs of shoes, facing the wall. |
+| `vo.market.names` | Hana. Genzo. Kiyo. Satoru. Otsune. El arroz es de hoy. | Hana. Genzo. Kiyo. Satoru. Otsune. The rice is from today. |
+| `vo.market.names_have` | Ya llevo encima algo suyo. Ahora sé de quién. | I'm already carrying something of theirs. Now I know whose. |
+| `vo.market.name_hana` | Hana. Su tablilla estaba en la lonja. | Hana. Her tablet was at the fish market. |
+| `vo.market.name_genzo` | Genzo. Uno de los cinco pares eran botas. | Genzo. One of the five pairs was boots. |
+| `vo.market.name_kiyo` | Kiyo. La de las geta, vuelta hacia la pared. | Kiyo. The wooden sandals, turned to the wall. |
+| `vo.market.name_satoru` | Satoru. Zapatos de lona, atados con doble nudo. | Satoru. Canvas shoes, double-knotted. |
+| `vo.market.name_otsune` | Otsune. Las sandalias de paja, casi nuevas. | Otsune. Straw sandals, nearly new. |
+| `vo.night.prints` | Pisadas mojadas. De un pie muy pequeño. | Wet footprints. A very small foot. |
+| `vo.ch6.gifts` | Diecisiete regalos. Uno por cada cumpleaños. | Seventeen presents. One for each birthday. |
+| `vo.ch6.bed` | Mi cama. Hecha desde aquel verano. | My bed. Made since that summer. |
+| `vo.ch6.plasters` | Tiritas con dibujos. Para mis rodillas. | Cartoon plasters. For my knees. |
+| `vo.ch6.sandals` | Sus sandalias. Y las mías, al lado. | Her sandals. And mine, beside them. |
+| `vo.ch6.rice` | El arroz está caliente. | The rice is warm. |
+| `vo.ch6.tent` | Mi escondite. Alguien ha dejado la luz puesta. | My hideout. Someone left the light on. |
+| `vo.ch7.well` | Un pozo. No quiero mirar dentro. | A well. I don't want to look in. |
+| `vo.ch7.names` | Nombres. Una tira sigue en blanco. | Names. One strip is still blank. |
+| `vo.ch7.chair` | Una silla. Mira a la pared. | A chair. Facing the wall. |
+| `vo.ch7.dolls` | Todas miran hacia donde he venido. | They all face the way I came. |
+| `vo.ch7.table` | Dos cuencos. Todavía humean. | Two bowls. Still steaming. |
+| `vo.bridge.truss_1` | El puente viejo. | The old bridge. |
+| `vo.bridge.truss_2` | El viento canta en los hierros. | The wind sings in the iron. |
+| `vo.bridge.plate` | «Puente Shiranami. 1962.» Debajo hay tres capas de pintura. | “Shiranami Bridge. 1962.” Three coats of paint underneath. |
+| `vo.bridge.ladder_1` | La escalera sube por encima de las vigas. | The ladder goes up past the girders. |
+| `vo.bridge.ladder_2` | Arriba no hay nada. Los peldaños brillan. | There is nothing up there. The rungs are worn bright. |
+| `vo.bridge.nest` | Los polluelos no pían. Esperan. | The chicks are not chirping. They wait. |
+| `vo.bridge.phone_1` | El auricular cuelga. Sigue comunicando. | The handset is hanging. Still a busy tone. |
+| `vo.bridge.phone_2` | Alguien pidió ayuda desde aquí. | Someone called for help from here. |
+| `vo.bridge.thermos` | Un termo. Todavía pesa. | A thermos. Still heavy. |
+| `vo.bridge.arch` | Las fiestas empezaban hoy. | The festival started today. |
+| `vo.bridge.grill` | La plancha aún está templada. | The griddle is still warm. |
+| `vo.bridge.goldfish` | Siguen nadando. Nadie va a volver a por ellos. | Still swimming. Nobody is coming back for them. |
+| `vo.bridge.pinwheel` | Se han parado. El viento no. | They have stopped. The wind has not. |
+| `vo.bridge.sandal` | Una sandalia de niño. Solo una. | A child's sandal. Just one. |
+| `vo.bridge.car_1` | Las llaves puestas. La puerta abierta. | Keys in it. Door open. |
+| `vo.bridge.car_2` | Siguieron a pie. Con prisa. | They went on foot. In a hurry. |
+| `vo.bridge.count` | «Han cruzado 211. Falta uno. No esperar.» | “211 across. One missing. Do not wait.” |
+| `vo.ch7.omikuji` | «La persona que esperas ya ha salido». | "The one you are waiting for has already left." |
+| `vo.ch7.ema` | Todas piden lo mismo: que vuelvan. | They all ask for the same thing. Come back. |
+| `vo.ch7.ticket_today` | La última tiene la fecha de hoy. | The last one has today's date. |
+| `vo.cam.poster` | La Noche de la Marea. Es esta noche. Lo dejaron a medio pegar. | The Night of the Tide. It's tonight. Someone stopped halfway through putting it up. |
+| `vo.cam.kennel` | La cadena está entera. El collar, cerrado. El agua, limpia. | The chain isn't broken. The collar is still fastened. The water is clean. |
+| `vo.cam.tractor` | La llave está puesta. El asiento, todavía caliente. | The key is in. The seat is still warm. |
+| `vo.cam.lunch` | Tres fiambreras. Una sin tocar. | Three lunch boxes. One untouched. |
+| `vo.cam.trike` | La rueda todavía gira. | The wheel is still turning. |
+| `vo.cam.boat` | Una barca en mitad del prado. Las algas aún están mojadas. | A boat in the middle of a meadow. The weed is still wet. |
+| `vo.cam.linemap` | Después de Umishima hay otra parada. Aquí no es de cera. Está impresa. | There's another stop after Umishima. This one isn't crayon. It's printed. |
+| `vo.cam.tree` | La cuerda es nueva. La han atado hoy. | The rope is new. Someone tied it today. |
+| `vo.cam.grove` | Se han callado las cigarras. | The cicadas have stopped. |
+| `vo.ch6.closet` | Perdón. Creía que estaba ocupado. | Pardon me. I thought it was occupied. |
+| `vo.ch6.no_candle` | Se ha llevado la vela. Sin vela, solo es papel. | He took the candle. Without it, it's only paper. |
+| `vo.ch7.wicket` | «Quien no tenga luz, que no entre.» Abajo, en la calle, había velas encendidas. | "Those without a light, do not enter." Down in the street there were candles burning. |
+| `vo.street.hush` | Se han callado. | They've gone quiet. |
+| `vo.street.dark` | Me miran todos. Queda un sitio libre. | They're all looking at me. There's one empty seat. |
+| `vo.street.table` | Doce sitios. Once ya han venido. | Twelve places. Eleven have already come. |
+| `vo.street.seat` | Un cuenco pequeño y unos palillos cortos. Es mi sitio. | A small bowl and short chopsticks. This is my place. |
+| `vo.street.out` | Ya no se oye la mesa. | I can't hear the table anymore. |
+| `vo.street.last` | Este se ha levantado de la mesa. | This one has left the table. |
 
 ## Mio (5)
 

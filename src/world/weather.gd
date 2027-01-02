@@ -7,6 +7,7 @@ const AREA := Vector3(15.0, 0.2, 15.0)
 const HEIGHT_M: float = 9.0
 const WET_MATERIALS: Array[String] = ["asphalt", "cobble", "stone", "stone_cut", "slab", "gravel", "concrete", "concrete_old", "concrete_white", "roof", "roof_red", "wood_grey", "line_paint"]
 const ROOF_MASK: int = 1
+const RING: Shader = preload("res://assets/shaders/world/rain_ring.gdshader")
 
 var level: float = 0.0
 
@@ -21,9 +22,13 @@ var _wet_now: float = -1.0
 var _moisture: float = 0.0
 var _roof_in: float = 0.0
 var _roof_ray := PhysicsRayQueryParameters3D.new()
+var _eaves: EavesDrip
 
-func setup(tod: TimeOfDay) -> void:
+func setup(tod: TimeOfDay, data: WorldData) -> void:
 	_tod = tod
+	_eaves = EavesDrip.new()
+	add_child(_eaves)
+	_eaves.setup(data)
 	_splash = _make_splash()
 	_drops = _make_drops()
 	_drops.sub_emitter = _drops.get_path_to(_splash)
@@ -39,7 +44,7 @@ func setup(tod: TimeOfDay) -> void:
 			_dry.append({"mat": mat, "rough": mat.roughness, "color": mat.albedo_color})
 
 func set_progress(metres: float) -> void:
-	level = RunVariation.rain_at(metres)
+	level = float(GameState.debug.get("rain", RunVariation.rain_at(metres)))
 	_tod.rain = level
 
 func _dry_ground(delta: float) -> void:
@@ -61,6 +66,8 @@ func _exit_tree() -> void:
 
 func _physics_process(delta: float) -> void:
 	_dry_ground(delta)
+	# El tejado sigue goteando mucho después de que el suelo empiece a secarse.
+	_eaves.wet = maxf(level, _eaves.wet - delta / Tuning.EAVES_DRY_SEC)
 	var raining := level > 0.02
 	_drops.emitting = raining
 	_floor.visible = raining
@@ -135,7 +142,9 @@ func _make_splash() -> GPUParticles3D:
 	ring.outer_radius = 0.030
 	ring.rings = 10
 	ring.ring_segments = 3
-	ring.material = _drop_material(Color(0.9, 0.95, 1.0, 0.35), BaseMaterial3D.BILLBOARD_DISABLED)
+	var mat := ShaderMaterial.new()
+	mat.shader = RING
+	ring.material = mat
 	out.draw_pass_1 = ring
 	add_child(out)
 	return out

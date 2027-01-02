@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=49 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/world/regions/tunel.glb" id="1"]
 [ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
@@ -6,18 +6,30 @@
 [ext_resource type="PackedScene" path="res://assets/world/props/note.glb" id="4"]
 [ext_resource type="Script" path="res://src/stealth/hide_spot.gd" id="5"]
 [ext_resource type="PackedScene" path="res://src/stealth/conductor.tscn" id="6"]
-[ext_resource type="Script" path="res://src/interact/interactable.gd" id="7"]
-[ext_resource type="Script" path="res://src/interact/signal_mark.gd" id="8"]
-[ext_resource type="PackedScene" path="res://assets/world/props/signal_mark.glb" id="9"]
-[ext_resource type="Script" path="res://src/world/flag_mover.gd" id="10"]
-[ext_resource type="PackedScene" path="res://assets/world/props/crossing_bar.glb" id="11"]
-[ext_resource type="PackedScene" path="res://assets/world/props/notice.glb" id="12"]
-[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="13"]
-[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="14"]
-[ext_resource type="Script" path="res://src/vehicles/handcar.gd" id="15"]
-[ext_resource type="PackedScene" path="res://assets/world/props/handcar.glb" id="16"]
-[ext_resource type="Script" path="res://src/stealth/scare.gd" id="17"]
-[ext_resource type="PackedScene" path="res://assets/world/props/suitcase.glb" id="18"]
+[ext_resource type="Script" path="res://src/interact/depot_visit.gd" id="7"]
+[ext_resource type="Script" path="res://src/interact/lost_tray.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/world/props/depot_tray.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/world/props/kokeshi.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pocket_watch.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/world/props/bento.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/world/props/harmonica.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/world/props/comb.glb" id="14"]
+[ext_resource type="Script" path="res://src/interact/depot_clock.gd" id="15"]
+[ext_resource type="PackedScene" path="res://assets/world/props/depot_pendulum.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/world/props/depot_pendulum_long.glb" id="17"]
+[ext_resource type="Script" path="res://src/world/sound_spot.gd" id="18"]
+[ext_resource type="PackedScene" path="res://assets/world/props/notice.glb" id="19"]
+[ext_resource type="Script" path="res://src/interact/interactable.gd" id="20"]
+[ext_resource type="Script" path="res://src/interact/signal_mark.gd" id="21"]
+[ext_resource type="PackedScene" path="res://assets/world/props/signal_mark.glb" id="22"]
+[ext_resource type="Script" path="res://src/world/flag_mover.gd" id="23"]
+[ext_resource type="PackedScene" path="res://assets/world/props/crossing_bar.glb" id="24"]
+[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="25"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="26"]
+[ext_resource type="Script" path="res://src/vehicles/handcar.gd" id="27"]
+[ext_resource type="PackedScene" path="res://assets/world/props/handcar.glb" id="28"]
+[ext_resource type="Script" path="res://src/stealth/scare.gd" id="29"]
+[ext_resource type="PackedScene" path="res://assets/world/props/suitcase.glb" id="30"]
 
 [sub_resource type="BoxShape3D" id="Box_1"]
 size = Vector3(4.4, 3.0, 4.4)
@@ -32,21 +44,45 @@ size = Vector3(1.7, 2.0, 1.4)
 size = Vector3(5.0, 3.0, 5.0)
 
 [sub_resource type="BoxShape3D" id="Box_5"]
-size = Vector3(5.0, 1.0, 0.9)
+size = Vector3(6.6, 2.4, 1.2)
 
 [sub_resource type="BoxShape3D" id="Box_6"]
-size = Vector3(2.0, 1.6, 0.7)
+size = Vector3(4.4, 2.4, 0.7)
 
 [sub_resource type="BoxShape3D" id="Box_7"]
-size = Vector3(3.6, 1.8, 0.2)
+size = Vector3(7.8, 2.4, 4.8)
 
 [sub_resource type="BoxShape3D" id="Box_8"]
-size = Vector3(0.7, 0.7, 0.5)
+size = Vector3(4.0, 1.5, 0.9)
 
 [sub_resource type="BoxShape3D" id="Box_9"]
-size = Vector3(0.7, 0.5, 0.7)
+size = Vector3(0.52, 0.3, 0.42)
 
 [sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(0.6, 0.75, 0.25)
+
+[sub_resource type="BoxShape3D" id="Box_11"]
+size = Vector3(6.9, 1.2, 0.3)
+
+[sub_resource type="BoxShape3D" id="Box_12"]
+size = Vector3(0.6, 0.6, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_13"]
+size = Vector3(5.0, 1.0, 0.9)
+
+[sub_resource type="BoxShape3D" id="Box_14"]
+size = Vector3(2.0, 1.6, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_15"]
+size = Vector3(3.6, 1.8, 0.2)
+
+[sub_resource type="BoxShape3D" id="Box_16"]
+size = Vector3(0.7, 0.7, 0.5)
+
+[sub_resource type="BoxShape3D" id="Box_17"]
+size = Vector3(0.7, 0.5, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_18"]
 size = Vector3(1.5, 1.4, 2.0)
 
 [node name="Tunel" type="Node3D"]
@@ -58,6 +94,56 @@ size = Vector3(1.5, 1.4, 2.0)
 
 
 [node name="Light1" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 691.07245, 12.29241, -236.41358)
+light_color = Color(1.0, 0.7, 0.38, 1.0)
+light_energy = 0.9
+omni_range = 6.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light2" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 696.13243, 11.68221, -234.5277)
+light_color = Color(1.0, 0.7, 0.38, 1.0)
+light_energy = 0.7
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light3" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 693.05252, 11.76778, -238.29023)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 0.95
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light4" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 695.76992, 11.76778, -237.27745)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 0.85
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light5" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 694.99767, 11.91778, -240.07318)
+light_color = Color(1.0, 0.68, 0.36, 1.0)
+light_energy = 1.15
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light6" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 674.87458, 14.85333, -242.76335)
 light_color = Color(1.0, 0.6, 0.28, 1.0)
 light_energy = 0.9
@@ -67,11 +153,51 @@ distance_fade_enabled = true
 distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
-[node name="Light2" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+[node name="Light7" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 710.2214, 10.45, -225.92734)
 light_color = Color(1.0, 0.6, 0.28, 1.0)
 light_energy = 0.9
 omni_range = 7.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light8" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 655.75698, 15.29706, -246.80224)
+light_color = Color(1.0, 0.58, 0.26, 1.0)
+light_energy = 0.75
+omni_range = 3.6
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light9" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 682.45366, 12.29667, -239.9705)
+light_color = Color(1.0, 0.58, 0.26, 1.0)
+light_energy = 0.75
+omni_range = 3.6
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light10" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 719.49866, 7.675, -222.36669)
+light_color = Color(1.0, 0.58, 0.26, 1.0)
+light_energy = 0.75
+omni_range = 3.6
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light11" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 744.77492, 5.15, -219.01774)
+light_color = Color(1.0, 0.58, 0.26, 1.0)
+light_energy = 0.75
+omni_range = 3.6
 omni_attenuation = 1.3
 distance_fade_enabled = true
 distance_fade_begin = 46.0
@@ -194,58 +320,410 @@ sets_flag = "tunnel_left"
 [node name="Shape" type="CollisionShape3D" parent="TunnelExit"]
 shape = SubResource("Box_4")
 
+[node name="DepotEnter" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 694.16122, 10.66778, -236.9699)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.depot.enter")
+
+[node name="Shape" type="CollisionShape3D" parent="DepotEnter"]
+shape = SubResource("Box_5")
+
+[node name="DepotCounter" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 694.29366, 10.66778, -238.04109)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.depot.counter")
+
+[node name="Shape" type="CollisionShape3D" parent="DepotCounter"]
+shape = SubResource("Box_6")
+
+[node name="DepotVisit" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 694.80731, 10.66778, -238.70341)
+script = ExtResource("7")
+collision_layer = 0
+collision_mask = 2
+window_at = Vector3(694.71925, 9.77284, -233.02673)
+
+[node name="Shape" type="CollisionShape3D" parent="DepotVisit"]
+shape = SubResource("Box_7")
+
+[node name="DepotCounterHide" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 694.81751, 10.21778, -239.44665)
+script = ExtResource("5")
+collision_layer = 32
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="DepotCounterHide"]
+shape = SubResource("Box_8")
+
+[node name="Tray_kokeshi" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 692.89039, 10.46778, -239.1724)
+script = ExtResource("8")
+collision_layer = 4
+collision_mask = 0
+lost_id = "kokeshi"
+action_key = "ui.action.leave_item"
+breath_at = Vector3(671.46667, 13.79333, -242.43333)
+
+[node name="Shape" type="CollisionShape3D" parent="Tray_kokeshi"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.1, 0.0)
+shape = SubResource("Box_9")
+
+[node name="Visual" parent="Tray_kokeshi" instance=ExtResource("9")]
+
+
+[node name="Item" type="Node3D" parent="Tray_kokeshi"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.013, 0.0)
+
+[node name="Visual" parent="Tray_kokeshi/Item" instance=ExtResource("10")]
+transform = Transform3D(0.99027, 0.0, -0.13917, 0.0, 1.0, 0.0, 0.13917, 0.0, 0.99027, 0.0, 0.0, 0.0)
+
+[node name="Tray_watch" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 693.69624, 10.46778, -238.87205)
+script = ExtResource("8")
+collision_layer = 4
+collision_mask = 0
+lost_id = "watch"
+action_key = "ui.action.leave_item"
+breath_at = Vector3(671.46667, 13.79333, -242.43333)
+
+[node name="Shape" type="CollisionShape3D" parent="Tray_watch"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.1, 0.0)
+shape = SubResource("Box_9")
+
+[node name="Visual" parent="Tray_watch" instance=ExtResource("9")]
+
+
+[node name="Item" type="Node3D" parent="Tray_watch"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.013, 0.0)
+
+[node name="Visual" parent="Tray_watch/Item" instance=ExtResource("11")]
+transform = Transform3D(0.95106, 0.0, 0.30902, 0.0, 1.0, 0.0, -0.30902, 0.0, 0.95106, 0.0, 0.0, 0.0)
+
+[node name="Tray_bento" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 694.50209, 10.46778, -238.57171)
+script = ExtResource("8")
+collision_layer = 4
+collision_mask = 0
+lost_id = "bento"
+action_key = "ui.action.leave_item"
+breath_at = Vector3(671.46667, 13.79333, -242.43333)
+
+[node name="Shape" type="CollisionShape3D" parent="Tray_bento"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.1, 0.0)
+shape = SubResource("Box_9")
+
+[node name="Visual" parent="Tray_bento" instance=ExtResource("9")]
+
+
+[node name="Item" type="Node3D" parent="Tray_bento"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.013, 0.0)
+
+[node name="Visual" parent="Tray_bento/Item" instance=ExtResource("12")]
+transform = Transform3D(0.99452, 0.0, -0.10453, 0.0, 1.0, 0.0, 0.10453, 0.0, 0.99452, 0.0, 0.0, 0.0)
+
+[node name="Tray_harmonica" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 695.30794, 10.46778, -238.27137)
+script = ExtResource("8")
+collision_layer = 4
+collision_mask = 0
+lost_id = "harmonica"
+action_key = "ui.action.leave_item"
+breath_at = Vector3(671.46667, 13.79333, -242.43333)
+
+[node name="Shape" type="CollisionShape3D" parent="Tray_harmonica"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.1, 0.0)
+shape = SubResource("Box_9")
+
+[node name="Visual" parent="Tray_harmonica" instance=ExtResource("9")]
+
+
+[node name="Item" type="Node3D" parent="Tray_harmonica"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.013, 0.0)
+
+[node name="Visual" parent="Tray_harmonica/Item" instance=ExtResource("13")]
+transform = Transform3D(0.97815, 0.0, 0.20791, 0.0, 1.0, 0.0, -0.20791, 0.0, 0.97815, 0.0, 0.0, 0.0)
+
+[node name="Tray_comb" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 696.11379, 10.46778, -237.97102)
+script = ExtResource("8")
+collision_layer = 4
+collision_mask = 0
+lost_id = "comb"
+action_key = "ui.action.leave_item"
+breath_at = Vector3(671.46667, 13.79333, -242.43333)
+
+[node name="Shape" type="CollisionShape3D" parent="Tray_comb"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.1, 0.0)
+shape = SubResource("Box_9")
+
+[node name="Visual" parent="Tray_comb" instance=ExtResource("9")]
+
+
+[node name="Item" type="Node3D" parent="Tray_comb"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.013, 0.0)
+
+[node name="Visual" parent="Tray_comb/Item" instance=ExtResource("14")]
+transform = Transform3D(1.2, 0.0, 0.0, 0.0, 0.0, 1.2, 0.0, -1.2, 0.0, 0.0, 0.004, 0.02)
+
+[node name="DepotClock1" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 693.82041, 11.64278, -241.66772)
+script = ExtResource("15")
+stop_flag = "back_kokeshi"
+period_sec = 1
+phase = 0
+
+[node name="Visual" parent="DepotClock1" instance=ExtResource("16")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="DepotClock2" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 694.62626, 11.64278, -241.36738)
+script = ExtResource("15")
+stop_flag = "back_watch"
+period_sec = 1.06
+phase = 0.37
+
+[node name="Visual" parent="DepotClock2" instance=ExtResource("16")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="DepotClock3" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 695.43211, 11.64278, -241.06703)
+script = ExtResource("15")
+stop_flag = "back_bento"
+period_sec = 1.12
+phase = 0.74
+
+[node name="Visual" parent="DepotClock3" instance=ExtResource("16")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="DepotClock4" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 696.23796, 11.64278, -240.76669)
+script = ExtResource("15")
+stop_flag = "back_harmonica"
+period_sec = 1
+phase = 0.11
+
+[node name="Visual" parent="DepotClock4" instance=ExtResource("16")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="DepotClock5" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 697.04381, 11.64278, -240.46635)
+script = ExtResource("15")
+stop_flag = "back_comb"
+period_sec = 1.06
+phase = 0.48
+
+[node name="Visual" parent="DepotClock5" instance=ExtResource("16")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="DepotClock6" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 692.45426, 11.61928, -242.18276)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.12
+phase = 0.85
+
+[node name="Visual" parent="DepotClock6" instance=ExtResource("16")]
+transform = Transform3D(0.9, 0.0, 0.0, 0.0, 0.9, 0.0, 0.0, 0.0, 0.9, 0.0, 0.0, 0.0)
+
+[node name="DepotClock7" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 692.91149, 11.25778, -242.00648)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.5
+phase = 0.22
+
+[node name="Visual" parent="DepotClock7" instance=ExtResource("17")]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="DepotClock8" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 693.30105, 10.86898, -241.87772)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.06
+phase = 0.59
+
+[node name="Visual" parent="DepotClock8" instance=ExtResource("16")]
+transform = Transform3D(0.72, 0.0, 0.0, 0.0, 0.72, 0.0, 0.0, 0.0, 0.72, 0.0, 0.0, 0.0)
+
+[node name="DepotClock9" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 694.22679, 11.14118, -241.52683)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.5
+phase = 0.96
+
+[node name="Visual" parent="DepotClock9" instance=ExtResource("17")]
+transform = Transform3D(0.82, 0.0, 0.0, 0.0, 0.82, 0.0, 0.0, 0.0, 0.82, 0.0, 0.0, 0.0)
+
+[node name="DepotClock10" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 695.0338, 10.90238, -241.22957)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1
+phase = 0.33
+
+[node name="Visual" parent="DepotClock10" instance=ExtResource("16")]
+transform = Transform3D(0.76, 0.0, 0.0, 0.0, 0.76, 0.0, 0.0, 0.0, 0.76, 0.0, 0.0, 0.0)
+
+[node name="DepotClock11" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 695.83734, 11.13338, -240.92305)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.5
+phase = 0.7
+
+[node name="Visual" parent="DepotClock11" instance=ExtResource("17")]
+transform = Transform3D(0.88, 0.0, 0.0, 0.0, 0.88, 0.0, 0.0, 0.0, 0.88, 0.0, 0.0, 0.0)
+
+[node name="DepotClock12" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 696.64665, 10.89228, -240.63198)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.12
+phase = 0.07
+
+[node name="Visual" parent="DepotClock12" instance=ExtResource("16")]
+transform = Transform3D(0.7, 0.0, 0.0, 0.0, 0.7, 0.0, 0.0, 0.0, 0.7, 0.0, 0.0, 0.0)
+
+[node name="DepotClock13" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 697.46663, 11.24558, -240.31228)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.5
+phase = 0.44
+
+[node name="Visual" parent="DepotClock13" instance=ExtResource("17")]
+transform = Transform3D(0.94, 0.0, 0.0, 0.0, 0.94, 0.0, 0.0, 0.0, 0.94, 0.0, 0.0, 0.0)
+
+[node name="DepotClock14" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 697.96556, 11.69248, -240.13337)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.06
+phase = 0.81
+
+[node name="Visual" parent="DepotClock14" instance=ExtResource("16")]
+transform = Transform3D(0.82, 0.0, 0.0, 0.0, 0.82, 0.0, 0.0, 0.0, 0.82, 0.0, 0.0, 0.0)
+
+[node name="DepotClock15" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 698.37594, 10.93598, -239.97455)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.12
+phase = 0.18
+
+[node name="Visual" parent="DepotClock15" instance=ExtResource("16")]
+transform = Transform3D(0.92, 0.0, 0.0, 0.0, 0.92, 0.0, 0.0, 0.0, 0.92, 0.0, 0.0, 0.0)
+
+[node name="DepotClock16" type="Node3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 698.84484, 11.49078, -239.80096)
+script = ExtResource("15")
+stop_flag = ""
+period_sec = 1.5
+phase = 0.55
+
+[node name="Visual" parent="DepotClock16" instance=ExtResource("17")]
+transform = Transform3D(0.9, 0.0, 0.0, 0.0, 0.9, 0.0, 0.0, 0.0, 0.9, 0.0, 0.0, 0.0)
+
+[node name="DepotClocksHum" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 695.55817, 11.46778, -240.71804)
+script = ExtResource("18")
+sound = "loop_clocks"
+reach_m = 13
+stop_flag = "lost_all"
+
+[node name="DepotRules" type="Area3D" parent="."]
+transform = Transform3D(-0.93703, 0.0, 0.34924, 0.0, 1.0, 0.0, -0.34924, 0.0, -0.93703, 695.39709, 10.98778, -235.84762)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+note_key = "note.article"
+action_key = "ui.action.read"
+
+[node name="Shape" type="CollisionShape3D" parent="DepotRules"]
+shape = SubResource("Box_10")
+
+[node name="Visual" parent="DepotRules" instance=ExtResource("19")]
+transform = Transform3D(1.05, 0.0, 0.0, 0.0, 1.05, 0.0, 0.0, 0.0, 1.05, 0.0, 0.0, 0.0)
+
+[node name="DepotClockWall" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 695.62801, 11.36778, -240.90544)
+script = ExtResource("20")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.depot.clocks")
+
+[node name="Shape" type="CollisionShape3D" parent="DepotClockWall"]
+shape = SubResource("Box_11")
+
+[node name="DepotHanger" type="Area3D" parent="."]
+transform = Transform3D(0.93703, 0.0, -0.34924, 0.0, 1.0, 0.0, 0.34924, 0.0, 0.93703, 697.69846, 10.76778, -238.58634)
+script = ExtResource("20")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.depot.hanger")
+
+[node name="Shape" type="CollisionShape3D" parent="DepotHanger"]
+shape = SubResource("Box_12")
+
 [node name="Luggage" type="Area3D" parent="."]
 transform = Transform3D(0.92647, 0.0, -0.37638, 0.0, 1.0, 0.0, 0.37638, 0.0, 0.92647, 659.06806, 14.23529, -249.5544)
-script = ExtResource("7")
+script = ExtResource("20")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
 vo_lines = PackedStringArray("vo.ch8.luggage")
 
 [node name="Shape" type="CollisionShape3D" parent="Luggage"]
-shape = SubResource("Box_5")
+shape = SubResource("Box_13")
 
 [node name="DrawingTrain" type="Area3D" parent="."]
 transform = Transform3D(0.93781, 0.0, -0.34716, 0.0, 1.0, 0.0, 0.34716, 0.0, 0.93781, 691.27375, 11.00056, -232.06741)
-script = ExtResource("7")
+script = ExtResource("20")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
 vo_lines = PackedStringArray("vo.ch8.drawing_train")
 
 [node name="Shape" type="CollisionShape3D" parent="DrawingTrain"]
-shape = SubResource("Box_6")
+shape = SubResource("Box_14")
 
 [node name="DrawingHands" type="Area3D" parent="."]
 transform = Transform3D(0.96213, 0.0, -0.2726, 0.0, 1.0, 0.0, 0.2726, 0.0, 0.96213, 740.78237, 5.4, -215.99566)
-script = ExtResource("7")
+script = ExtResource("20")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
 vo_lines = PackedStringArray("vo.ch8.drawing_hands")
 
 [node name="Shape" type="CollisionShape3D" parent="DrawingHands"]
-shape = SubResource("Box_6")
+shape = SubResource("Box_14")
 
 [node name="SignalMark" type="Node3D" parent="."]
 transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 698.5625, 9.0125, -231.70313)
-script = ExtResource("8")
+script = ExtResource("21")
 sets_flag = "signal_open"
 solved_vo = "vo.ch8.gate_open"
 lens_offset = Vector3(1.55, 1.8375, -4.96632)
 
-[node name="Visual" parent="SignalMark" instance=ExtResource("9")]
+[node name="Visual" parent="SignalMark" instance=ExtResource("22")]
 
 
 [node name="SignalBar" type="Node3D" parent="."]
 transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 702.73796, 9.5, -228.59952)
-script = ExtResource("10")
+script = ExtResource("23")
 flag = "signal_open"
 turn_deg = Vector3(0.0, 0.0, -78.0)
 duration = 2.4
 sfx = "barrier"
 
-[node name="Visual" parent="SignalBar" instance=ExtResource("11")]
+[node name="Visual" parent="SignalBar" instance=ExtResource("24")]
 transform = Transform3D(0.62, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 
 [node name="Body" type="AnimatableBody3D" parent="SignalBar"]
@@ -255,7 +733,7 @@ collision_mask = 0
 sync_to_physics = false
 
 [node name="Shape" type="CollisionShape3D" parent="SignalBar/Body"]
-shape = SubResource("Box_7")
+shape = SubResource("Box_15")
 
 [node name="SignalNote" type="Area3D" parent="."]
 transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 702.71908, 9.9, -228.60613)
@@ -266,9 +744,9 @@ note_key = "note.signal"
 action_key = "ui.action.read"
 
 [node name="Shape" type="CollisionShape3D" parent="SignalNote"]
-shape = SubResource("Box_8")
+shape = SubResource("Box_16")
 
-[node name="Visual" parent="SignalNote" instance=ExtResource("12")]
+[node name="Visual" parent="SignalNote" instance=ExtResource("19")]
 transform = Transform3D(0.62, 0.0, 0.0, 0.0, 0.62, 0.0, 0.0, 0.0, 0.62, 0.0, 0.0, 0.0)
 
 [node name="GateSeen" type="Area3D" parent="."]
@@ -283,21 +761,21 @@ shape = SubResource("Box_1")
 
 [node name="Pebbles_tunnel" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 683.01113, 10.84, -236.01622)
-script = ExtResource("13")
+script = ExtResource("25")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.pebbles"
 
 [node name="Shape" type="CollisionShape3D" parent="Pebbles_tunnel"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.0)
-shape = SubResource("Box_9")
+shape = SubResource("Box_17")
 
-[node name="Visual" parent="Pebbles_tunnel" instance=ExtResource("14")]
+[node name="Visual" parent="Pebbles_tunnel" instance=ExtResource("26")]
 
 
 [node name="Handcar" type="Area3D" parent="."]
 transform = Transform3D(-0.33035, 0.0, -0.94386, 0.0, 1.0, 0.0, 0.94386, 0.0, -0.33035, 707.0, 8.03, -228.75)
-script = ExtResource("15")
+script = ExtResource("27")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.handcar"
@@ -307,14 +785,14 @@ eye_m = 1.52
 
 [node name="Shape" type="CollisionShape3D" parent="Handcar"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.7, 0.0)
-shape = SubResource("Box_10")
+shape = SubResource("Box_18")
 
-[node name="Visual" parent="Handcar" instance=ExtResource("16")]
+[node name="Visual" parent="Handcar" instance=ExtResource("28")]
 
 
 [node name="TunnelDark" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 710.75, 8.55, -227.4375)
-script = ExtResource("17")
+script = ExtResource("29")
 kind = "lights"
 pool = "tunnel"
 pool_size = 2
@@ -323,7 +801,7 @@ trigger_m = 5
 
 [node name="TunnelCase" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 681.73333, 11.04667, -236.61667)
-script = ExtResource("17")
+script = ExtResource("29")
 kind = "fall"
 pool = "tunnel"
 pool_size = 2
@@ -331,5 +809,5 @@ pool_index = 1
 trigger_m = 4
 sfx = "thud"
 
-[node name="Visual" parent="TunnelCase" instance=ExtResource("18")]
+[node name="Visual" parent="TunnelCase" instance=ExtResource("30")]
 

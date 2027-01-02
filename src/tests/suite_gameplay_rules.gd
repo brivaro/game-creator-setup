@@ -15,13 +15,18 @@ func run() -> int:
 	await _test_switch_puzzle()
 	await _test_sequence_puzzle()
 	_test_route()
+	_test_audio_between_runs()
 	_test_story_return()
 	await _test_curb()
 	_test_conductor_body()
+	_test_shadow_twins()
+	_test_fair_return()
+	_test_close_call()
 	_test_variation()
 	_test_crossing()
 	await _test_scope()
 	await _test_last_platform()
+	_test_voices()
 	return _failures
 
 func _test_crossing() -> void:
@@ -200,6 +205,8 @@ func _test_save_round_trip() -> void:
 	_state.call("find_memory", 3)
 	_state.set("checkpoint_id", "puente")
 	_state.set("progress_m", 412.5)
+	_state.set("run_seconds", 754.0)
+	_state.set("run_catches", 2)
 	GameState.add_lit("maze")
 	var snapshot := GameState.to_save_dict()
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(_state.call("to_save_dict"))) as Dictionary
@@ -211,6 +218,7 @@ func _test_save_round_trip() -> void:
 	_check(bool(_state.call("has_flag", "station_open")), "La partida guardada conserva las banderas")
 	_check((_state.get("memories") as Array).has(3), "La partida guardada conserva los recuerdos")
 	_check(str(_state.get("checkpoint_id")) == "puente" and is_equal_approx(float(_state.get("progress_m")), 412.5), "La partida guardada conserva el punto y los metros")
+	_check(is_equal_approx(GameState.run_seconds, 754.0) and GameState.run_catches == 2, "La partida guardada conserva el tiempo y las capturas")
 	_state.call("reset_run")
 	_state.set("run_index", 0)
 
@@ -248,6 +256,106 @@ func _test_sequence_puzzle() -> void:
 	puzzle.free()
 
 ## El cuerpo del Revisor se importa con todos sus huesos y cada pose mueve lo que debe.
+## Tras una captura en el túnel, el punto guardado queda a pocos metros de su sitio: tiene que reaparecer lejos.
+func _test_fair_return() -> void:
+	var data := WorldData.new()
+	var player := (load("res://src/player/player.tscn") as PackedScene).instantiate() as PlayerController
+	add_child(player)
+	player.global_position = WorldData.to_vec3(data.checkpoint("tunel")["pos"])
+	var points := WorldData.to_path(((data.raw["graphs"] as Dictionary)["tunnel"] as Dictionary)["points"])
+	var conductor := Conductor.new()
+	conductor.graph_id = "tunnel"
+	conductor.active_flag = "test_tunnel_on"
+	conductor.position = points[0]
+	add_child(conductor)
+	conductor._player = player
+	conductor.reset_patrol()
+	_check(conductor.global_position.distance_to(player.global_position) >= Tuning.RESPAWN_CLEAR_M, "El Revisor reaparece encima de quien acaba de volver")
+	# El túnel baja: en cuesta persigue igual que en llano.
+	player.set_physics_process(false)
+	player.global_position = points[4]
+	conductor.global_position = points[0].lerp(points[1], 0.3)
+	conductor._face(player.global_position, 1.0)
+	GameState.in_gameplay = true
+	GameState.lantern_on = true
+	conductor.set_physics_process(false)
+	conductor._mercy = 0.0
+	conductor._alert = 1.0
+	conductor._last_seen = player.global_position
+	conductor._enter(Conductor.State.PURSUIT)
+	var gap := conductor.global_position.distance_to(player.global_position)
+	for i in 120:
+		conductor._physics_process(1.0 / 60.0)
+	_check(conductor.global_position.distance_to(player.global_position) < gap - 4.0, "El Revisor no avanza persiguiendo cuesta abajo")
+	GameState.in_gameplay = false
+	GameState.lantern_on = false
+	conductor.free()
+	player.free()
+
+## Con la mano a un palmo: quieto y a oscuras se va; un paso o una luz y te ha encontrado.
+func _test_close_call() -> void:
+	var player := (load("res://src/player/player.tscn") as PackedScene).instantiate() as PlayerController
+	add_child(player)
+	player.set_physics_process(false)
+	player.global_position = Vector3(0.0, 0.0, -0.5)
+	var room := Node3D.new()
+	add_child(room)
+	var spot := HideSpot.new()
+	spot.name = "Spot"
+	room.add_child(spot)
+	var door := SlatDoor.new()
+	door.slide = Vector3(-0.8, 0.0, 0.0)
+	door.spot = "Spot"
+	room.add_child(door)
+	door._link()
+	_check(spot.door == door, "La puerta no encuentra su escondite")
+	_check(not door.is_shut() and is_equal_approx(door.position.x, -0.8), "La puerta no empieza abierta")
+	door._place(0.0)
+	_check(door.is_shut() and door.action_key == SlatDoor.OPEN_KEY, "Cerrada, el aviso no ofrece abrirla")
+	for shut: bool in [true, false]:
+		door._place(0.0 if shut else 1.0)
+		_check(_close_call(player, door, func(_time: float) -> void: pass) == CloseCall.Result.OVER, "Quieto y a oscuras, te encuentra igual")
+		_check(_close_call(player, door, func(time: float) -> void: player.velocity.x = 1.5 if time > 4.0 else 0.0) == CloseCall.Result.FOUND, "Te mueves delante de él y no te encuentra")
+		_check(_close_call(player, door, func(time: float) -> void: GameState.lantern_on = time > 5.0) == CloseCall.Result.FOUND, "Enciendes la luz delante de él y no te encuentra")
+	GameState.is_hidden = false
+	room.free()
+	player.free()
+
+func _close_call(player: PlayerController, door: SlatDoor, act: Callable) -> int:
+	var figure := ConductorFigure.build()
+	add_child(figure)
+	figure.global_position = Vector3(0.0, 0.0, 2.5)
+	player.velocity = Vector3.ZERO
+	GameState.lantern_on = false
+	GameState.is_hidden = true
+	var check := CloseCall.new(figure, figure, player, door)
+	var result: int = CloseCall.Result.GOING
+	var time: float = 0.0
+	while result == CloseCall.Result.GOING and time < 30.0:
+		time += 0.05
+		act.call(time)
+		result = check.tick(0.05)
+	GameState.lantern_on = false
+	figure.free()
+	return result
+
+## La malla «shade_» da la sombra de su trozo y la visible deja de darla; una sin gemela la sigue dando.
+func _test_shadow_twins() -> void:
+	var zone := Node3D.new()
+	var made: Dictionary = {}
+	for id: String in ["geometry_g_0_0", "shade_g_0_0", "geometry_x_1_0_r400"]:
+		var piece := MeshInstance3D.new()
+		piece.name = id
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		zone.add_child(piece)
+		made[id] = piece
+	add_child(zone)
+	WorldMaterials.apply(zone)
+	_check((made["shade_g_0_0"] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "La malla de sombra solo da sombra")
+	_check((made["geometry_g_0_0"] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "La visible con gemela no da sombra")
+	_check((made["geometry_x_1_0_r400"] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, "La visible sin gemela conserva su sombra")
+	zone.free()
+
 func _test_conductor_body() -> void:
 	var figure := ConductorFigure.build()
 	get_tree().root.add_child(figure)
@@ -262,6 +370,20 @@ func _test_conductor_body() -> void:
 	figure.pose_now("seiza")
 	_check(figure.face_position().y < 1.6, "A la mesa se arrodilla")
 	figure.free()
+
+## El sonido sobrevive al cambio de escena: un final o una noche a medias no pueden dejar muda ni ajena la partida siguiente.
+func _test_audio_between_runs() -> void:
+	for left: String in ["end_give", "harvest"]:
+		if left == "harvest":
+			AudioManager.force_music(left)
+		else:
+			AudioManager.play_music(left)
+		EventBus.threat_changed.emit(0.9, "PURSUIT")
+		AudioManager.reset_run()
+		AudioManager.set_progress(-0.5)
+		_check(str(AudioManager.get("_music_now")) == "theme", "Tras «%s», el menú recupera su música" % left)
+	_check(is_zero_approx(float(AudioManager.get("_threat"))), "El miedo de la partida anterior no pasa a la nueva")
+	AudioManager.reset_run()
 
 func _test_story_return() -> void:
 	GameState.reset_run()
@@ -285,6 +407,11 @@ func _test_story_return() -> void:
 	GameState.in_gameplay = false
 
 func _test_route() -> void:
+	# Volver a la calle desde la entrada del laberinto no adelanta la hora.
+	var back := WorldData.new()
+	var gate_s := float(back.checkpoint("laberinto")["s"])
+	for cp: String in ["calle", "puerto"]:
+		_check(back.project(WorldData.to_vec3(back.checkpoint(cp)["pos"]), gate_s) <= gate_s, "Volver a «%s» adelanta la hora" % cp)
 	var data := WorldData.new()
 	var s := 0.0
 	for p in data.route:
@@ -360,7 +487,53 @@ func _test_curb() -> void:
 	player.turn(0.8)
 	await get_tree().physics_frame
 	_check(player._body.global_basis.is_equal_approx(facing), "El cuerpo sentado debe seguir el banco")
+	EventBus.photo_mode_changed.emit(true)
+	_check(player._body._whole == null and player._body._skull.visible, "El modo foto conserva la postura de quien está sentado")
+	EventBus.photo_mode_changed.emit(false)
+	player._body._stance = "stand"
+	EventBus.photo_mode_changed.emit(true)
+	_check(player._body._whole != null and not player._body._skull.visible, "El modo foto enseña la figura entera")
+	EventBus.photo_mode_changed.emit(false)
+	_check(player._body._whole == null and player._body._skull.visible, "Al salir del modo foto vuelve el cuerpo en primera persona")
 	GameState.in_gameplay = false
 	player.free()
 	train.free()
 	floor_body.free()
+
+## Turno de palabra: la historia se dice una vez, las respuestas se repiten con respiro y lo que llega tarde se calla.
+func _test_voices() -> void:
+	GameState.reset_run()
+	var here := Vector3.ZERO
+	var queue := VoiceQueue.new()
+	queue.tell("speaker.protagonist", "a", here)
+	_check(queue.tick(0.1, here).get("key") == "a", "La frase de la historia suena")
+	queue.speak_for(2.0)
+	queue.tell("speaker.protagonist", "a", here)
+	_check(queue.is_empty(), "Una frase que suena no se vuelve a pedir")
+	queue.tick(3.0, here)
+	GameState.apply_save_dict(GameState.to_save_dict())
+	queue.tell("speaker.protagonist", "a", here)
+	_check(queue.is_empty(), "Una frase dicha no se repite ni después de cargar")
+	queue.answer("speaker.protagonist", "puerta", here)
+	_check(queue.tick(0.1, here).get("key") == "puerta", "La respuesta suena al momento")
+	queue.speak_for(1.0)
+	queue.tick(1.5, here)
+	queue.answer("speaker.protagonist", "puerta", here)
+	_check(queue.is_empty(), "Insistir no raya la respuesta")
+	queue.tick(Tuning.VO_REPEAT_SEC, here)
+	queue.answer("speaker.protagonist", "puerta", here)
+	_check(queue.size() == 1, "Pasado el respiro, la respuesta vuelve")
+	queue.flush()
+	queue.tell("speaker.protagonist", "larga", here)
+	queue.tick(0.1, here)
+	queue.speak_for(Tuning.VO_PATIENCE_SEC + 1.0)
+	queue._frame = -1
+	queue.tell("speaker.protagonist", "lugar", here)
+	_check(queue.tick(Tuning.VO_PATIENCE_SEC + 2.0, here + Vector3.RIGHT * (Tuning.VO_PATIENCE_M + 5.0)).is_empty(), "Una frase que se quedó atrás se calla")
+	_check(not GameState.said.has("lugar"), "Lo que no se dijo no cuenta como dicho")
+	queue._frame = -1
+	queue.tell("speaker.protagonist", "comentario", here)
+	queue._frame = -1
+	queue.tell("speaker.mio", "mio", here)
+	_check(queue.tick(0.1, here).get("key") == "mio", "Mio pasa delante de un comentario")
+	GameState.reset_run()

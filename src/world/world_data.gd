@@ -4,6 +4,8 @@ extends RefCounted
 
 const PATH: String = "res://assets/world/world.json"
 const SEARCH_M: float = 26.0
+## Más lejos que esto del tramo se está en otra parte del pueblo: los metros no cambian.
+const OFF_ROUTE_M: float = 40.0
 
 var raw: Dictionary = {}
 var route: PackedVector3Array = PackedVector3Array()
@@ -53,7 +55,7 @@ func project(pos: Vector3, near_s: float) -> float:
 			best_d = d
 			var length := route[i].distance_to(route[i + 1])
 			best = route_s[i] + (route[i].distance_to(c) / length if length > 0.001 else 0.0) * (route_s[i + 1] - route_s[i])
-	return best
+	return best if best_d < OFF_ROUTE_M * OFF_ROUTE_M else near_s
 
 func checkpoint(id: String) -> Dictionary:
 	for cp in checkpoints:

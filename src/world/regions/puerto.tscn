@@ -1,20 +1,44 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=70 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/world/regions/puerto.glb" id="1"]
 [ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
 [ext_resource type="Script" path="res://src/interact/lore_note.gd" id="3"]
 [ext_resource type="PackedScene" path="res://assets/world/props/note.glb" id="4"]
 [ext_resource type="Script" path="res://src/world/announcement.gd" id="5"]
-[ext_resource type="PackedScene" path="res://assets/world/props/book.glb" id="6"]
-[ext_resource type="Script" path="res://src/stealth/gaze_statue.gd" id="7"]
-[ext_resource type="PackedScene" path="res://assets/world/props/school_chair.glb" id="8"]
-[ext_resource type="Script" path="res://src/interact/interactable.gd" id="9"]
-[ext_resource type="Script" path="res://src/world/chalk_board.gd" id="10"]
-[ext_resource type="PackedScene" path="res://assets/world/props/chalk_tally.glb" id="11"]
-[ext_resource type="PackedScene" path="res://assets/world/props/chalk_seat.glb" id="12"]
-[ext_resource type="PackedScene" path="res://assets/world/props/chalk_man.glb" id="13"]
-[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="14"]
-[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="15"]
+[ext_resource type="Script" path="res://src/interact/interactable.gd" id="6"]
+[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="7"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="8"]
+[ext_resource type="Script" path="res://src/stealth/ice_door.gd" id="9"]
+[ext_resource type="PackedScene" path="res://assets/world/props/ice_door.glb" id="10"]
+[ext_resource type="Script" path="res://src/world/flag_mover.gd" id="11"]
+[ext_resource type="PackedScene" path="res://assets/world/props/door_lever.glb" id="12"]
+[ext_resource type="Script" path="res://src/stealth/ice_store.gd" id="13"]
+[ext_resource type="PackedScene" path="res://assets/world/props/coat_wet.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/world/props/ice_tube.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/world/props/water_drop.glb" id="16"]
+[ext_resource type="Script" path="res://src/world/sound_spot.gd" id="17"]
+[ext_resource type="PackedScene" path="res://assets/world/props/book.glb" id="18"]
+[ext_resource type="Script" path="res://src/stealth/gaze_statue.gd" id="19"]
+[ext_resource type="PackedScene" path="res://assets/world/props/school_chair.glb" id="20"]
+[ext_resource type="Script" path="res://src/world/chalk_board.gd" id="21"]
+[ext_resource type="PackedScene" path="res://assets/world/props/chalk_tally.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/world/props/chalk_seat.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/world/props/chalk_man.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/world/props/harmonica.glb" id="25"]
+[ext_resource type="Script" path="res://src/world/music_room.gd" id="26"]
+[ext_resource type="PackedScene" path="res://assets/world/props/chalk_note_2.glb" id="27"]
+[ext_resource type="PackedScene" path="res://assets/world/props/chalk_note_0.glb" id="28"]
+[ext_resource type="PackedScene" path="res://assets/world/props/chalk_note_3.glb" id="29"]
+[ext_resource type="PackedScene" path="res://assets/world/props/chalk_note_1.glb" id="30"]
+[ext_resource type="PackedScene" path="res://assets/world/props/portrait_0.glb" id="31"]
+[ext_resource type="PackedScene" path="res://assets/world/props/portrait_eyes.glb" id="32"]
+[ext_resource type="PackedScene" path="res://assets/world/props/portrait_1.glb" id="33"]
+[ext_resource type="PackedScene" path="res://assets/world/props/portrait_2.glb" id="34"]
+[ext_resource type="PackedScene" path="res://assets/world/props/portrait_3.glb" id="35"]
+[ext_resource type="PackedScene" path="res://assets/world/props/portrait_4.glb" id="36"]
+[ext_resource type="PackedScene" path="res://assets/world/props/metro_arm.glb" id="37"]
+[ext_resource type="PackedScene" path="res://assets/world/props/piano_lid.glb" id="38"]
+[ext_resource type="PackedScene" path="res://assets/world/props/school_gate.glb" id="39"]
 
 [sub_resource type="BoxShape3D" id="Box_1"]
 size = Vector3(9.0, 3.0, 8.0)
@@ -26,16 +50,86 @@ size = Vector3(0.55, 0.45, 0.55)
 size = Vector3(9.0, 3.4, 9.0)
 
 [sub_resource type="BoxShape3D" id="Box_4"]
-size = Vector3(2.4, 2.4, 2.4)
+size = Vector3(8.6, 2.4, 13.0)
 
 [sub_resource type="BoxShape3D" id="Box_5"]
-size = Vector3(0.9, 0.7, 0.8)
+size = Vector3(5.8, 2.4, 3.6)
 
 [sub_resource type="BoxShape3D" id="Box_6"]
-size = Vector3(0.5, 0.7, 1.7)
+size = Vector3(1.9, 1.15, 0.24)
 
 [sub_resource type="BoxShape3D" id="Box_7"]
+size = Vector3(0.5, 0.4, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_8"]
+size = Vector3(0.7, 1.3, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_9"]
+size = Vector3(0.55, 1.2, 3.3)
+
+[sub_resource type="BoxShape3D" id="Box_10"]
+size = Vector3(0.5, 1.3, 1.6)
+
+[sub_resource type="BoxShape3D" id="Box_11"]
 size = Vector3(0.7, 0.5, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_12"]
+size = Vector3(1.3, 2.17, 0.15)
+
+[sub_resource type="BoxShape3D" id="Box_13"]
+size = Vector3(0.7, 0.7, 0.3)
+
+[sub_resource type="BoxShape3D" id="Box_14"]
+size = Vector3(0.06, 0.24, 0.05)
+
+[sub_resource type="BoxShape3D" id="Box_15"]
+size = Vector3(0.4, 0.55, 0.26)
+
+[sub_resource type="BoxShape3D" id="Box_16"]
+size = Vector3(3.0, 0.75, 0.36)
+
+[sub_resource type="BoxShape3D" id="Box_17"]
+size = Vector3(0.34, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_18"]
+size = Vector3(2.4, 2.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="Box_19"]
+size = Vector3(0.9, 0.7, 0.8)
+
+[sub_resource type="BoxShape3D" id="Box_20"]
+size = Vector3(0.5, 0.7, 1.7)
+
+[sub_resource type="BoxShape3D" id="Box_21"]
+size = Vector3(0.5, 0.3, 0.45)
+
+[sub_resource type="BoxShape3D" id="Box_22"]
+size = Vector3(0.9, 0.3, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_23"]
+size = Vector3(1.9, 1.0, 0.25)
+
+[sub_resource type="BoxShape3D" id="Box_24"]
+size = Vector3(1.2, 0.9, 0.7)
+
+[sub_resource type="BoxShape3D" id="Box_25"]
+size = Vector3(0.4, 0.8, 0.4)
+
+[sub_resource type="BoxShape3D" id="Box_26"]
+size = Vector3(0.24, 0.2, 0.24)
+
+[sub_resource type="BoxShape3D" id="Box_27"]
+size = Vector3(2.6, 2.2, 1.5)
+
+[sub_resource type="BoxShape3D" id="Box_28"]
+size = Vector3(1.2, 1.9, 0.12)
+
+[sub_resource type="BoxShape3D" id="Box_29"]
+size = Vector3(0.3, 0.4, 0.4)
+
+[sub_resource type="ArrayOccluder3D" id="Blinds"]
+vertices = PackedVector3Array(450.55, 2.69, -299.85, 444.45, 2.69, -299.85, 450.55, 5.34, -299.85, 444.45, 5.34, -299.85, 450.55, 2.69, -292.15, 444.45, 2.69, -292.15, 450.55, 5.34, -292.15, 444.45, 5.34, -292.15, 450.05, 5.69, -299.55, 444.95, 5.69, -299.55, 450.05, 8.04, -299.55, 444.95, 8.04, -299.55, 450.05, 5.69, -292.45, 444.95, 5.69, -292.45, 450.05, 8.04, -292.45, 444.95, 8.04, -292.45, 450.55, 2.69, -328.35, 444.45, 2.69, -328.35, 450.55, 5.34, -328.35, 444.45, 5.34, -328.35, 450.55, 2.69, -320.65, 444.45, 2.69, -320.65, 450.55, 5.34, -320.65, 444.45, 5.34, -320.65, 450.05, 5.69, -328.05, 444.95, 5.69, -328.05, 450.05, 8.04, -328.05, 444.95, 8.04, -328.05, 450.05, 5.69, -320.95, 444.95, 5.69, -320.95, 450.05, 8.04, -320.95, 444.95, 8.04, -320.95)
+indices = PackedInt32Array(0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3, 8, 9, 11, 8, 11, 10, 12, 14, 15, 12, 15, 13, 8, 12, 13, 8, 13, 9, 10, 11, 15, 10, 15, 14, 8, 10, 14, 8, 14, 12, 9, 13, 15, 9, 15, 11, 16, 17, 19, 16, 19, 18, 20, 22, 23, 20, 23, 21, 16, 20, 21, 16, 21, 17, 18, 19, 23, 18, 23, 22, 16, 18, 22, 16, 22, 20, 17, 21, 23, 17, 23, 19, 24, 25, 27, 24, 27, 26, 28, 30, 31, 28, 31, 29, 24, 28, 29, 24, 29, 25, 26, 27, 31, 26, 31, 30, 24, 26, 30, 24, 30, 28, 25, 29, 31, 25, 31, 27)
 
 [node name="Puerto" type="Node3D"]
 
@@ -125,17 +219,27 @@ distance_fade_enabled = true
 distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
-[node name="Light9" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 418.85, 4.46, -311.7)
-light_color = Color(1.0, 0.8, 0.5, 1.0)
-light_energy = 1.2
-omni_range = 6.0
+[node name="Light9" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.7, 4.65, -313.3)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.1
+omni_range = 7.0
 omni_attenuation = 1.3
 distance_fade_enabled = true
 distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
-[node name="Light10" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+[node name="Light10" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.7, 4.65, -304.6)
+light_color = Color(1.0, 0.72, 0.4, 1.0)
+light_energy = 1.1
+omni_range = 7.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light11" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 443.4, 4.54, -296.0)
 light_color = Color(1.0, 0.72, 0.4, 1.0)
 light_energy = 1.1
@@ -145,7 +249,7 @@ distance_fade_enabled = true
 distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
-[node name="Light11" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+[node name="Light12" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 442.2, 7.72, -298.9)
 light_color = Color(0.72, 0.93, 1.0, 1.0)
 light_energy = 1.7
@@ -155,7 +259,7 @@ distance_fade_enabled = true
 distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
-[node name="Light12" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+[node name="Light13" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 442.2, 7.72, -318.9)
 light_color = Color(0.72, 0.93, 1.0, 1.0)
 light_energy = 1.7
@@ -165,7 +269,7 @@ distance_fade_enabled = true
 distance_fade_begin = 46.0
 distance_fade_length = 18.0
 
-[node name="Light13" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+[node name="Light14" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 446.3, 4.94, -315.85)
 light_color = Color(1.0, 0.8, 0.52, 1.0)
 light_energy = 1.1
@@ -174,6 +278,59 @@ omni_attenuation = 1.3
 distance_fade_enabled = true
 distance_fade_begin = 46.0
 distance_fade_length = 18.0
+
+[node name="Light15" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 451.8, 4.79, -314.65)
+light_color = Color(1.0, 0.8, 0.54, 1.0)
+light_energy = 0.75
+omni_range = 5.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light16" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 451.8, 4.79, -308.45)
+light_color = Color(1.0, 0.8, 0.54, 1.0)
+light_energy = 0.75
+omni_range = 5.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light17" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 455.43, 4.14, -302.9)
+light_color = Color(1.0, 0.66, 0.32, 1.0)
+light_energy = 0.9
+omni_range = 4.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light18" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 457.0, 4.74, -304.85)
+light_color = Color(1.0, 0.72, 0.44, 1.0)
+light_energy = 0.3
+omni_range = 3.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light19" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 454.0, 4.99, -304.85)
+light_color = Color(1.0, 0.74, 0.5, 1.0)
+light_energy = 0.22
+omni_range = 2.6
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Blinds" type="OccluderInstance3D" parent="."]
+occluder = SubResource("Blinds")
 
 [node name="Harbour" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 430.0, 3.6, -297.0)
@@ -211,6 +368,280 @@ reply_vo = "vo.ch5.pa_reply"
 [node name="Shape" type="CollisionShape3D" parent="Announcement4"]
 shape = SubResource("Box_3")
 
+[node name="MarketIn" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.7, 3.57, -307.0)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.market.enter")
+
+[node name="Shape" type="CollisionShape3D" parent="MarketIn"]
+shape = SubResource("Box_4")
+
+[node name="IceCold" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.7, 3.57, -318.7)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray("vo.market.cold")
+
+[node name="Shape" type="CollisionShape3D" parent="IceCold"]
+shape = SubResource("Box_5")
+
+[node name="MarketBoard" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 419.6, 3.92, -315.9)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.market.board")
+
+[node name="Shape" type="CollisionShape3D" parent="MarketBoard"]
+shape = SubResource("Box_6")
+
+[node name="MarketRadio" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 424.0, 3.29, -315.68)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.market.radio")
+
+[node name="Shape" type="CollisionShape3D" parent="MarketRadio"]
+shape = SubResource("Box_7")
+
+[node name="MarketScale" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 424.25, 3.97, -309.0)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.market.scale")
+
+[node name="Shape" type="CollisionShape3D" parent="MarketScale"]
+shape = SubResource("Box_8")
+
+[node name="MarketCoats" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 417.96, 3.72, -312.96)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.market.coats")
+
+[node name="Shape" type="CollisionShape3D" parent="MarketCoats"]
+shape = SubResource("Box_9")
+
+[node name="MarketNet" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 419.62, 3.32, -303.4)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.market.net")
+
+[node name="Shape" type="CollisionShape3D" parent="MarketNet"]
+shape = SubResource("Box_10")
+
+[node name="Pebbles_market" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 425.2, 2.37, -301.8)
+script = ExtResource("7")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.pebbles"
+
+[node name="Shape" type="CollisionShape3D" parent="Pebbles_market"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.0)
+shape = SubResource("Box_11")
+
+[node name="Visual" parent="Pebbles_market" instance=ExtResource("8")]
+
+
+[node name="IceDoor" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.575, 2.37, -315.92)
+script = ExtResource("9")
+flag = "ice_open"
+revert_flag = "ice_shut"
+reopen_flag = "ice_freed"
+turn_deg = Vector3(0.0, -102.0, 0.0)
+pivot = Vector3(-0.65, 0.0, 0.08)
+duration = 2.4
+sfx = "door"
+
+[node name="Visual" parent="IceDoor" instance=ExtResource("10")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="IceDoor"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 1.09, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="IceDoor/Body"]
+shape = SubResource("Box_12")
+
+[node name="InnerLever" type="Node3D" parent="IceDoor"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.36, 1.06, -0.096)
+script = ExtResource("11")
+flag = "ice_lever"
+turn_deg = Vector3(0.0, 0.0, 125.0)
+duration = 0.5
+sfx = "bolt"
+
+[node name="Visual" parent="IceDoor/InnerLever" instance=ExtResource("12")]
+
+
+[node name="IceLeverIn" type="Area3D" parent="IceDoor"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.3, 1.14, -0.27)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.open"
+appears_with = "ice_shut"
+requires_flag = "ice_clicked"
+missing_vo = "vo.market.stuck"
+sets_flag = "ice_lever"
+one_shot = true
+
+[node name="Shape" type="CollisionShape3D" parent="IceDoor/IceLeverIn"]
+shape = SubResource("Box_13")
+
+[node name="OuterLever" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 422.52, 3.49, -315.94)
+script = ExtResource("11")
+flag = "ice_open"
+turn_deg = Vector3(0.0, 0.0, -125.0)
+duration = 0.6
+sfx = "bolt"
+
+[node name="Visual" parent="OuterLever" instance=ExtResource("12")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="OuterLever"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.12, 0.04)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="OuterLever/Body"]
+shape = SubResource("Box_14")
+
+[node name="IceLeverOut" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 422.52, 3.59, -315.86)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.open"
+sets_flag = "ice_open"
+one_shot = true
+
+[node name="Shape" type="CollisionShape3D" parent="IceLeverOut"]
+shape = SubResource("Box_15")
+
+[node name="Tablets" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.7, 3.69, -320.84)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.market.shrine", "vo.market.names")
+sets_flag = "names_known"
+
+[node name="Shape" type="CollisionShape3D" parent="Tablets"]
+shape = SubResource("Box_16")
+
+[node name="MarketNote" type="Area3D" parent="."]
+transform = Transform3D(0.99027, 0.0, -0.13917, 0.0, 1.0, 0.0, 0.13917, 0.0, 0.99027, 423.22, 3.455, -320.76)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+note_key = "note.market"
+action_key = "ui.action.read"
+
+[node name="Shape" type="CollisionShape3D" parent="MarketNote"]
+shape = SubResource("Box_17")
+
+[node name="Visual" parent="MarketNote" instance=ExtResource("4")]
+
+
+[node name="IceStore" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.7, 2.37, -318.7)
+script = ExtResource("13")
+half_size = Vector2(3.10, 2.30)
+light_offset = Vector3(0.0, 2.36, -0.2)
+click_far = Vector3(1.9, 1.1, 4.5)
+click_near = Vector3(-0.125, 1.1, 3.4)
+
+[node name="Coat" type="Node3D" parent="IceStore"]
+transform = Transform3D(-0.05234, 0.0, 0.99863, 0.0, 1.0, 0.0, -0.99863, 0.0, -0.05234, -3.84, 1.98, 7.92)
+
+[node name="Visual" parent="IceStore/Coat" instance=ExtResource("14")]
+
+
+[node name="Tube" type="Node3D" parent="IceStore"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.515, -0.2)
+
+[node name="Visual" parent="IceStore/Tube" instance=ExtResource("15")]
+
+
+[node name="Drop0" type="Node3D" parent="IceStore"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.8, 0.81, 7.71)
+
+[node name="Visual" parent="IceStore/Drop0" instance=ExtResource("16")]
+
+
+[node name="Drop1" type="Node3D" parent="IceStore"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.74, 0.81, 7.87)
+
+[node name="Visual" parent="IceStore/Drop1" instance=ExtResource("16")]
+
+
+[node name="Drop2" type="Node3D" parent="IceStore"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.73, 0.81, 8.01)
+
+[node name="Visual" parent="IceStore/Drop2" instance=ExtResource("16")]
+
+
+[node name="Drop3" type="Node3D" parent="IceStore"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.79, 0.81, 8.14)
+
+[node name="Visual" parent="IceStore/Drop3" instance=ExtResource("16")]
+
+
+[node name="Drop4" type="Node3D" parent="IceStore"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -3.9, 0.81, 8.05)
+
+[node name="Visual" parent="IceStore/Drop4" instance=ExtResource("16")]
+
+
+[node name="MarketGutter" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 427.2, 2.77, -301.4)
+script = ExtResource("17")
+sound = "loop_drip"
+reach_m = 13
+volume_db = 1
+
+[node name="IceCompressor" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 425.9, 3.07, -318.9)
+script = ExtResource("17")
+sound = "loop_vending"
+reach_m = 10
+volume_db = -2
+
+[node name="IceDripIn" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 419.2, 2.67, -318.8)
+script = ExtResource("17")
+sound = "loop_drip"
+reach_m = 5
+volume_db = -7
+
+[node name="IceBuzz" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 421.7, 4.87, -318.9)
+script = ExtResource("17")
+sound = "loop_buzz"
+reach_m = 4.5
+volume_db = -12
+
 [node name="SchoolEnter" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 445.9, 3.84, -315.75)
 script = ExtResource("2")
@@ -219,7 +650,7 @@ collision_mask = 2
 vo_lines = PackedStringArray("vo.ch5.school")
 
 [node name="Shape" type="CollisionShape3D" parent="SchoolEnter"]
-shape = SubResource("Box_4")
+shape = SubResource("Box_18")
 
 [node name="Register" type="Area3D" parent="."]
 transform = Transform3D(0.20791, 0.0, 0.97815, 0.0, 1.0, 0.0, -0.97815, 0.0, 0.20791, 448.65, 3.715, -303.7)
@@ -233,173 +664,398 @@ sets_flag = "register_read"
 [node name="Shape" type="CollisionShape3D" parent="Register"]
 shape = SubResource("Box_2")
 
-[node name="Visual" parent="Register" instance=ExtResource("6")]
+[node name="Visual" parent="Register" instance=ExtResource("18")]
 
 
 [node name="Chair1" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 449.45, 2.652, -306.19)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair1" instance=ExtResource("8")]
+[node name="Visual" parent="Chair1" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair2" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 447.5, 2.652, -306.19)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair2" instance=ExtResource("8")]
+[node name="Visual" parent="Chair2" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair3" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 445.55, 2.652, -306.19)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair3" instance=ExtResource("8")]
+[node name="Visual" parent="Chair3" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair4" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 449.45, 2.652, -307.89)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair4" instance=ExtResource("8")]
+[node name="Visual" parent="Chair4" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair5" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 447.5, 2.652, -307.89)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair5" instance=ExtResource("8")]
+[node name="Visual" parent="Chair5" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair6" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 445.55, 2.652, -307.89)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair6" instance=ExtResource("8")]
+[node name="Visual" parent="Chair6" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair7" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 449.45, 2.652, -309.59)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair7" instance=ExtResource("8")]
+[node name="Visual" parent="Chair7" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair8" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 447.5, 2.652, -309.59)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair8" instance=ExtResource("8")]
+[node name="Visual" parent="Chair8" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair9" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 445.55, 2.652, -309.59)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair9" instance=ExtResource("8")]
+[node name="Visual" parent="Chair9" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair10" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 449.45, 2.652, -311.29)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair10" instance=ExtResource("8")]
+[node name="Visual" parent="Chair10" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair11" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 447.5, 2.652, -311.29)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair11" instance=ExtResource("8")]
+[node name="Visual" parent="Chair11" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="Chair12" type="Node3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 445.55, 2.652, -311.29)
-script = ExtResource("7")
+script = ExtResource("19")
 mode = "player"
 wake_flag = "register_read"
 
-[node name="Visual" parent="Chair12" instance=ExtResource("8")]
+[node name="Visual" parent="Chair12" instance=ExtResource("20")]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 0.0, 0.0, 0.0)
 
 [node name="MyDesk" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 445.55, 3.44, -310.85)
-script = ExtResource("9")
+script = ExtResource("6")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
 vo_lines = PackedStringArray("vo.ch5.desk")
 
 [node name="Shape" type="CollisionShape3D" parent="MyDesk"]
-shape = SubResource("Box_5")
+shape = SubResource("Box_19")
 
 [node name="ChalkBoard" type="Node3D" parent="."]
 transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 447.5, 4.26, -302.405)
-script = ExtResource("10")
+script = ExtResource("21")
 wake_flag = "register_read"
 vo_lines = PackedStringArray("vo.ch5.board_seat", "vo.ch5.board_man")
 
 [node name="Chalk1" type="Node3D" parent="ChalkBoard"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 
-[node name="Visual" parent="ChalkBoard/Chalk1" instance=ExtResource("11")]
+[node name="Visual" parent="ChalkBoard/Chalk1" instance=ExtResource("22")]
 
 
 [node name="Chalk2" type="Node3D" parent="ChalkBoard"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 
-[node name="Visual" parent="ChalkBoard/Chalk2" instance=ExtResource("12")]
+[node name="Visual" parent="ChalkBoard/Chalk2" instance=ExtResource("23")]
 
 
 [node name="Chalk3" type="Node3D" parent="ChalkBoard"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 
-[node name="Visual" parent="ChalkBoard/Chalk3" instance=ExtResource("13")]
+[node name="Visual" parent="ChalkBoard/Chalk3" instance=ExtResource("24")]
 
 
 [node name="Tally" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 448.65, 4.39, -302.5)
-script = ExtResource("9")
+script = ExtResource("6")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.examine"
 vo_lines = PackedStringArray("vo.ch5.board")
 
 [node name="Shape" type="CollisionShape3D" parent="Tally"]
-shape = SubResource("Box_6")
+shape = SubResource("Box_20")
 
 [node name="Pebbles_school" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 443.1, 2.27, -313.85)
-script = ExtResource("14")
+script = ExtResource("7")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.pebbles"
 
 [node name="Shape" type="CollisionShape3D" parent="Pebbles_school"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.0)
-shape = SubResource("Box_7")
+shape = SubResource("Box_11")
 
-[node name="Visual" parent="Pebbles_school" instance=ExtResource("15")]
+[node name="Visual" parent="Pebbles_school" instance=ExtResource("8")]
 
+
+[node name="Uwabaki" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 448.97, 3.1, -317.77)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.school.uwabaki")
+
+[node name="Shape" type="CollisionShape3D" parent="Uwabaki"]
+shape = SubResource("Box_21")
+
+[node name="MusicKeys" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 457.9, 3.38, -305.1)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.school.music")
+hidden_by = "school_key"
+
+[node name="Shape" type="CollisionShape3D" parent="MusicKeys"]
+shape = SubResource("Box_22")
+
+[node name="SongBoard" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 455.9, 4.19, -308.45)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.school.staff")
+
+[node name="Shape" type="CollisionShape3D" parent="SongBoard"]
+shape = SubResource("Box_23")
+
+[node name="Hutch" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 458.25, 3.07, -310.3)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.school.hutch")
+
+[node name="Shape" type="CollisionShape3D" parent="Hutch"]
+shape = SubResource("Box_24")
+
+[node name="Asagao" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 455.49, 3.07, -308.97)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.school.asagao")
+
+[node name="Shape" type="CollisionShape3D" parent="Asagao"]
+shape = SubResource("Box_25")
+
+[node name="LostHarmonica" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 457.92, 3.445, -304.15)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.take"
+sets_flag = "lost_harmonica"
+hide_on_use = true
+sfx = "coin"
+item_key = "item.harmonica"
+vo_lines = PackedStringArray("vo.school.harmonica")
+
+[node name="Shape" type="CollisionShape3D" parent="LostHarmonica"]
+shape = SubResource("Box_26")
+
+[node name="Visual" parent="LostHarmonica" instance=ExtResource("25")]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+
+[node name="MusicRoom" type="Node3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 447.5, 2.32, -310.25)
+script = ExtResource("26")
+room_origin = Vector3(1.6, 0.0, -11.0)
+room_size = Vector3(6.4, 3.6, 5.7)
+note_slots = PackedVector3Array(1.755, 2.14, -7.74, 1.755, 2.14, -8.18, 1.755, 2.14, -8.62, 1.755, 2.14, -9.06)
+seen_vo = "vo.school.portraits"
+
+[node name="Note2" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 1.755, 2.14, -7.74)
+
+[node name="Visual" parent="MusicRoom/Note2" instance=ExtResource("27")]
+
+
+[node name="Note0" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 1.755, 2.14, -8.18)
+
+[node name="Visual" parent="MusicRoom/Note0" instance=ExtResource("28")]
+
+
+[node name="Note3" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 1.755, 2.14, -8.62)
+
+[node name="Visual" parent="MusicRoom/Note3" instance=ExtResource("29")]
+
+
+[node name="Note1" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 1.755, 2.14, -9.06)
+
+[node name="Visual" parent="MusicRoom/Note1" instance=ExtResource("30")]
+
+
+[node name="Portrait1" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 4.25, 2.35, -5.42)
+
+[node name="Visual" parent="MusicRoom/Portrait1" instance=ExtResource("31")]
+
+
+[node name="Eyes" type="Node3D" parent="MusicRoom/Portrait1"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="Visual" parent="MusicRoom/Portrait1/Eyes" instance=ExtResource("32")]
+
+
+[node name="Portrait2" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 4.93, 2.35, -5.42)
+
+[node name="Visual" parent="MusicRoom/Portrait2" instance=ExtResource("33")]
+
+
+[node name="Eyes" type="Node3D" parent="MusicRoom/Portrait2"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="Visual" parent="MusicRoom/Portrait2/Eyes" instance=ExtResource("32")]
+
+
+[node name="Portrait3" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 5.61, 2.35, -5.42)
+
+[node name="Visual" parent="MusicRoom/Portrait3" instance=ExtResource("34")]
+
+
+[node name="Eyes" type="Node3D" parent="MusicRoom/Portrait3"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="Visual" parent="MusicRoom/Portrait3/Eyes" instance=ExtResource("32")]
+
+
+[node name="Portrait4" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 6.29, 2.35, -5.42)
+
+[node name="Visual" parent="MusicRoom/Portrait4" instance=ExtResource("35")]
+
+
+[node name="Eyes" type="Node3D" parent="MusicRoom/Portrait4"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="Visual" parent="MusicRoom/Portrait4/Eyes" instance=ExtResource("32")]
+
+
+[node name="Portrait5" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(-1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, -1.0, 6.97, 2.35, -5.42)
+
+[node name="Visual" parent="MusicRoom/Portrait5" instance=ExtResource("36")]
+
+
+[node name="Eyes" type="Node3D" parent="MusicRoom/Portrait5"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+[node name="Visual" parent="MusicRoom/Portrait5/Eyes" instance=ExtResource("32")]
+
+
+[node name="MetroArm" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 7.35, 1.085, -5.748)
+
+[node name="Visual" parent="MusicRoom/MetroArm" instance=ExtResource("37")]
+
+
+[node name="PianoLid" type="Node3D" parent="MusicRoom"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 5.4, 1.072, -10.49)
+
+[node name="Visual" parent="MusicRoom/PianoLid" instance=ExtResource("38")]
+
+
+[node name="SchoolCorridor" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 451.75, 3.74, -307.55)
+script = ExtResource("2")
+collision_layer = 0
+collision_mask = 2
+vo_lines = PackedStringArray()
+requires_flag = "lost_harmonica"
+sets_flag = "school_key"
+
+[node name="Shape" type="CollisionShape3D" parent="SchoolCorridor"]
+shape = SubResource("Box_27")
+
+[node name="SchoolGate" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 455.2, 2.32, -318.25)
+script = ExtResource("11")
+flag = "school_gate"
+turn_deg = Vector3(0.0, 96.0, 0.0)
+pivot = Vector3(0.6, 0.0, 0.0)
+duration = 1.6
+sfx = "creak_long"
+
+[node name="Visual" parent="SchoolGate" instance=ExtResource("39")]
+
+
+[node name="Body" type="AnimatableBody3D" parent="SchoolGate"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.95, 0.0)
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Shape" type="CollisionShape3D" parent="SchoolGate/Body"]
+shape = SubResource("Box_28")
+
+[node name="SchoolGateBolt" type="Area3D" parent="."]
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 454.78, 3.37, -318.11)
+script = ExtResource("6")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.unbolt"
+sets_flag = "school_gate"
+one_shot = true
+noisy = true
+sfx = "bolt"
+
+[node name="Shape" type="CollisionShape3D" parent="SchoolGateBolt"]
+shape = SubResource("Box_29")

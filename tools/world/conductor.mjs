@@ -226,9 +226,9 @@ function buildHand(k, q, s) {
 // Los del vagón: antebrazos finos que se agarran al canto del abrigo desde dentro.
 function buildGuests(k) {
   GUESTS.forEach(([x, y, turnZ, size], i) => {
-    const pose = curl('l', [38, 30, 46, 26, 40][i], 4, 26), f = handShape(-1, phalanges(pose), 0.25);
+    const pose = curl('l', [38, 30, 46, 26, 40][i], 4, 26), f = handShape(-1, phalanges(pose), 0.46);
     k.bind = (p) => { const t = smooth(-0.15, -0.23, p[2]); return [[`guest${i}a`, 1 - t], [`guest${i}b`, t]]; };
-    k.at(chain(T(x, y, -0.20), RZ(turnZ), S(size), RX(90), T(0.232, -1.0, 0)), () => k.sculpt('con_flesh', f, [-0.30, 0.72, -0.12], [-0.13, 1.20, 0.07], 0.0072, (p) => blend(skin([p[0] + i, p[1], p[2]], 0.35), [0.13, 0.12, 0.13], smooth(0.87, 0.76, p[1]) * 0.8 + smooth(1.12, 1.3, p[1])), 0.016));
+    k.at(chain(T(x, y, -0.20), RZ(turnZ), S(size), RX(90), T(0.232, -1.0, 0)), () => k.sculpt('con_flesh', f, [-0.30, 0.72, -0.12], [-0.13, 1.42, 0.07], 0.0076, (p) => blend(skin([p[0] + i, p[1], p[2]], 0.35), [0.13, 0.12, 0.13], smooth(0.87, 0.76, p[1]) * 0.8 + smooth(1.12, 1.3, p[1])), 0.016));
   });
 }
 
@@ -248,7 +248,7 @@ const coat = (u, v) => {
   return [Math.cos(a) * R * fold + Math.sign(Math.cos(a) || 1) * away, y, Math.sin(a) * R * 0.86 * fold + (1 - open) * 0.012 * (u < 0.5 ? -1 : 0)];
 };
 const skirtBind = (p) => {
-  const a = (Math.atan2(p[2] / 0.86, p[0]) + Math.PI / 2 + Math.PI * 4) % (Math.PI * 2), s = a / (Math.PI * 2) * SKIRTS - 0.5, i = Math.floor(s), f = smooth(0, 1, s - i), y = p[1];
+  const a = (Math.atan2(p[2] / 0.86, p[0]) + Math.PI / 2 + Math.PI * 4) % (Math.PI * 2), s = clamp(a / (Math.PI * 2) * SKIRTS - 0.5, 0, SKIRTS - 1), i = Math.floor(s), f = smooth(0, 1, s - i), y = p[1]; // cada lado de la abertura sigue solo a su cadena: así se abre
   const seg = y > 1.30 ? [['hips', 1]] : y > 0.94 ? [['hips', smooth(1.10, 1.30, y)], ['a', 1 - smooth(1.10, 1.30, y)], ['b', smooth(1.02, 0.86, y) * 0.5]] : y > 0.58 ? [['a', smooth(0.86, 1.02, y) * 0.5], ['b', 1], ['c', smooth(0.66, 0.50, y) * 0.5]] : [['b', smooth(0.50, 0.66, y) * 0.5], ['c', 1]];
   return seg.flatMap(([n, w]) => (n === 'hips' ? [['hips', w]] : [[`skirt${(i + SKIRTS) % SKIRTS}${n}`, w * (1 - f)], [`skirt${(i + 1) % SKIRTS}${n}`, w * f]]));
 };
@@ -256,9 +256,9 @@ function buildCoat(k) {
   const r = rng(17); k.bind = skirtBind;
   k.sheet('conductor', (u, v) => coat(1 - u, v), 96, 34, { tint: (u, v, p) => wool(p), keep: (u, v) => { const h = 0.80 + 0.17 * vnoise(u * 26, 4) + 0.10 * (vnoise(u * 90, 9) - 0.5); return v < h && !(v > 0.45 && vnoise(u * 38 + 3, v * 16) > 0.93); } });
   // Hilachas, algas y billetes que cuelgan del bajo.
-  for (let i = 0; i < 64; i++) { const u = r(), v0 = r.r(0.74, 0.90), L = r.r(0.05, 0.22), c = coat(u, v0), w = r.r(0.0015, 0.008), weed = i % 4 === 0, sw = r.r(-0.03, 0.03); k.sheet(weed ? 'con_weed' : 'conductor', (a, b) => add(c, [(a - 0.5) * 2 * w * (1 - b * 0.6) * (weed ? 1.8 + Math.sin(b * 16) * 0.5 : 1) + sw * b * b, -L * b, 0.006 * Math.sin(b * 5 + i)]), 1, 8, {}); }
+  for (let i = 0; i < 64; i++) { const u = r(), v0 = r.r(0.74, 0.90), L = r.r(0.05, 0.22), c = coat(u, v0), w = r.r(0.0015, 0.008), weed = i % 4 === 0, sw = r.r(-0.03, 0.03); k.bind = (p) => skirtBind([c[0], p[1], c[2]]); k.sheet(weed ? 'con_weed' : 'conductor', (a, b) => add(c, [(a - 0.5) * 2 * w * (1 - b * 0.6) * (weed ? 1.8 + Math.sin(b * 16) * 0.5 : 1) + sw * b * b, -L * b, 0.006 * Math.sin(b * 5 + i)]), 1, 8, {}); }
   // Ristras de billetes prendidas al cinturón, desiguales y retorcidas.
-  for (let i = 0; i < 8; i++) { const a = -2.85 + i * 0.42 + r.r(-0.16, 0.16) + (i > 3 ? 0.25 : -0.05), y0 = 1.375 - r.r(0, 0.03), L = r.r(0.07, 0.46), R = skirtR(1.2) + 0.032, w = r.r(0.010, 0.017), tw = r.r(-1.3, 1.3), sw = r.r(-0.05, 0.05); k.sheet('con_ticket', (u, v) => { const b = a + tw * v * v * 0.6, e = (u - 0.5) * 2 * w * (1 - 0.25 * v); return [Math.cos(a) * R * (1 + v * L * 0.62) - e * Math.sin(b) + sw * v * v, y0 - v * L, Math.sin(a) * R * 0.92 * (1 + v * L * 0.62) + e * Math.cos(b) + 0.010 * Math.sin(v * 8 + i)]; }, 2, 14, { uv: (u, v) => { const c = cell((i * 7) % 24), t = (v * L / 0.06) % 1; return [c[0] + t * c[2], c[1] + u * c[3]]; }, tint: () => [1, 1, 1].map((q) => q * (0.26 + 0.22 * ((i * 5) % 7) / 6)) }); }
+  for (let i = 0; i < 8; i++) { const a = -2.85 + i * 0.42 + r.r(-0.16, 0.16) + (i > 3 ? 0.25 : -0.05), y0 = 1.375 - r.r(0, 0.03), L = r.r(0.07, 0.46), R = skirtR(1.2) + 0.032, w = r.r(0.010, 0.017), tw = r.r(-1.3, 1.3), sw = r.r(-0.05, 0.05); k.bind = (p) => skirtBind([Math.cos(a) * R, p[1], Math.sin(a) * R * 0.86]); k.sheet('con_ticket', (u, v) => { const b = a + tw * v * v * 0.6, e = (u - 0.5) * 2 * w * (1 - 0.25 * v); return [Math.cos(a) * R * (1 + v * L * 0.62) - e * Math.sin(b) + sw * v * v, y0 - v * L, Math.sin(a) * R * 0.92 * (1 + v * L * 0.62) + e * Math.cos(b) + 0.010 * Math.sin(v * 8 + i)]; }, 2, 14, { uv: (u, v) => { const c = cell((i * 7) % 24), t = (v * L / 0.06) % 1; return [c[0] + t * c[2], c[1] + u * c[3]]; }, tint: () => [1, 1, 1].map((q) => q * (0.26 + 0.22 * ((i * 5) % 7) / 6)) }); }
 }
 function buildBody(k) {
   const spine = ['hips', 'spine1', 'spine2', 'chest', 'neck1'];
@@ -336,6 +336,8 @@ const RAW_POSES = {
   // Reverencia: el cuerpo se inclina y la cara no deja de mirarte.
   bow: P({ spine1: [-22, 0, 0], spine2: [-24, 0, 0], chest: [-20, 0, 0], neck1: [2, 0, 0], neck2: [22, 0, 0], head: [52, 0, 0], arm_l: [4, 0, -4], arm_r: [3, -39, -7], fore_r: [142, 76, -2], hand_r: [-24, -21, -17] }),
   watch: P({ ...curl('r', 58, 0, 50), chest: [-16, -4, 0], neck1: [-24, 0, 0], head: [6, 8, 6], arm_r: [-19, -34, -6], fore_r: [136, 46, -5], hand_r: [-47, -50, -25] }),
+  // Se recompone: tira del faldón con las dos manos y endereza el cuello.
+  tidy: P({ ...curl('l', 50, 2, 30), ...curl('r', 52, 2, 30), spine1: [-2, 0, 0], spine2: [-4, 0, 0], chest: [-5, 0, 0], neck1: [-10, 0, 0], neck2: [0, 0, 0], head: [16, 0, -14], clav_l: [0, 0, 10], clav_r: [0, 0, -10], arm_l: [-10, 0, -6], arm_r: [-16, 22, 12], fore_l: [34, 0, 0], fore_r: [66, 30, 0], hand_r: [-20, 0, 10], thigh_l: [3, 0, -2], shin_l: [-5, 0, 0], foot_l: [2, 0, 0], thigh_r: [1, 0, 3], shin_r: [-5, 0, 0], foot_r: [4, 0, 0] }),
   sit: P({ hips: [0, 0, 0], thigh_l: [84, 0, -4], shin_l: [-86, 0, 0], foot_l: [2, 0, 0], thigh_r: [84, 0, 5], shin_r: [-84, 0, 0], foot_r: [0, 0, 0], spine1: [-2, 0, 0], spine2: [-6, 0, 0], chest: [-10, 0, 0], neck1: [-16, 0, 0], head: [16, 0, 0], arm_l: [16, 0, -4], arm_r: [18, 0, 4], fore_l: [58, 0, 0], fore_r: [60, 0, 0], hand_l: [-14, 0, 0], hand_r: [-14, 0, 0], move: { hips: [0, -0.70, 0] } }),
   // Arrodillado a la mesa baja, como quien espera la cena.
   seiza: P({ thigh_l: [96, 0, -5], shin_l: [-172, 0, 0], foot_l: [-60, 0, 0], thigh_r: [96, 0, 6], shin_r: [-172, 0, 0], foot_r: [-60, 0, 0], spine1: [-3, 0, 0], spine2: [-8, 0, 0], chest: [-12, 0, 0], neck1: [-20, 0, 0], head: [20, 0, 0], arm_l: [22, 0, -4], arm_r: [22, 0, 4], fore_l: [50, 0, 0], fore_r: [50, 0, 0], move: { hips: [0, -1.02, 0] } }),
@@ -345,6 +347,38 @@ const RAW_POSES = {
   grab: { ...REST, ...LUNGE, reach: 0.3, arm_l: [28, 15, -82], arm_r: [23, -27, 40], fore_l: [99, -27, -4], fore_r: [100, -10, -5], jaw: [0, 0, 0], flap1: [0, 0, 0], flap2: [0, 0, 0], hand_l: [26, 42, -24], hand_r: [6, -25, -2], move: { neck2: [0, 0.03, -0.01], head: [0, 0.03, -0.01] } },
   hold: { ...REST, ...LUNGE, reach: 1, spine1: [-10, 0, 0], spine2: [-12, 0, 0], chest: [-12, 0, 0], neck1: [-20, 0, 0], neck2: [4, 0, 0], head: [38, 0, 14], arm_l: [52, -31, -25], arm_r: [22, -58, -86], fore_l: [87, -4, 1], fore_r: [87, 20, 3], hand_l: [-55, 3, -9], hand_r: [-35, 42, -22], ...curl('l', 34, 8, 20), ...curl('r', 34, 8, 20), jaw: [-46, 0, 0], move: { neck2: [0, 0.045, -0.02], head: [0, 0.05, -0.02], jaw: [0, -0.020, 0] } },
 };
+// Extremidad de dos huesos: gira los dos para que la punta llegue a target con la articulación hacia pole, y deja el tercero (mano o pie) mirando como end.
+// Los giros van respecto al modelo, así que se escriben donde tiene que estar cada cosa y no con ángulos.
+const row = (M, v) => [0, 1, 2].map((i) => M[i] * v[0] + M[4 + i] * v[1] + M[8 + i] * v[2]), back = (M, v) => [0, 1, 2].map((i) => M[i * 4] * v[0] + M[i * 4 + 1] * v[1] + M[i * 4 + 2] * v[2]);
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+// Columnas de un giro (ejes X, Y y Z) a grados en orden YXZ.
+const eulerOf = (X, Y, Z) => [-Math.asin(clamp(Z[1], -1, 1)), Math.atan2(Z[0], Z[2]), Math.atan2(X[1], Y[1])].map((v) => v * 180 / Math.PI);
+// Giro del modelo que lleva la dirección de reposo de un hueso a la suya, con su eje X lo más cerca posible de hinge.
+const aimed = (rest, now, hinge) => { const f = (d, h) => { const y = norm(d), z = norm(cross3(h, y)); return [cross3(y, z), y, z]; }, r = f(rest, [1, 0, 0]), n = f(now, hinge); return [0, 1, 2].map((c) => [0, 1, 2].map((k) => n[0][k] * r[0][c] + n[1][k] * r[1][c] + n[2][k] * r[2][c])); };
+function reachFor(rot, move, [upper, lower, tip], target, pole, end = null, knee = false) {
+  const B = Object.fromEntries(BONES.map((b) => [b.name, b])), G = forward(BONES, rot, move), a = G[upper].slice(12, 15), L1 = Math.hypot(...sub(B[lower].p, B[upper].p)), L2 = Math.hypot(...sub(B[tip].p, B[lower].p));
+  const line = sub(target, a), dist = clamp(Math.hypot(...line), Math.abs(L1 - L2) + 0.01, L1 + L2 - 0.004), dir = norm(line), along = (L1 * L1 - L2 * L2 + dist * dist) / (2 * dist), side = norm(sub(pole, mul(dir, dot3(pole, dir))));
+  const mid = add(a, add(mul(dir, along), mul(side, Math.sqrt(Math.max(0, L1 * L1 - along * along))))), tipAt = add(a, mul(dir, dist)), hinge = mul(norm(cross3(sub(mid, a), sub(tipAt, mid))), knee ? -1 : 1);
+  const put = (bone, W) => { const P = G[B[bone].parent]; rot[bone] = eulerOf(...W.map((c) => back(P, c))); const g = forward(BONES, rot, move); Object.assign(G, g); };
+  put(upper, aimed(sub(B[lower].p, B[upper].p), sub(mid, a), hinge)); put(lower, aimed(sub(B[tip].p, B[lower].p), sub(tipAt, mid), hinge));
+  if (end) { const q = forward([{ name: 'e', parent: null, p: [0, 0, 0] }], { e: end }).e; put(tip, [0, 4, 8].map((i) => q.slice(i, i + 3))); }
+  return row(G[tip], [0, 0, 0]);
+}
+// La carrera baja: las dos piernas y el brazo derecho hacen de patas, el izquierdo lleva el farol por delante y los pasajeros corren debajo.
+// Ocho poses por zancada. Cada pata pisa desde su fase hasta STANCE después, y en ese tramo su apoyo va hacia atrás a la velocidad del suelo.
+export const BEAST_KEYS = 8, BEAST_STRIDE_M = 2.5; const STANCE = 0.34;
+function beast(i) {
+  const f = i / BEAST_KEYS, w = (o) => Math.sin((f + o) * Math.PI * 2), rot = { ...curl('r', 14, 15, 6), ...curl('l', 62, 0, 40) }, move = {};
+  // El lomo se encoge al recoger las patas y se estira al lanzar el brazo.
+  const bend = w(0.18); Object.assign(rot, { hips: [-60 - 9 * bend, 7 * w(0.3), 7 * w(0.05)], spine1: [-17 + 7 * bend, 0, 4 * w(0.1)], spine2: [-18 + 8 * bend, -5 * w(0.3), 3], chest: [-18 + 6 * bend, -7 * w(0.3), 5 * w(0.55)], clav_l: [0, 16, -6], clav_r: [0, -14 - 16 * w(0.05), 14], neck1: [36, 0, 3], neck2: [37 - 5 * bend, 0, 5], head: [38 - 5 * bend, 0, 9], jaw: [-30, 0, 0], flap1: [52, 0, 14], flap2: [36, 0, 0] });
+  move.hips = [0.02 * w(0), -0.37 + 0.055 * w(0.62), 0.14]; move.neck2 = [0, 0.035, 0]; move.head = [0, 0.035, 0]; move.jaw = [0, -0.010, 0];
+  // Recorrido de una pata: z del apoyo respecto al cuerpo y altura sobre el suelo.
+  const step = (start, ahead, lift) => { const t = ((f - start) % 1 + 1) % 1, run = BEAST_STRIDE_M * STANCE; if (t < STANCE) return [ahead + run * t / STANCE, 0]; const u = (t - STANCE) / (1 - STANCE), e = u * u * (3 - 2 * u); return [ahead + run * (1 - e), lift * Math.sin(u * Math.PI) ** 0.8]; };
+  for (const [q, s, start, out] of [['l', -1, 0.0, 0.15], ['r', 1, 0.13, 0.19]]) { const [z, y] = step(start, -0.52, 0.26), air = clamp(y / 0.26); reachFor(rot, move, [`thigh_${q}`, `shin_${q}`, `foot_${q}`], [s * out, 0.105 + y + 0.05 * clamp((z - 0.05) / 0.3), z], [s * 0.75, 0.25, -1], [clamp((z - 0.02) * -75, -62, 12) - 26 * air, -s * 12, 0], true); }
+  const [z, y] = step(0.52, -1.10, 0.34), air = clamp(y / 0.34); reachFor(rot, move, ['arm_r', 'fore_r', 'hand_r'], [0.27 + 0.05 * air, 0.135 + y, z], [1, 0.55, 0.9], [62 - 50 * air, -14, 0]);
+  reachFor(rot, move, ['arm_l', 'fore_l', 'hand_l'], [-0.30, 0.60 + 0.07 * w(0.25), -1.12 + 0.07 * w(0.6)], [-0.8, -0.7, 0.3], [70, 10, 0]);
+  return { rot, move };
+}
 // Descuenta la inclinación del tronco en los brazos, cuelga el farol a plomo, abre el faldón con los muslos y posa los pies.
 function finish(raw) {
   const { move = {}, reach = 0, ...rot } = raw, r = Object.fromEntries(Object.entries(rot).map(([k, v]) => [k, [...v]])), lean = ['hips', 'spine1', 'spine2', 'chest'].reduce((s, b) => s + (r[b]?.[0] || 0), 0);
@@ -356,7 +390,19 @@ function finish(raw) {
   if (!m.hips) { const G = forward(BONES, r, m), low = Math.min(...['l', 'r'].flatMap((q) => [[0, -0.095, 0.03], [0, -0.09, -0.13]].map((v) => { const g = G[`foot_${q}`]; return g[1] * v[0] + g[5] * v[1] + g[9] * v[2] + g[13]; }))); m.hips = [0, -low, 0]; }
   return { rot: r, move: m };
 }
-export const POSES = Object.fromEntries(Object.entries(RAW_POSES).map(([k, v]) => [k, finish(v)]));
+// Los pasajeros de la carrera baja asoman por debajo del vientre y corren también. El faldón va abierto; en el juego lo mueve conductor_coat.gd.
+function finishBeast({ rot, move }, f) {
+  const G = forward(BONES, rot, move), at = (b) => G[b].slice(12, 15), hips = BONES.find((b) => b.name === 'hips').p;
+  GUESTS.forEach((g, i) => {
+    const t = i / 4, s = i % 2 ? 1 : -1, w = Math.sin((f + i * 0.37) * Math.PI * 2), p = add([0, 1, 2].map((k) => lerp(at('hips')[k], at('chest')[k], 0.05 + 0.9 * t)), [s * 0.075, -0.045, 0]), d = norm([s * (0.28 + 0.08 * i % 0.2), -1, -0.15 + 0.85 * w]), e = norm([s * 0.10, -1, -0.75 + 0.6 * w]);
+    move[`guest${i}a`] = sub(back(G.hips, sub(p, at('hips'))), sub([g[0], g[1], 0.02], hips)); const A = aimed([0, 0, -1], d, [1, 0, 0]), B = aimed([0, 0, -1], e, [1, 0, 0]), local = (M, W) => W.map((c) => [0, 1, 2].map((k) => dot3(M[k], c)));
+    rot[`guest${i}a`] = eulerOf(...A.map((c) => back(G.hips, c))); rot[`guest${i}b`] = eulerOf(...local(A, B));
+  });
+  rot.lamp = eulerOf(...[[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((c) => back(G.hand_l, c)));
+  for (let i = 0; i < SKIRTS; i++) { const a = skirtAngle(i); rot[`skirt${i}a`] = [44, 0, Math.cos(a) * 10]; rot[`skirt${i}b`] = [10, 0, 0]; }
+  return { rot, move };
+}
+export const POSES = { ...Object.fromEntries(Object.entries(RAW_POSES).map(([k, v]) => [k, finish(v)])), ...Object.fromEntries(Array.from({ length: BEAST_KEYS }, (_, i) => [`beast${i}`, finishBeast(beast(i), i / BEAST_KEYS)])) };
 export { mirror };
 // Matrices de una pose para el visor. extra permite sumar giros sueltos.
 export const skinOf = (name, extra = {}) => { const q = POSES[name]; return skinMatrices(BONES, { ...q.rot, ...extra }, q.move).flat().map((v) => Math.round(v * 1e5) / 1e5); };
@@ -372,3 +418,15 @@ export function wallArm(k) {
 }
 // Farol suelto, para el andén del final.
 export function looseLamp(k) { const g = new Rig(BONES); g.at(T(0.232, -0.885, 0.004), () => buildTools(g, true)); for (const [m, v] of g.groups) k.groups.set(m, v); }
+// Su gorra, suelta: apoyada en la rejilla del tren del último final.
+export function looseCap(k) { const g = new Rig(BONES); g.at(chain(T(0, 0.062, 0), RX(6), T(-HEAD[0], -HEAD[1] - 0.262, -HEAD[2])), () => buildCap(g, false)); for (const [m, v] of g.groups) k.groups.set(m, v); }
+// El forro de su abrigo por dentro: lana mojada y billetes picados, unos sobre otros. Es lo último que se ve cuando te meten con ellos.
+export function coatLining(k) {
+  const g = new Rig(BONES), r = rng(77), R = (a, y, e = 0) => { const q = 0.178 - e + 0.008 * Math.sin(a * 9 + 3 * Math.sin(y * 7)); return [Math.cos(a) * q, y, Math.sin(a) * q * 0.9]; }; g.bind = () => [['root', 1]];
+  g.sheet('conductor', (u, v) => R(-u * Math.PI * 2, -0.46 + v * 0.92), 64, 14, { tint: (u, v) => [1, 1, 1].map(() => 0.55 + 0.4 * vnoise(u * 30, v * 9)) });
+  for (let i = 0; i < 300; i++) {
+    const a = ((i * 0.5698403) % 1) * Math.PI * 2, y = lerp(-0.44, 0.44, (i * 0.7548777) % 1), w = 0.066 * r.r(0.85, 1.1), h = 0.034 * r.r(0.85, 1.1), q = r.r(-0.5, 0.5), c = cell(Math.floor(r() * 32)), lift = r() < 0.5 ? r.r(0.004, 0.018) : 0.001, side = r() < 0.5 ? 0 : 1, age = r.r(0.55, 1);
+    g.sheet('con_ticket', (u, v) => { const x = (u - 0.5) * w, z = (v - 0.5) * h, e = Math.max(0, (side ? u : 1 - u) * v - 0.25); return R(a + (x * Math.cos(q) - z * Math.sin(q)) / 0.17, y + x * Math.sin(q) + z * Math.cos(q), 0.004 + (i % 7) * 0.0011 + lift * e * 1.6); }, 6, 4, { uv: (u, v) => [c[0] + u * c[2], c[1] + (1 - v) * c[3]], tint: () => [age, age * 0.97, age * 0.90] });
+  }
+  for (const [m, v] of g.groups) k.groups.set(m, v);
+}

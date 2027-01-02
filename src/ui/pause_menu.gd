@@ -11,8 +11,6 @@ extends CanvasLayer
 
 var _settings_panel: SettingsPanel
 var _photo_btn: Button
-var _objects_btn: Button
-var _objects: Control
 var _photo: PhotoMode
 
 func _ready() -> void:
@@ -21,14 +19,11 @@ func _ready() -> void:
 	root_control.visible = false
 	title_lbl.add_theme_font_override("font", UIThemeFactory.display_font())
 	title_lbl.add_theme_font_size_override("font_size", 30)
-	_objects_btn = Button.new()
-	resume_btn.add_sibling(_objects_btn)
-	_objects_btn.pressed.connect(_open_objects)
 	_photo_btn = Button.new()
 	settings_btn.add_sibling(_photo_btn)
 	_photo = PhotoMode.new()
 	add_child(_photo)
-	for btn: Button in [resume_btn, _objects_btn, restart_btn, settings_btn, _photo_btn, main_menu_btn]:
+	for btn: Button in [resume_btn, restart_btn, settings_btn, _photo_btn, main_menu_btn]:
 		btn.mouse_entered.connect(func() -> void: AudioManager.play_ui("hover"))
 		btn.focus_entered.connect(func() -> void: AudioManager.play_ui("hover"))
 
@@ -78,28 +73,16 @@ func _create_settings() -> void:
 	root_control.add_child(_settings_panel)
 	_settings_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 
-func _open_objects() -> void:
-	if _objects:
+## Con la pausa en pantalla, la misma tecla (o «B») devuelve al juego.
+func _unhandled_input(event: InputEvent) -> void:
+	if not root_control.visible or not card.visible:
 		return
-	AudioManager.play_ui("paper")
-	card.hide()
-	var bag := preload("res://src/ui/objects_panel.gd").new() as Control
-	_objects = bag
-	bag.connect("closed", _close_objects)
-	root_control.add_child(bag)
-	bag.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-
-func _close_objects() -> void:
-	_objects.hide()
-	_objects.queue_free()
-	_objects = null
-	card.show()
-	_objects_btn.grab_focus()
-	AudioManager.play_ui("paper")
+	var pad := event as InputEventJoypadButton
+	if event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel") or (pad != null and pad.pressed and pad.button_index == JOY_BUTTON_B):
+		get_viewport().set_input_as_handled()
+		get_parent().call("toggle_pause")
 
 func set_open(open: bool) -> void:
-	if _objects:
-		_close_objects()
 	root_control.visible = open
 	card.visible = open
 	if _settings_panel:
@@ -109,7 +92,6 @@ func set_open(open: bool) -> void:
 		resume_btn.grab_focus()
 
 func _refresh_labels() -> void:
-	_objects_btn.text = Localization.tr_key("ui.pause.objects")
 	title_lbl.text = Localization.tr_key("ui.pause.title")
 	resume_btn.text = Localization.tr_key("ui.pause.resume")
 	restart_btn.text = Localization.tr_key("ui.pause.restart_cp")

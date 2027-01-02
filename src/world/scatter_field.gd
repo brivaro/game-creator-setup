@@ -1,27 +1,32 @@
+class_name ScatterField
 extends Node3D
 ## Vegetación y piezas repetidas en MultiMesh por celdas (assets/world/scatter.json).
-## Los árboles lejanos relevan a los cercanos con un fundido; la hierba encoge en su shader.
+## Cada planta tiene varios niveles de detalle. El relevo lo hace el shader planta a planta; aquí solo se descartan celdas enteras.
 
 const DATA_PATH: String = "res://assets/world/scatter.json"
 const MODEL_PATH: String = "res://assets/world/models/%s.glb"
-const FADE_M: float = 14.0
+## Lo que se puede ralear sin que cambie el sitio.
+const THIN: Array[String] = ["grass_a", "grass_b", "rice", "pebbles", "higanbana"]
+
+var _thin: Array[MultiMesh] = []
+var _ranged: Array[Dictionary] = []
 
 func _ready() -> void:
+	add_to_group("scatter")
 	var data: Dictionary = (load(DATA_PATH) as JSON).data as Dictionary
 	for item: Variant in data["models"] as Array:
 		var model := item as Dictionary
 		var floats := Marshalls.base64_to_raw(str(model["data"])).to_float32_array()
-		var has_far := model.has("far")
-		_build(str(model["model"]), model["range"] as Array, floats, model["cells"] as Array, bool(model["shadow"]), 0.0 if has_far else float(model["radius"]))
-		if has_far:
-			_build(str(model["far"]), model["far_range"] as Array, floats, model["cells"] as Array, false, 0.0)
+		for level: Variant in model["levels"] as Array:
+			_build(level as Dictionary, floats, THIN.has(str(model["model"])))
+	apply_quality()
 
-func _build(model_name: String, view_range: Array, floats: PackedFloat32Array, cells: Array, shadow: bool, cell_radius: float) -> void:
-	var mesh := WorldMaterials.mesh_of(MODEL_PATH % model_name)
+func _build(level: Dictionary, floats: PackedFloat32Array, thin: bool) -> void:
+	var mesh := WorldMaterials.mesh_of(MODEL_PATH % str(level["model"]))
 	var parent := Node3D.new()
-	parent.name = model_name
+	parent.name = str(level["model"])
 	add_child(parent)
-	for item: Variant in cells:
+	for item: Variant in level["cells"] as Array:
 		var cell := item as Array
 		var first := int(cell[0])
 		var count := int(cell[1])
@@ -34,12 +39,26 @@ func _build(model_name: String, view_range: Array, floats: PackedFloat32Array, c
 		node.multimesh = mm
 		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 		node.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		# El relevo entra durante la salida de la copa cercana.
-		node.visibility_range_begin = maxf(0.0, float(view_range[0]) - FADE_M)
-		node.visibility_range_begin_margin = FADE_M if float(view_range[0]) > 0.0 else 0.0
-		# El alcance se mide al centro de la celda: sin relevo lejano se le suma su radio.
-		node.visibility_range_end = float(view_range[1]) + cell_radius
-		node.visibility_range_end_margin = FADE_M
-		node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if str(level["shadow"]) == "only":
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		elif bool(level["shadow"]):
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if level.has("lod"):
+			var lod := level["lod"] as Array
+			node.set_instance_shader_parameter(&"lod", Vector2(float(lod[0]) if float(lod[0]) > 0.0 else -100.0, float(lod[1])))
 		parent.add_child(node)
+		if thin:
+			_thin.append(mm)
+		_ranged.append({"node": node, "begin": float(level["begin"]), "end": float(level["end"])})
+
+## Densidad de la hierba y alcance de las celdas según la calidad elegida.
+func apply_quality() -> void:
+	var quality := Graphics.level()
+	for mm in _thin:
+		mm.visible_instance_count = maxi(1, roundi(mm.instance_count * float(quality["density"])))
+	for item in _ranged:
+		var node := item["node"] as MultiMeshInstance3D
+		node.visibility_range_begin = float(item["begin"])
+		node.visibility_range_end = float(item["end"])
+		node.visibility_range_end_margin = 2.0

@@ -2,7 +2,7 @@ class_name FootstepDetector
 extends RayCast3D
 ## Lee la superficie bajo los pies. Las colisiones del mundo se llaman col_<superficie>.
 
-const SURFACES: Array[String] = ["asfalto", "adoquin", "grava_via", "madera_hueca", "metal_estacion", "agua_somera", "hierba"]
+const SURFACES: Array[String] = ["asfalto", "adoquin", "grava_via", "madera_hueca", "metal_estacion", "agua_somera", "hierba", "tatami", "madera_vieja", "tierra"]
 
 var current_surface: StringName = &"asfalto"
 

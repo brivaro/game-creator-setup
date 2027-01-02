@@ -24,16 +24,21 @@
 - **Paso a nivel**. Las cuatro lentes de `crossing_signal.gd` alternan cada 0,44 s siguiendo la campana 3D. Su ciclo de veinte golpes es independiente del sonido puntual de la señal del túnel.
 - **Máquinas:** tren con puertas, agarraderas y vaivén; barreras; noria; molinillos que se paran si te acercas.
 - **Animales:** gaviotas en el aire y en la barandilla, garzas, cuervos, cangrejos, carpas, libélulas, luciérnagas y la gata.
-- **El Revisor:** esqueleto de 88 huesos y 21 poses que se mezclan. Arrastra una pierna, te sigue con la cabeza sin mover el cuerpo, le crujen las vértebras, tamborilea con los dedos y el farol le cuelga a plomo. Escucha, se endereza cuando sospecha, se asoma a los escondites, se cuadra y hace reverencias.
-- **Capturas:** abre los brazos, se queda quieto y te coge la cabeza con las dos manos. El billete de la boca se levanta. Luego, tres finales que se turnan: te devora, te pica la pantalla o te hace trizas.
-- **Recuerdo de la mano:** a oscuras, la mano de Mio y la tuya. Se ve dos veces, y la segunda cambia el sentido de la primera.
+- **El Revisor:** esqueleto de 88 huesos y poses que se mezclan. Anda con peso sobre la pierna mala y sin que los pies patinen. El abrigo empapado, el farol y los billetes se mueven por física propia. Arrastra una pierna, te sigue con la cabeza, le crujen las vértebras, corre a cuatro patas, se agacha bajo los dinteles, registra, se cuadra y hace reverencias.
+- **Capturas:** cuatro, según cómo te pille: de frente, por la espalda, desde dentro del abrigo y desde encima. Un solo plano, sin cortes.
+- **Recuerdo de la mano:** a oscuras, la mano de Mio y la tuya se sueltan, y una tercera sube de lo negro y te agarra. Se ve dos veces, y la segunda cambia el sentido de la primera.
 - **Sustos del mundo:** un almiar que se cae, una mano entre el bambú, una pelota que baja sola la escalera, luces que se apagan hacia ti, pasos arriba, una maleta que se vuelca, él en el flash del estudio.
 - **Manos de quien juega:** en el manillar y con el farolillo, que tiene inercia y baja al agacharse. Medidas de persona: el dedo medio ocupa la mitad de la mano. Los dedos largos son solo del Revisor.
-- **Mio y la criatura:** figuras quietas. Se ven en los finales, en el recuerdo del santuario y en el cuaderno.
+- **Mio, la criatura y los cinco viajeros:** respiran, parpadean, cargan el peso y vuelven un poco la cabeza cuando te acercas (`living_figure.gd`).
+- **La gata:** mueve cola y orejas, parpadea, se estira, se lava, arquea el lomo al acariciarla y se eriza cuando él anda cerca.
+- **Tu figura:** la ven los espejos y el modo foto. De niño, la de tus siete años.
+- **Agua del techo:** tras la lluvia, los aleros gotean donde cae el agua de verdad.
 
 ## Sonido
 
 Cinco buses: general, música, efectos, ambiente e interfaz. El ambiente cambia con los metros recorridos y baja cuando alguien habla.
+
+**La música es la excepción.** El sitio suena por sí solo: insectos, viento, agua y madera. Cada pieza suena una vez al entrar en su tramo y calla entre uno y tres minutos y medio antes de volver (`Tuning.MUSIC_REST`). Si él anda cerca, callan primero las cigarras y la música, y ese hueco es el aviso. La persecución entra por capas y se apaga despacio al quedar a salvo. El depósito no tiene música: solo relojes. Antes de añadir una pieza, probar el sitio en silencio.
 
 | Sonido | Estado | Qué conviene hacer |
 |---|---|---|
@@ -43,7 +48,7 @@ Cinco buses: general, música, efectos, ambiente e interfaz. El ambiente cambia 
 | Olas, viento, puerto | Sintetizados | **Grabación CC0, prioridad alta** |
 | Tren por dentro y por fuera | Sintetizado | **Grabación CC0, prioridad alta** |
 | Gaviotas, cuervos, gata | Sintetizados | Grabación CC0, prioridad media |
-| Música: trece piezas, con persecución por capas | Compuesta y sintetizada | Escucharla. Si gusta la composición pero no el sonido, abrir el MIDI con instrumentos mejores |
+| Música: compuesta para el juego, con persecución por capas | Compuesta y sintetizada | Escucharla. Si gusta la composición pero no el sonido, abrir el MIDI con instrumentos mejores |
 | Lluvia, trueno, grito, silbato, piedras, carracas, sello, pelota, risa | Sintetizados | Escuchar y ajustar volúmenes |
 | Megafonía, bici, vagoneta, tiza, soplido, pasos mojados y vértebras | Sintetizados | Escuchar. La voz del altavoz es un murmullo a propósito: el texto va en el subtítulo |
 | Voces | Sin grabar: el juego funciona con subtítulos | Última fase. Hoja lista en `GUION_VO_ES_EN.md` |
@@ -62,4 +67,4 @@ WAV a 32 kHz para lo sintetizado, 44,1 o 48 kHz para lo grabado, y OGG para las 
 
 Las piezas de ropa y calzado se generan en props.mjs con el prefijo travel_. TravelBody las articula en ejecución. La inspección reutiliza los modelos del mundo en un SubViewport que se libera al cerrar.
 
-El maullido es sintético. audio.mjs integra la frecuencia para conservar la fase al cambiar de tono. GuideCat sigue puntos de paso en la estación y la granja, comprueba el apoyo y el espacio en cada paso físico y espera ante un obstáculo. La caricia inclina la cabeza y tiene un intervalo de 2,4 s. Para la mezcla final sigue pendiente comparar con una grabación autorizada.
+El maullido y el ronroneo son sintéticos. audio.mjs integra la frecuencia para conservar la fase al cambiar de tono. GuideCat sigue puntos de paso en la estación y la granja, comprueba el apoyo y el espacio en cada paso físico y espera ante un obstáculo. La caricia inclina la cabeza y tiene un intervalo de 2,4 s. Para la mezcla final sigue pendiente comparar con una grabación autorizada.

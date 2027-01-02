@@ -4,146 +4,182 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://du6bonve72iyu"
-path="res://.godot/imported/tunel.glb-129ed2f9f2c0d60562eedb6d352e8806.scn"
 
 [deps]
 
 source_file="res://assets/world/regions/tunel.glb"
-dest_files=["res://.godot/imported/tunel.glb-129ed2f9f2c0d60562eedb6d352e8806.scn"]
 
 [params]
 
 nodes/root_type=""
 nodes/root_name=""
-nodes/root_script=null
-mesh_library/use_node_names_as_mesh_names=false
-mesh_library/create_categories_from_hierarchy=false
-array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
-nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
 meshes/generate_lods=false
 meshes/create_shadow_meshes=true
 meshes/light_baking=0
-meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=true
-skins/use_named_skins=true
 animation/import=false
-animation/fps=30
-animation/trimming=false
-animation/remove_immutable_tracks=true
-animation/import_rest_as_RESET=false
 import_script/path=""
 materials/extract=0
-materials/extract_format=0
-materials/extract_path=""
 _subresources={
 "materials": {
-"bark": {
+"stone": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/bark.tres",
-"use_external/path": "res://assets/materials/bark.tres"
+"use_external/path": "res://assets/materials/stone.tres"
+},
+"wood_floor": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_floor.tres"
+},
+"stucco_warm": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/stucco_warm.tres"
+},
+"stucco": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/stucco.tres"
+},
+"wood_dark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood_dark.tres"
+},
+"wood": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/wood.tres"
+},
+"stone_cut": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/stone_cut.tres"
+},
+"bamboo": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bamboo.tres"
 },
 "cloth_indigo": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/cloth_indigo.tres",
 "use_external/path": "res://assets/materials/cloth_indigo.tres"
 },
-"glow_warm": {
+"steel_dark": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/glow_warm.tres",
-"use_external/path": "res://assets/materials/glow_warm.tres"
-},
-"gravel": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/gravel.tres",
-"use_external/path": "res://assets/materials/gravel.tres"
-},
-"line_paint": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/line_paint.tres",
-"use_external/path": "res://assets/materials/line_paint.tres"
-},
-"paint_black": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/paint_black.tres",
-"use_external/path": "res://assets/materials/paint_black.tres"
-},
-"paint_blue": {
-"use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/paint_blue.tres",
-"use_external/path": "res://assets/materials/paint_blue.tres"
+"use_external/path": "res://assets/materials/steel_dark.tres"
 },
 "paint_green": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/paint_green.tres",
 "use_external/path": "res://assets/materials/paint_green.tres"
+},
+"glow_warm": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glow_warm.tres"
+},
+"glass_frost": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glass_frost.tres"
+},
+"paint_black": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_black.tres"
+},
+"brass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/brass.tres"
+},
+"glass_blue": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glass_blue.tres"
+},
+"glass": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/glass.tres"
+},
+"paint_blue": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_blue.tres"
+},
+"paper": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paper.tres"
+},
+"steel_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/steel_white.tres"
+},
+"rust": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/rust.tres"
+},
+"bark": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/bark.tres"
+},
+"rope": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/rope.tres"
 },
 "paint_red": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/paint_red.tres",
 "use_external/path": "res://assets/materials/paint_red.tres"
 },
 "paint_teal": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/paint_teal.tres",
 "use_external/path": "res://assets/materials/paint_teal.tres"
 },
-"paint_yellow": {
+"cloth_red": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/paint_yellow.tres",
-"use_external/path": "res://assets/materials/paint_yellow.tres"
+"use_external/path": "res://assets/materials/cloth_red.tres"
 },
-"paper": {
+"paint_cream": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/paper.tres",
-"use_external/path": "res://assets/materials/paper.tres"
+"use_external/path": "res://assets/materials/paint_cream.tres"
 },
-"rust": {
+"dark": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/rust.tres",
-"use_external/path": "res://assets/materials/rust.tres"
+"use_external/path": "res://assets/materials/dark.tres"
 },
-"steel_dark": {
+"cloth_plain": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/steel_dark.tres",
-"use_external/path": "res://assets/materials/steel_dark.tres"
+"use_external/path": "res://assets/materials/cloth_plain.tres"
 },
-"steel_white": {
+"steel": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/steel_white.tres",
-"use_external/path": "res://assets/materials/steel_white.tres"
+"use_external/path": "res://assets/materials/steel.tres"
 },
-"stone": {
+"tile": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/stone.tres",
-"use_external/path": "res://assets/materials/stone.tres"
+"use_external/path": "res://assets/materials/tile.tres"
 },
-"stone_cut": {
+"gravel": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/stone_cut.tres",
-"use_external/path": "res://assets/materials/stone_cut.tres"
+"use_external/path": "res://assets/materials/gravel.tres"
 },
 "water_still": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/water_still.tres",
 "use_external/path": "res://assets/materials/water_still.tres"
 },
-"wood": {
+"wet_print": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/wood.tres",
-"use_external/path": "res://assets/materials/wood.tres"
+"use_external/path": "res://assets/materials/wet_print.tres"
 },
-"wood_dark": {
+"glint": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://assets/materials/wood_dark.tres",
-"use_external/path": "res://assets/materials/wood_dark.tres"
+"use_external/path": "res://assets/materials/glint.tres"
+},
+"ticket": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/ticket.tres"
+},
+"cloth_white": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/cloth_white.tres"
+},
+"paint_yellow": {
+"use_external/enabled": true,
+"use_external/path": "res://assets/materials/paint_yellow.tres"
 }
 }
 }
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=0

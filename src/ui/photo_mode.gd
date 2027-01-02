@@ -48,7 +48,8 @@ func open() -> void:
 	_camera.global_transform = _back.global_transform
 	_camera.fov = _back.fov
 	_camera.far = _back.far
-	_camera.cull_mask = _back.cull_mask
+	# Ve lo que ve el espejo: tu cabeza, y lo que haya a tu espalda.
+	_camera.cull_mask = _back.cull_mask | HauntedMirror.MIRROR_LAYER
 	_camera.make_current()
 	_origin = _camera.global_position
 	_yaw = _camera.rotation.y
@@ -108,8 +109,14 @@ func _shoot() -> void:
 	image.save_png(path)
 	AudioManager.play_ui("shutter")
 	_help.visible = true
-	_help.text = Localization.tr_key("ui.photo.saved", {"path": ProjectSettings.globalize_path(path)})
+	_help.text = Localization.tr_key("ui.photo.saved", {"path": _shown_path(path)})
 	_busy = false
+
+## La ruta sin la carpeta personal: lleva el nombre de la cuenta y la foto puede estar saliendo en directo.
+func _shown_path(path: String) -> String:
+	var home := OS.get_environment("USERPROFILE" if OS.has_feature("windows") else "HOME").replace("\\", "/")
+	var full := ProjectSettings.globalize_path(path)
+	return full if home.is_empty() else full.replace(home, "~")
 
 func _refresh() -> void:
 	(_rect.material as ShaderMaterial).set_shader_parameter("mode", _filter)

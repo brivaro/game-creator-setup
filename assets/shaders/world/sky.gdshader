@@ -14,6 +14,8 @@ uniform vec3 cloud_shade : source_color = vec3(0.56, 0.68, 0.86);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.95, 0.84);
 uniform vec3 sun_dir = vec3(0.3, 0.8, 0.5);
 uniform vec3 moon_dir = vec3(-0.4, 0.6, 0.3);
+uniform vec3 moon_tint : source_color = vec3(0.95, 0.97, 1.0);
+uniform float moon_size = 1.0;
 uniform float sun_disc = 1.0;
 uniform float stars = 0.0;
 uniform float cloud_cover = 1.0;
@@ -45,7 +47,14 @@ void sky() {
 		float s = step(0.9935, h) * (1.0 - smoothstep(0.05, 0.42, length(fract(q) - 0.5)));
 		col += vec3(0.86, 0.92, 1.0) * s * stars * (0.5 + 0.9 * star_hash(c + 7.0)) * smoothstep(0.02, 0.25, dir.y);
 		float md = max(dot(dir, moon_dir), 0.0);
-		col += vec3(0.95, 0.97, 1.0) * (smoothstep(0.99968, 0.99982, md) * 2.6 + 0.10 * pow(md, 40.0) + 0.05 * pow(md, 6.0)) * stars;
+		float k = moon_size * moon_size;
+		float body = smoothstep(1.0 - 0.00032 * k, 1.0 - 0.00025 * k, md);
+		// Una luna grande enseña sus mares; la pequeña es un disco liso.
+		float seas = texture(tex_noise, dir.xy * 6.0 / moon_size + dir.z * 2.0).r;
+		float face = mix(1.0, 0.62 + 0.55 * smoothstep(0.25, 0.75, seas), clamp(moon_size - 1.0, 0.0, 1.0));
+		float seen = clamp(stars + moon_size - 1.0, 0.0, 1.0);
+		col = mix(col, moon_tint * face * mix(2.6, 1.15, clamp(moon_size - 1.0, 0.0, 1.0)), body * seen);
+		col += moon_tint * (0.10 * pow(md, 40.0) + 0.05 * pow(md, 6.0)) * seen * (1.0 + 0.5 * (moon_size - 1.0));
 	}
 
 	if (dir.y > 0.0) {

@@ -21,6 +21,7 @@ var _last_look_delta: Vector2 = Vector2.ZERO
 var _is_focusing: bool = false
 var _seated: bool = false
 var _fixed_eye_m: float = 0.0
+var _stature: float = 1.0
 
 const SEATED_EYE_M: float = 1.16
 
@@ -53,6 +54,17 @@ func set_seated(on: bool) -> void:
 func set_eye(height_m: float) -> void:
 	_fixed_eye_m = height_m
 
+## Estatura del que mira. Coloca los ojos sin transición: solo a oscuras.
+func set_stature(amount: float) -> void:
+	_stature = amount
+	_current_eye_y = _eye_of(false)
+	position = Vector3.UP * _current_eye_y
+
+func _eye_of(low: bool) -> float:
+	if low:
+		return Tuning.PLAYER_CROUCH_HEIGHT_M * minf(1.0, _stature * Tuning.CHILD_CROUCH) - Tuning.EYE_OFFSET_FROM_TOP_M
+	return Tuning.PLAYER_STAND_HEIGHT_M * _stature - Tuning.EYE_OFFSET_FROM_TOP_M
+
 func absorb_step(height: float) -> void:
 	_current_eye_y -= height
 
@@ -68,7 +80,7 @@ func update_rig(
 	surface_name: StringName
 ) -> void:
 	_is_focusing = focus_pressed
-	var target_eye_y: float = (Tuning.PLAYER_CROUCH_HEIGHT_M if is_crouched else Tuning.PLAYER_STAND_HEIGHT_M) - Tuning.EYE_OFFSET_FROM_TOP_M
+	var target_eye_y: float = _eye_of(is_crouched)
 	if _seated:
 		target_eye_y = SEATED_EYE_M
 	elif _fixed_eye_m > 0.0:

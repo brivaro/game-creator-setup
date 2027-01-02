@@ -8,3 +8,5 @@ render_priority = 0
 shader = ExtResource("1")
 shader_parameter/base_color = Color(0.17, 0.33, 0.09, 1.0)
 shader_parameter/tip_color = Color(0.56, 0.75, 0.25, 1.0)
+shader_parameter/fade_start = 14.0
+shader_parameter/fade_end = 22.0

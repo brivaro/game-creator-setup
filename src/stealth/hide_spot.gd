@@ -6,6 +6,8 @@ extends Area3D
 static var _inside: int = 0
 
 var times_found: int = 0
+## La puerta que lo cierra, si tiene.
+var door: SlatDoor
 var _here: bool = false
 
 func _ready() -> void:

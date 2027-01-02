@@ -33,4 +33,4 @@ func _on_rung(index: int) -> void:
 	_step = 1 if order[0] == index else 0
 	_fails += 1
 	if _fails % 3 == 1:
-		EventBus.vo_line_requested.emit("speaker.protagonist", wrong_vo)
+		EventBus.vo_answer_requested.emit("speaker.protagonist", wrong_vo)

@@ -16,6 +16,15 @@ static func apply(root: Node) -> void:
 		# Un cristal proyecta sombra opaca si no se le dice lo contrario: el sol debe atravesarlo.
 		if String(item.name).begins_with("glass"):
 			item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif String(item.name).begins_with("shade_"):
+			_cast_for_twin(item)
+
+## «shade_x» es la sombra de «geometry_x» en una sola malla: la da ella y la visible deja de darla.
+static func _cast_for_twin(shade: MeshInstance3D) -> void:
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	var lit := shade.get_parent().get_node_or_null(String(shade.name).replace("shade_", "geometry_")) as MeshInstance3D
+	if lit:
+		lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func _fix_mesh(mesh: Mesh) -> void:
 	if mesh == null:

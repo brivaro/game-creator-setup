@@ -82,6 +82,13 @@ const SCORES = {
     { inst: 'piano', gain: 0.22, sustain: 2.0, notes: `A4? E4? C5?/2 | -/4 | G4? E4?/3 | -/4 | B4?/2 D5?/2 | -/4 | C5? A4? E4?/2 | -/4 | A4? E4? C5? G4? | A4/4? | G4?/2 E4?/2 | D4/4?` },
     { inst: 'musicbox', gain: 0.045, notes: `-/4 | -/2 A5?/2 | -/4 | -/2 E6?/2 | -/4 | -/2 G5?/2 | -/4 | -/2 C6?/2 | -/4 | -/4 | -/4 | -/4` },
   ] },
+  // La noche de la cosecha. Una nana a la que le faltan casi todas las notas, sobre un bordón que apenas se oye.
+  harvest: { bpm: 50, beats: 4, wet: 0.60, peak: 0.36, parts: [
+    { inst: 'cello', gain: 0.085, notes: `A2?/16 | Bb2?/8 A2?/8 | A2?/16 | -/16`, loose: true },
+    { inst: 'koto', gain: 0.13, notes: `-/4 | A4? Bb4? E4?/2 | -/4 | -/4 | A4? Bb4? D5? Bb4? | A4/4? | -/4 | -/4 | -/2 E5?/2 | D5? Bb4? A4?/2 | -/4 | F4? E4?/3 | -/4 | -/4 | -/4 | -/4` },
+    { inst: 'musicbox', gain: 0.040, notes: `-/4 | -/4 | -/4 | -/3 E6? | -/4 | -/4 | -/2 Eb6?/2 | -/4 | -/4 | -/4 | -/4 | -/4 | A5? E5?/3 | -/4 | -/4 | -/4` },
+    { inst: 'bell', gain: 0.10, notes: `-/16 | -/16 | A1?/16 | -/16`, loose: true },
+  ] },
   // Finales. «give»: amanece y hay dos personas. «board»: el tren se va contigo dentro. «ask»: él también se baja.
   end_give: { bpm: 66, beats: 4, wet: 0.42, peak: 0.62, once: true, parts: [
     { inst: 'piano', gain: 0.13, sustain: 1.7, notes: `C3 G3/.5 C4/.5 E4/.5 G4/.5 E4/.5 C4/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | A2 E3/.5 A3/.5 C4/.5 E4/.5 C4/.5 A3/.5 | F2 C3/.5 F3/.5 A3/.5 C4/.5 A3/.5 F3/.5 | C3 G3/.5 C4/.5 E4/.5 G4/.5 E4/.5 C4/.5 | E2 B2/.5 E3/.5 G3/.5 B3/.5 G3/.5 E3/.5 | F2 C3/.5 F3/.5 A3/.5 C4/.5 A3/.5 F3/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | A2 E3/.5 A3/.5 C4/.5 E4/.5 C4/.5 A3/.5 | F2 C3/.5 F3/.5 A3/.5 C4/.5 A3/.5 F3/.5 | C3 G3/.5 C4/.5 E4/.5 G4/.5 E4/.5 C4/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | F2 C3/.5 F3/.5 A3/.5 C4/.5 A3/.5 F3/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | C3+G3/4 | C3+G3+E4/4` },
@@ -101,6 +108,15 @@ const SCORES = {
     { inst: 'flute', gain: 0.12, notes: `-/4 | -/4 | E5/3 D5 | C5/2 A4/2 | F5/2 E5 C5 | D5/4 | G5/3 E5 | A5!/4 | G5/2 E5/2 | F5/2 A5/2 | G5/3 E5 | D5/4 | C5/2 D5 E5 | C5/4 | -/4 | -/4` },
     { inst: 'piano', gain: 0.14, sustain: 1.8, notes: `-/4 | -/4 | A2 E3/.5 A3/.5 C4 E4 | F2 C3/.5 F3/.5 A3 C4 | F2 C3/.5 F3/.5 A3 C4 | G2 D3/.5 G3/.5 B3 D4 | C3 G3/.5 C4/.5 E4 G4 | F2 C3/.5 F3/.5 A3 C4 | C3 G3/.5 C4/.5 E4 G4 | D3 A3/.5 D4/.5 F4 A4 | C3 G3/.5 C4/.5 E4 G4 | G2 D3/.5 G3/.5 B3 D4 | F2 C3/.5 F3/.5 A3 C4 | A2 E3/.5 A3/.5 C4 E4 | F2+C3/4? | C3+G3+E4/4?` },
     { inst: 'strings', gain: 0.09, notes: `-/4 | -/4 | A3+C4+E4/4 | F3+A3+C4/4 | F3+A3+C4/4 | G3+B3+D4/4 | G3+C4+E4/4 | A3+C4+F4/4 | G3+C4+E4/4 | F3+A3+D4/4 | G3+C4+E4/4 | G3+B3+D4/4 | F3+A3+C4/4 | A3+C4+E4/4 | F3+A3+C4/4 | G3+C4+E4/4` },
+  ] },
+  // «home»: el tema de Mio entero, de día y con el traqueteo del tren debajo. Por fin en mayor.
+  end_home: { bpm: 76, beats: 4, wet: 0.38, peak: 0.64, once: true, parts: [
+    { inst: 'brush', gain: 0.085, notes: `x15( A3/.5 A3?/.25 A3?/.25 -/1 A3/.5 A3?/.25 A3?/.25 -/1 ) | -/4` },
+    { inst: 'piano', gain: 0.13, sustain: 1.7, notes: `F2 C3/.5 F3/.5 A3/.5 C4/.5 A3/.5 F3/.5 | C3 G3/.5 C4/.5 E4/.5 G4/.5 E4/.5 C4/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | A2 E3/.5 A3/.5 C4/.5 E4/.5 C4/.5 A3/.5 | F2 C3/.5 F3/.5 A3/.5 C4/.5 A3/.5 F3/.5 | C3 G3/.5 C4/.5 E4/.5 G4/.5 E4/.5 C4/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | C3 G3/.5 C4/.5 E4/.5 G4/.5 E4/.5 C4/.5 | F2 C3/.5 F3/.5 A3/.5 C4/.5 A3/.5 F3/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | E2 B2/.5 E3/.5 G3/.5 B3/.5 G3/.5 E3/.5 | A2 E3/.5 A3/.5 C4/.5 E4/.5 C4/.5 A3/.5 | D3 A3/.5 D4/.5 F4/.5 A4/.5 F4/.5 D4/.5 | G2 D3/.5 G3/.5 B3/.5 D4/.5 B3/.5 G3/.5 | C3 G3/.5 C4/.5 E4/.5 G4/.5 E4/.5 C4/.5 | C2+C3+G3/4?` },
+    { inst: 'piano', gain: 0.30, sustain: 1.4, notes: `A4! E4 C5! G4 | A4/2 G4/2 | B4 D5 G5 D5 | E5/3 C5 | A5! E5 C6! G5 | G5/3 E5 | D5 E5 G5/2 | E5/4 | F5!/1.5 E5/.5 C5 A4 | D5/2 B4 D5 | E5!/1.5 D5/.5 B4 G4 | C5/3 A4 | D5 F5 A5!/2 | G5/1.5 F5/.5 D5 B4 | C5/4 | C5+E5+G5+C6/4?` },
+    { inst: 'strings', gain: 0.085, notes: `-/4 | -/4 | B3+D4+G4/4 | A3+C4+E4/4 | A3+C4+F4/4 | G3+C4+E4/4 | G3+B3+D4/4 | G3+C4+E4/4 | A3+C4+F4/4 | B3+D4+G4/4 | G3+B3+E4/4 | A3+C4+E4/4 | A3+D4+F4/4 | B3+D4+G4/4 | G3+C4+E4/4 | G3+C4+E4/4` },
+    { inst: 'flute', gain: 0.095, notes: `-/4 | -/4 | -/4 | -/4 | -/2 C5 D5 | E5/4 | B4/2 D5/2 | C5/3 G4 | A4/2 C5/2 | B4 D5 G5/2 | G5/3 E5 | E5/2 C5/2 | F5/3 A5 | B5/2 G5/2 | E5/4 | G5/4?` },
+    { inst: 'musicbox', gain: 0.07, notes: `A5? E5? C6? G5? | A5/4? | -/4 | -/4 | -/4 | -/2 C6?/.5 E6?/.5 G6? | -/4 | -/4 | -/4 | -/4 | -/4 | -/4 | -/4 | -/4 | A5? E5? C6? G5? | C6+G6/4?` },
   ] },
   // Puzle resuelto: las cuatro campanas, deprisa y en su sitio.
   solved: { bpm: 132, beats: 4, wet: 0.40, peak: 0.40, once: true, parts: [

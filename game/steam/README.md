@@ -2,9 +2,9 @@
 
 ## Qué hay
 
-- `screenshots/`: 20 imágenes de 1920 × 1080.
-- `logros.md`: los once logros, sus iconos y cómo activarlos.
-- `capsules/`: la imagen principal en los tamaños de la tienda y la biblioteca. **Van sin título**, para ponerlo encima con la letra del juego (Shippori Mincho Bold).
+- `screenshots/`: 28 imágenes de 1920 × 1080, en el orden del viaje.
+- `logros.md`: los doce logros, sus iconos y cómo activarlos.
+- `capsules/`: la imagen principal en los tamaños de la tienda y la biblioteca: él contra la luna de la cosecha, con los espantapájaros mirando. **Van sin título**, para ponerlo encima con la letra del juego (Shippori Mincho Bold). En las apaisadas el hueco queda a la derecha.
 
 **Úsalas como borrador.** Están hechas con el visor del proyecto, no con el juego en marcha. Steam pide capturas del juego real: repítelas en Godot desde los mismos sitios. Las de cápsula sí pueden ser ilustraciones.
 
@@ -17,11 +17,13 @@ node tools/world/build.mjs
 node tools/world/preview/gallery.mjs steam
 ```
 
+`python3 pack_project.py pack fresh` y `pack source` también las rehacen.
+
 ## Orden recomendado
 
-1. `shot_07_sea_train` · 2. `shot_12_closet` · 3. `shot_03_bike` · 4. `shot_20_caught` · 5. `shot_13_maze` · 6. `shot_10_bath` · 7. `shot_01_train` · 8. `shot_15_tickets` · 9. `shot_16_niche` · 10. `shot_09_street`
+1. `night_road` · 2. `sea_train` · 3. `closet` · 4. `bike` · 5. `stalk` · 6. `bath` · 7. `train` · 8. `night_house` · 9. `tickets` · 10. `street`
 
-La primera decide casi todo: es la que sale al pasar el ratón.
+La primera decide casi todo: es la que sale al pasar el ratón. Alterna sol y noche: el contraste es lo que no tiene ningún otro. No subas `depot` ni nada del cuarto final.
 
 ## Textos
 
@@ -31,6 +33,12 @@ La primera decide casi todo: es la que sale al pasar el ratón.
 **Short description (English)**
 > You return to the island where your aunt vanished seventeen summers ago, on the one night of the year the whole village leaves. Light no lamps. Answer no phones. Don't reply if you're asked for your ticket.
 
+**Lo que promete, en cuatro líneas (español)**
+> - Un pueblo entero sin cortes ni pantallas de carga, de la tarde al amanecer.
+> - Un solo perseguidor que escucha, aprende dónde te escondes y de lejos corre a cuatro patas.
+> - Sitios a los que nadie te manda ir, cinco objetos que devolver y cuatro finales.
+> - Música y sonidos propios: puedes emitirlo sin reclamaciones.
+
 **Etiquetas:** Terror psicológico, Primera persona, Atmosférico, Misterio, Narrativo, Puzles, Sigilo, Simulador de paseos, Un jugador, Final múltiple, Anime.
 
 **Idiomas de la ficha:** español, inglés, francés, alemán, italiano, portugués de Brasil, japonés, chino simplificado y coreano.
@@ -39,12 +47,12 @@ La primera decide casi todo: es la que sale al pasar el ratón.
 
 | Segundo | Imagen | Sonido |
 |---|---|---|
-| 0–5 | Sol en el vagón vacío. Túnel. Al volver la luz, alguien enfrente | Traqueteo. Ni una palabra |
-| 5–12 | En bici entre arrozales y por el puente | `fields` y el timbre |
-| 12–17 | Los espantapájaros se han girado | La música falla una nota |
-| 17–24 | Puente. Callan las cigarras. El tren sale del mar | Silencio, campana, tren |
-| 24–31 | Altavoz del pueblo. Vapor del baño, una figura cruza | «Falta un viajero. Lleva un cuaderno» |
-| 31–37 | Desde dentro del armario: se asoma | Respiración. Clic, clic |
-| 37–40 | Vagoneta en el túnel, él detrás | `hunt_high` |
-| 40–42 | Las dos manos se cierran sobre la cámara. Corte a negro | El grito |
-| 42–45 | Título sobre el mar rosa | Cuatro campanas |
+| 0–5 | Sol en el vagón vacío. Túnel. Una mano sube de lo negro | Traqueteo. Ni una palabra |
+| 5–11 | En bici entre arrozales y por el puente | `fields` y el timbre |
+| 11–16 | Los espantapájaros se han arrimado a la cuerda | La música falla una nota |
+| 16–22 | El golpe. De lado en el asfalto, unos pies que se paran | Un pitido, y nada |
+| 22–27 | Callan las cigarras. El tren sale del mar | Silencio, campana, tren |
+| 27–33 | Desde dentro del armario: se asoma | Respiración. Clic, clic |
+| 33–39 | Te ve. Se dobla y corre a cuatro patas | `hunt_high` |
+| 39–41 | Las dos manos se cierran sobre la cámara. Corte a negro | El grito |
+| 41–45 | Título sobre el mar rosa | «Su billete, por favor» |

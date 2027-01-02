@@ -111,11 +111,13 @@ function pebbles(N = 1024, count = 4200) {
   }
   const col = new Float32Array(N * N * 3), nor = new Float32Array(N * N * 3), rgh = new Float32Array(N * N), at = (x, y) => Math.max(0, h[((y + N) % N) * N + (x + N) % N]);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = y * N + x, p = id[k] < 0 ? [0.50, 0.47, 0.42] : P[id[k]], ao = 0.60 + 0.40 * smooth(0, 12, h[k]), sp = 0.95 + 0.10 * r(), gx = (at(x + 1, y) - at(x - 1, y)) * 0.5, gy = (at(x, y + 1) - at(x, y - 1)) * 0.5, X = -clamp(gx, -1.6, 1.6), Y = clamp(gy, -1.6, 1.6), l = Math.hypot(X, Y, 1.15); for (let e = 0; e < 3; e++) col[k * 3 + e] = clamp(p[e] * ao * sp); nor[k * 3] = X / l * 0.5 + 0.5; nor[k * 3 + 1] = Y / l * 0.5 + 0.5; nor[k * 3 + 2] = 1.15 / l * 0.5 + 0.5; rgh[k] = 0.96 - 0.20 * ao * (id[k] % 3 === 0 ? 1 : 0.5); }
-  return { col, nor, rgh };
+  // Altura para el relieve: los cantos de arriba quedan al ras del suelo y los huecos se hunden.
+  const top = Float32Array.from(h).sort()[Math.floor(N * N * 0.92)], hgt = h.map((v) => clamp(Math.max(0, v) / top));
+  return { col, nor, rgh, hgt };
 }
 export function buildPebbles(dir) {
-  const N = 1024, t = pebbles(N); png(`${dir}/pebbles_albedo.png`, N, N, 3, t.col); png(`${dir}/pebbles_normal.png`, N, N, 3, t.nor); png(`${dir}/pebbles_rough.png`, N, N, 1, t.rgh);
-  for (const n of ['albedo', 'normal', 'rough']) writeFileSync(`${dir}/pebbles_${n}.png.import`, IMPORT(`res://assets/world/tex/pebbles_${n}.png`, { mode: 2, hq: true, normal: n === 'normal' }));
+  const N = 1024, t = pebbles(N); png(`${dir}/pebbles_albedo.png`, N, N, 3, t.col); png(`${dir}/pebbles_normal.png`, N, N, 3, t.nor); png(`${dir}/pebbles_rough.png`, N, N, 1, t.rgh); png(`${dir}/pebbles_height.png`, N, N, 1, t.hgt);
+  for (const n of ['albedo', 'normal', 'rough', 'height']) writeFileSync(`${dir}/pebbles_${n}.png.import`, IMPORT(`res://assets/world/tex/pebbles_${n}.png`, { mode: 2, hq: true, normal: n === 'normal' }));
 }
 export function buildTextures(dir) {
   mkdirSync(dir, { recursive: true }); buildPebbles(dir);
@@ -170,5 +172,31 @@ export function buildTiles(dir) {
   for (const [n, c, d] of [['albedo', 3, col], ['normal', 3, nor], ['rough', 1, rgh]]) { png(`${dir}/tiles_${n}.png`, N, N, c, d); writeFileSync(`${dir}/tiles_${n}.png.import`, IMPORT(`res://assets/world/tex/tiles_${n}.png`, { mode: 2, hq: true, normal: n === 'normal' })); }
 }
 
+// Paja de techar: miles de cañas que caen ladera abajo, unas sobre otras, con huecos oscuros entre manojos. La caña sigue el eje V.
+export function thatch(N = 1024, count = 15000) {
+  const r = rng(1908), h = new Float32Array(N * N).fill(-1), tone = new Float32Array(N * N), hue = new Float32Array(N * N), m = (q) => ((q % N) + N) % N;
+  for (let q = 0; q < count; q++) {
+    const x = r() * N, y = r() * N, L = r.r(70, 300), w = r.r(1.1, 2.9), lean = r.r(-0.07, 0.07) + (r() < 0.06 ? r.r(-0.35, 0.35) : 0), bow = r.r(-5, 5), lift = r() * 9 + 4 * q / count, t = r.r(0.62, 1.04) * (r() < 0.07 ? 0.55 : 1), c = r(), knot = r.r(0.2, 0.8);
+    for (let j = 0; j < L; j++) { const v = j / L, cx = x + lean * j + bow * Math.sin(v * 3.14), cy = Math.floor(y + j), end = Math.min(1, j / 5, (L - j) / 9); for (let i = Math.floor(cx - w); i <= cx + w; i++) { const d = Math.abs(i - cx) / w; if (d >= 1) continue; const z = lift + w * 1.5 * Math.sqrt(1 - d * d) * end, k = m(cy) * N + m(i); if (z > h[k]) { h[k] = z; tone[k] = t * (0.80 + 0.20 * (1 - d)) * (Math.abs(v - knot) * L < 1.6 ? 0.66 : 1) * (0.90 + 0.10 * end); hue[k] = c; } } }
+  }
+  const col = new Float32Array(N * N * 3), nor = new Float32Array(N * N * 3), rgh = new Float32Array(N * N), at = (x, y) => h[m(y) * N + m(x)];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const k = y * N + x, deep = smooth(-1, 7, h[k]), g = hue[k], base = g < 0.45 ? [0.80, 0.69, 0.47] : g < 0.80 ? [0.68, 0.60, 0.45] : g < 0.93 ? [0.58, 0.55, 0.48] : [0.52, 0.38, 0.24], s = tone[k] * (0.34 + 0.66 * deep);
+    for (let e = 0; e < 3; e++) col[k * 3 + e] = clamp(base[e] * s); const X = -clamp((at(x + 1, y) - at(x - 1, y)) * 0.42, -1.7, 1.7), Y = clamp((at(x, y + 1) - at(x, y - 1)) * 0.25, -1.2, 1.2), l = Math.hypot(X, Y, 1.1); nor[k * 3] = X / l * 0.5 + 0.5; nor[k * 3 + 1] = Y / l * 0.5 + 0.5; nor[k * 3 + 2] = 1.1 / l * 0.5 + 0.5; rgh[k] = 0.98 - 0.14 * deep * tone[k];
+  }
+  return { col, nor, rgh };
+}
+export function buildThatch(dir) {
+  const N = 1024, t = thatch(N); for (const [n, c, d] of [['albedo', 3, t.col], ['normal', 3, t.nor], ['rough', 1, t.rgh]]) { png(`${dir}/thatch_${n}.png`, N, N, c, d); writeFileSync(`${dir}/thatch_${n}.png.import`, IMPORT(`res://assets/world/tex/thatch_${n}.png`, { mode: 2, hq: true, normal: n === 'normal' })); }
+}
+
+// Chapa de lágrimas: relieves alargados que se cruzan, brillantes de pisarlos, con óxido en el fondo.
+export function buildChequer(dir) {
+  const N = 512, K = 8, hgt = new Float32Array(N * N), col = new Float32Array(N * N * 3), nor = new Float32Array(N * N * 3), rgh = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * K, v = y / N * K, i = Math.floor(u), j = Math.floor(v), a = u - i - 0.5, b = v - j - 0.5, s = (i + j) % 2 ? 1 : -1, p = (a + s * b) * Math.SQRT1_2, q = (a - s * b) * Math.SQRT1_2; hgt[y * N + x] = smooth(1.15, 0.75, Math.hypot(p / 0.34, q / 0.085)); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const k = y * N + x, h = hgt[k], dx = (hgt[y * N + (x + 1) % N] - hgt[y * N + (x + N - 1) % N]) * 2.2, dy = (hgt[((y + 1) % N) * N + x] - hgt[((y + N - 1) % N) * N + x]) * 2.2, l = Math.hypot(dx, dy, 1), n = vnoise(x / 37, y / 37), m = vnoise(x / 9 + 5, y / 9), rust = smooth(0.58, 0.78, vnoise(x / 64 + 11, y / 64 + 3)) * (1 - h), c = [0.74, 0.74, 0.74].map((g, e) => lerp(g * (0.86 + 0.2 * n + 0.12 * m) + h * 0.24, [0.80, 0.48, 0.28][e], rust * 0.42)); for (let e = 0; e < 3; e++) col[k * 3 + e] = clamp(c[e], 0, 1); nor[k * 3] = -dx / l * 0.5 + 0.5; nor[k * 3 + 1] = dy / l * 0.5 + 0.5; nor[k * 3 + 2] = 1 / l * 0.5 + 0.5; rgh[k] = clamp(0.95 - h * 0.45 + rust * 0.1, 0, 1); }
+  for (const [n, c, d] of [['albedo', 3, col], ['normal', 3, nor], ['rough', 1, rgh]]) { png(`${dir}/chequer_${n}.png`, N, N, c, d); writeFileSync(`${dir}/chequer_${n}.png.import`, IMPORT(`res://assets/world/tex/chequer_${n}.png`, { mode: 2, hq: true, normal: n === 'normal' })); }
+}
+
 // node tools/world/textures.mjs rehace todas las texturas propias.
-if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) { const dir = resolve(import.meta.dirname, '../../assets/world/tex'); mkdirSync(dir, { recursive: true }); buildTextures(dir); buildPebbles(dir); buildLeaves(dir); buildTickets(dir); buildTiles(dir); console.log('texturas en', dir); }
+if (process.argv[1] && resolve(process.argv[1]) === import.meta.filename) { const dir = resolve(import.meta.dirname, '../../assets/world/tex'); mkdirSync(dir, { recursive: true }); buildTextures(dir); buildPebbles(dir); buildLeaves(dir); buildTickets(dir); buildTiles(dir); buildThatch(dir); buildChequer(dir); console.log('texturas en', dir); }

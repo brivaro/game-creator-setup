@@ -21,6 +21,8 @@ extends Area3D
 @export var one_shot: bool = false
 @export var hide_on_use: bool = false
 @export var swing: bool = false
+## Al usarlo suena lo bastante como para que el Revisor acuda, si está despierto.
+@export var noisy: bool = false
 
 @export_group("Entre partidas")
 ## Otros sitios donde puede estar en partidas repetidas.
@@ -63,7 +65,7 @@ func _ready() -> void:
 	_refresh()
 
 func can_interact() -> bool:
-	return enabled and is_visible_in_tree() and not _spent
+	return enabled and is_visible_in_tree() and not _spent and not GameState.off_duty(self)
 
 func set_focused(focused: bool) -> void:
 	for mesh in _meshes:
@@ -74,7 +76,7 @@ func interact(player: Node3D) -> void:
 		return
 	if not GameState.has_flag(requires_flag):
 		if not missing_vo.is_empty():
-			EventBus.vo_line_requested.emit("speaker.protagonist", missing_vo)
+			EventBus.vo_answer_requested.emit("speaker.protagonist", missing_vo)
 		return
 	if one_shot or hide_on_use:
 		_spent = true
@@ -83,15 +85,19 @@ func interact(player: Node3D) -> void:
 		AudioManager.play_at(sfx, global_position)
 	if not item_key.is_empty():
 		EventBus.item_taken.emit(item_key)
+	# Lo que se usa una vez cuenta la historia; lo que se puede volver a mirar, responde cada vez.
+	var voice := EventBus.vo_line_requested if one_shot or hide_on_use else EventBus.vo_answer_requested
 	for line in vo_lines:
-		EventBus.vo_line_requested.emit(speaker_key, line)
+		voice.emit(speaker_key, line)
 	if not reply_vo.is_empty():
-		EventBus.vo_line_requested.emit("speaker.protagonist", reply_vo)
+		voice.emit("speaker.protagonist", reply_vo)
 	if swing:
 		_swing()
 	_on_used(player)
 	used.emit(self)
 	GameState.set_flag(sets_flag)
+	if noisy:
+		get_tree().call_group("conductor", "notice", global_position)
 	_refresh()
 
 func _on_used(_player: Node3D) -> void:
@@ -99,9 +105,10 @@ func _on_used(_player: Node3D) -> void:
 
 func _refresh() -> void:
 	var shown := GameState.has_flag(appears_with) and (hidden_by.is_empty() or not GameState.has_flag(hidden_by))
-	visible = shown and not (_spent and hide_on_use)
+	var resting := GameState.off_duty(self)
+	visible = shown and not (_spent and hide_on_use) and not (resting and is_in_group("night"))
 	# Lo que no se puede usar tampoco tapa a lo que hay detrás.
-	collision_layer = 4 if visible and enabled and not _spent else 0
+	collision_layer = 4 if visible and enabled and not _spent and not resting else 0
 
 func _swing() -> void:
 	var visual := get_node_or_null("Visual") as Node3D

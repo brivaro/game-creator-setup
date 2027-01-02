@@ -86,6 +86,7 @@ func _cross(zone: StoryTrigger) -> void:
 	var offset := zone.basis.x * (width * 0.5 + 2.0)
 	_heard.clear()
 	_events.clear()
+	GameState.flags.erase(zone.unless_flag)
 	GameState.set_flag(zone.requires_flag)
 	for cycle in 2:
 		_player.teleport_to(middle - offset, 0)

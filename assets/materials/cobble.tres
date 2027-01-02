@@ -1,8 +1,9 @@
-[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/cobble_albedo.jpg" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/cobble_rough.jpg" id="2"]
 [ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/cobble_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/cobble_height.png" id="4"]
 
 [resource]
 resource_name = "cobble"
@@ -18,3 +19,9 @@ normal_scale = 1.3
 normal_texture = ExtResource("3")
 uv1_scale = Vector3(0.45455, 0.45455, 0.45455)
 texture_filter = 5
+heightmap_enabled = true
+heightmap_scale = 2.72727
+heightmap_deep_parallax = true
+heightmap_min_layers = 8
+heightmap_max_layers = 28
+heightmap_texture = ExtResource("4")

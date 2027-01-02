@@ -3,7 +3,7 @@ extends Node
 
 const PATH: String = "user://profile_v1.json"
 const PLACE_STAMPS: Array[String] = ["train", "station", "fields", "bridge", "chimes", "house", "shrine", "sea"]
-const ENDING_STAMPS: Array[String] = ["give", "board", "ask"]
+const ENDING_STAMPS: Array[String] = ["give", "board", "ask", "home"]
 
 var stamps: Array[String] = []
 var endings: Array[String] = []

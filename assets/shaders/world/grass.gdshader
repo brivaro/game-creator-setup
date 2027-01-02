@@ -9,6 +9,9 @@ uniform vec3 tip_color : source_color = vec3(0.55, 0.74, 0.24);
 uniform vec3 petal_color : source_color = vec3(0.86, 0.10, 0.09);
 uniform float fade_start = 26.0;
 uniform float fade_end = 46.0;
+// La mata lejana crece mientras la cercana encoge.
+uniform float appear_start = -2.0;
+uniform float appear_end = -1.0;
 uniform float wind = 1.0;
 
 varying float v_h;
@@ -17,7 +20,7 @@ varying float v_tone;
 void vertex() {
 	vec3 origin = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float d = distance(origin.xz, CAMERA_POSITION_WORLD.xz);
-	float keep = 1.0 - smoothstep(fade_start, fade_end, d);
+	float keep = (1.0 - smoothstep(fade_start, fade_end, d)) * smoothstep(appear_start, appear_end, d);
 	v_h = COLOR.r;
 	v_tone = fract(sin(dot(floor(origin.xz * 0.45), vec2(12.98, 78.23))) * 43758.5);
 	float gust = sin(origin.x * 0.16 + origin.z * 0.11 - TIME * 1.35) * 0.6 + 0.4 * sin(origin.x * 0.05 - origin.z * 0.07 - TIME * 0.6);

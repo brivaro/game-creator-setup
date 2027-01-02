@@ -1,17 +1,15 @@
 // Validador del mundo sin motor: node tools/world/check.mjs
-// 1) caras coplanares (parpadeo)  2) suelo, altura libre y paso a lo largo del recorrido  3) fugas laterales  4) terreno que asoma por encima de lo pisable
+// 1) suelo, altura libre y paso a lo largo del recorrido  2) fugas laterales  3) terreno que asoma por encima de lo pisable. El parpadeo lo mide flicker.mjs.
 import { humanHand } from './hands.mjs'; import { Kit } from './kit.mjs'; import { BVH, trisOf, Geo } from './lib.mjs'; import { grow } from "./vegetation.mjs"; import { regions, MIRRORS, FIELD_POSTS, scatter } from './regions.mjs'; import { buildTerrain, terrainCollider } from './terrain.mjs'; import * as L from './layout.mjs'; import { story } from './story.mjs'; import { T, RY, chain } from './lib.mjs';
+import { seatAll, settle } from './seat.mjs'; await seatAll(regions);
 let bad = 0; const fail = (t, a) => { if (a.length) { bad += a.length; console.log(`FALLO ${t}: ${a.length}`); for (const x of a.slice(0, 12)) console.log('   ', x); } else console.log(`ok    ${t}`); };
-// 1) Trama vertical de 0,25 m: dos superficies horizontales de distinto material a menos de 8 mm en la misma columna parpadean.
-{
-  const cell = new Map(), ter = new Map(), ST = 0.25, add = (reg, m, g) => { const p = g.p; for (let i = 0; i < g.i.length; i += 3) { const [a, b, c] = [g.i[i] * 3, g.i[i + 1] * 3, g.i[i + 2] * 3], ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2], vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 1e-6 || ny / l < 0.9) continue; const d = ux * vz - uz * vx; if (Math.abs(d) < 1e-9) continue;
-    for (let X = Math.ceil(Math.min(p[a], p[b], p[c]) / ST); X * ST <= Math.max(p[a], p[b], p[c]); X++) for (let Z = Math.ceil(Math.min(p[a + 2], p[b + 2], p[c + 2]) / ST); Z * ST <= Math.max(p[a + 2], p[b + 2], p[c + 2]); Z++) { const x = X * ST + 0.013, z = Z * ST + 0.017, s = ((x - p[a]) * vz - (z - p[a + 2]) * vx) / d, t = ((z - p[a + 2]) * ux - (x - p[a]) * uz) / d; if (s < 0.001 || t < 0.001 || s + t > 0.999) continue; const y = p[a + 1] + uy * s + vy * t, k = X * 200003 + Z, q = cell.get(k); const e = { y, m, reg }; if (q) q.push(e); else cell.set(k, [e]); } } };
-  for (const [n, k] of Object.entries(regions)) for (const [m, g] of k.groups) if (!/^leaf|^glass|^water/.test(m)) add(n, m, g); void ter;
-  const hits = new Map(); for (const [k, v] of cell) if (v.length > 1) for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (Math.abs(v[i].y - v[j].y) < 0.008 && !(v[i].m === v[j].m && v[i].reg === v[j].reg)) { const X = Math.round(k / 200003), id = [v[i].reg + ':' + v[i].m, v[j].reg + ':' + v[j].m].sort().join(' <-> '); const h = hits.get(id) || { n: 0, at: `${(X * ST).toFixed(1)}, ${v[i].y.toFixed(2)}, ${((k - X * 200003) * ST).toFixed(1)}` }; h.n++; hits.set(id, h); }
-  fail('caras coplanares (m² solapados)', [...hits].filter(([, h]) => h.n * ST * ST > 0.2).sort((a, b) => b[1].n - a[1].n).map(([id, h]) => `${(h.n * ST * ST).toFixed(1)} m²  ${id}  en ${h.at}`));
-}
+// Un vértice que no es un número hace que el motor calcule mal la caja de la malla, y el trozo entero puede desaparecer. Se leen los modelos ya generados.
+{ const { readdirSync, readFileSync, statSync } = await import('node:fs'), broken = [], A = 'assets/world', walk = (d) => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : f.endsWith('.glb') ? [`${d}/${f}`] : []));
+  for (const f of walk(A)) { const b = readFileSync(f), l = b.readUInt32LE(12), j = JSON.parse(b.toString('utf8', 20, 20 + l)), at = 28 + l, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }; let n = 0; for (const a of j.accessors) if (a.componentType === 5126) { const v = j.bufferViews[a.bufferView], o = at + (v.byteOffset || 0) + (a.byteOffset || 0), c = a.count * N[a.type]; for (let i = 0; i < c; i++) if ((b.readUInt32LE(o + i * 4) & 0x7f800000) === 0x7f800000) n++; } if (n) broken.push(`${f.slice(A.length + 1)}: ${n} (quién: node tools/world/who.mjs --nan)`); }
+  for (const [m, a] of Object.entries(scatter)) if (a.some((M) => M.some((v) => !Number.isFinite(v)))) broken.push(`vegetación ${m}`);
+  fail('todos los vértices son números', broken); }
 // No invadir el tablero de la pasarela con matas ni repetir una frase en los dos espejos.
-grow();
+grow(); settle(scatter, regions);
 const tufts = [...scatter.grass_a, ...scatter.grass_b].filter(m => Math.abs(m[12]+65.2) <= 5.2 && Math.abs(m[14]+79) <= 2.4);
 fail('pasarela libre de hierba', tufts.map(m => [m[12],m[14]]));
 const mirrors = story.arrozales.filter(o => o.id.startsWith('RoadMirror')).map(o => o.x.vo_lines.sarr[0]);

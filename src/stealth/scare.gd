@@ -14,6 +14,9 @@ extends Node3D
 ## Desplazamiento del brazo (reach) o puntos de la caída en coordenadas del mundo (roll).
 @export var travel: Vector3 = Vector3.ZERO
 @export var path: PackedVector3Array = PackedVector3Array()
+## Segundos entre dos puntos de path y radio de la pelota que rueda.
+@export var step_s: float = 0.0333
+@export var radius: float = 0.085
 
 var _visual: Node3D
 var _done: bool = false
@@ -79,21 +82,27 @@ func _shake(trauma: float) -> void:
 	if GameState.full_scares:
 		EventBus.camera_shake_requested.emit(trauma)
 
-## La pelota baja a botes por los puntos de path y se queda quieta en el último.
+## La pelota sigue su trayectoria ya calculada: gira lo que avanza, suena en cada bote y se queda quieta al final.
 func _roll() -> void:
 	_visual.visible = true
 	_visual.top_level = true
 	_visual.global_position = path[0]
+	var last := [0]
 	var tw := create_tween()
-	for i in range(1, path.size()):
-		var a := path[i - 1]
-		var b := path[i]
-		var hop := 0.34 * (1.0 - float(i) / float(path.size()))
-		tw.tween_method(func(t: float) -> void:
-			_visual.global_position = a.lerp(b, t) + Vector3.UP * hop * 4.0 * t * (1.0 - t)
-			_visual.rotate_x(0.11)
-		, 0.0, 1.0, 0.42)
-		tw.tween_callback(func() -> void: AudioManager.play_at(sfx, b, 24.0))
+	tw.tween_method(func(t: float) -> void:
+		var i := mini(int(t), path.size() - 2)
+		var pos := path[i].lerp(path[i + 1], t - float(i))
+		_visual.global_rotate(Vector3.BACK, (_visual.global_position.x - pos.x) / radius)
+		_visual.global_position = pos
+		while last[0] < i:
+			last[0] += 1
+			_bounce(last[0])
+	, 0.0, float(path.size() - 1), step_s * float(path.size() - 1))
+
+## Un bote es un punto en el que la pelota bajaba deprisa y sale hacia arriba.
+func _bounce(i: int) -> void:
+	if path[i].y - path[i - 1].y < -Tuning.BALL_BOUNCE_DROP and path[i + 1].y > path[i].y:
+		AudioManager.play_at(sfx, path[i], 24.0)
 
 ## Las luces cercanas se apagan de una en una, acercándose.
 func _lights_out() -> void:

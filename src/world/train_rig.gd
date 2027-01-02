@@ -35,6 +35,8 @@ var _joint_m: float = 0.0
 var _doors_open: bool = false
 var _loop: AudioStreamPlayer3D
 var _blackout: float = 0.0
+## Lo que sube la luz de dentro sobre la normal.
+var _glow: float = 1.0
 
 func setup(path: PackedVector3Array) -> void:
 	_curve.bake_interval = 1.0
@@ -129,6 +131,10 @@ func set_doors(open: bool) -> void:
 func set_blackout(amount: float) -> void:
 	_blackout = amount
 
+## Enciende el vagón por dentro hasta que la luz sale por las puertas.
+func warm_up(times: float, seconds: float) -> void:
+	create_tween().tween_property(self, "_glow", times, seconds).set_trans(Tween.TRANS_SINE)
+
 ## Mantiene al jugador en el pasillo; con las puertas abiertas le deja salir por ellas.
 func clamp_inside(wanted: Vector3, before: Vector3) -> Vector3:
 	var out := wanted
@@ -173,7 +179,7 @@ func _physics_process(delta: float) -> void:
 		_straps[i].rotation = Vector3(-0.10 * clampf(target - speed, -1.0, 1.0) + cos(_time * 1.7 + float(i) * 0.4) * 0.03 * ratio, 0.0, sin(_time * 2.3 + float(i) * 0.37) * (0.02 + 0.12 * ratio))
 	for i in _lights.size():
 		var flick := 1.0 if _blackout <= 0.0 else (1.0 - _blackout) * (0.4 + 0.6 * float(sin(_time * 31.0 + float(i) * 2.0) > -0.3))
-		_lights[i].light_energy = LAMP_ENERGY * flick
+		_lights[i].light_energy = LAMP_ENERGY * flick * _glow
 	_loop.pitch_scale = lerpf(0.55, 1.05, ratio)
 	_loop.volume_db = lerpf(-34.0, -7.0, sqrt(ratio))
 

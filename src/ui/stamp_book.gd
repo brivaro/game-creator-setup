@@ -1,11 +1,11 @@
 class_name StampBook
 extends Control
-## Cuaderno de sellos del menú: ocho lugares y tres finales. Lo que falta se insinúa con un hueco a lápiz.
+## Cuaderno de sellos del menú: ocho lugares y cuatro finales. Lo que falta se insinúa con un hueco a lápiz.
 
 const TEX: String = "res://assets/world/stamps/%s.png"
 const SHEET := Vector2(560.0, 640.0)
 const SMALL: float = 118.0
-const LARGE: float = 158.0
+const LARGE: float = 126.0
 
 var _sheet: Control
 var _title: Label
@@ -48,7 +48,7 @@ func _ready() -> void:
 	for i in Profile.ENDING_STAMPS.size():
 		var id := Profile.ENDING_STAMPS[i]
 		var seen := Profile.endings.has(id)
-		_slot("end_" + id, "ui.finale.title_" + id if seen else "stamp.unseen", Vector2(32.0 + float(i) * 170.0, 408.0), LARGE, seen, [-0.09, 0.05, -0.04][i])
+		_slot("end_" + id, "ui.finale.title_" + id if seen else "stamp.unseen", Vector2(28.0 + float(i) * 127.0, 420.0), LARGE, seen, [-0.09, 0.05, -0.04, 0.08][i])
 	EventBus.settings_changed.connect(refresh)
 	refresh()
 

@@ -54,7 +54,7 @@ En este repositorio, el generador está en `tools/world/` y se usa así: [pipeli
 
 ## Antes de darlo por hecho
 
-- `check.mjs`, `reach.mjs` y scripts sin avisos.
+- `prove.mjs` dice «todo demostrado». Una hoja de fotos pequeñas no basta para dar algo por cerrado.
 - Recorrido entero mirando a los lados y hacia atrás, no solo al frente.
 - Una vuelta despacio de 360° en cada zona sin parpadeos.
 - Captura en gris: la salida, la pista y el peligro se distinguen sin color.

@@ -4,6 +4,8 @@ extends Area3D
 
 @export var vo_lines: PackedStringArray = PackedStringArray()
 @export var requires_flag: String = ""
+## Con esta bandera la zona ya no tiene sentido y calla para siempre.
+@export var unless_flag: String = ""
 @export var sets_flag: String = ""
 @export var event: String = ""
 ## Sonido al activarse, tantos metros a la espalda del jugador.
@@ -29,7 +31,10 @@ func _ready() -> void:
 	body_exited.connect(func(_body: Node3D) -> void: set_physics_process(false))
 
 func _physics_process(_delta: float) -> void:
-	if GameState.blocks_player() or not GameState.has_flag(requires_flag):
+	if GameState.blocks_player() or GameState.off_duty(self) or not GameState.has_flag(requires_flag):
+		return
+	if not unless_flag.is_empty() and GameState.has_flag(unless_flag):
+		set_physics_process(false)
 		return
 	if needs_look_at != Vector3.ZERO and not _player.is_looking_at(needs_look_at, LOOK_DOT):
 		return

@@ -9,8 +9,16 @@ El visor de `tools/world/preview/` carga el mundo generado en Chrome sin ventana
 | Pregunta | Herramienta | Tiempo en el Mac de desarrollo |
 |---|---|---|
 | ¿Cómo queda esto? | Un guion en `build/` con `stage.mjs` | 3 a 10 s, más 10 s si hay que generar |
-| ¿Hay parpadeos, huecos, muros en el camino? | `node tools/world/check.mjs` | 2 s |
+| ¿Está todo bien? Una sola orden, con una foto de cada aviso | `node tools/world/prove.mjs --photos` | 2 min |
+| ¿Hay algo a medias: postes colgando, ventanas cortadas, caras que faltan? | `node tools/world/carpentry.mjs` | 20 s |
+| ¿Parpadea algo? | `node tools/world/flicker.mjs [zona]` | 2 a 60 s |
+| ¿Falta suelo, hay muros en el camino? | `node tools/world/check.mjs` | 8 s |
+| ¿Qué línea de código crea esto? | `node tools/world/who.mjs x y z` | 2 s |
 | ¿Se entra, se alcanza, flota algo? | `node tools/world/reach.mjs` | 2 s |
+| ¿Se cae alguien, se sale del mapa o se queda encerrado? | `node tools/world/flood.mjs` | 5 s |
+| ¿Hay esquinas, postes, cables o matas en el aire? | `node tools/world/support.mjs [zona]` | 1 a 15 s |
+| ¿Funciona la partida entera? | `node tools/gdsim/campaign.mjs <extension_api.json>` | 20 s |
+| ¿Cómo es esta pieza suelta? | `studio()` en `preview/studio.mjs` | 3 s |
 | ¿Dónde está vacío el recorrido? | `node tools/world/preview/walk.mjs 40` | 2 s |
 | ¿Cuándo empieza el peligro? | `node tools/world/timeline.mjs` | 1 s |
 | ¿Compilan los scripts y cuadran las escenas? | `python3 tools/gdcheck.py <extension_api.json>` | 2 s |
@@ -29,7 +37,7 @@ El visor de `tools/world/preview/` carga el mundo generado en Chrome sin ventana
 5. **Comprueba** todo a la vez, después de generar sin `--fast` (la oclusión solo se hornea ahí):
 
 ```bash
-node tools/world/build.mjs && (node tools/world/check.mjs & node tools/world/reach.mjs & node tools/world/check_audio.mjs & python3 tools/check_strings.py & python3 tools/gdcheck.py <extension_api.json> & wait)
+node tools/world/build.mjs && node tools/world/prove.mjs --photos
 ```
 
 6. **Rehaz las imágenes** del proyecto si ha cambiado algo visible: `node tools/world/preview/gallery.mjs`.

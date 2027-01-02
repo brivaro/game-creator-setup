@@ -21,10 +21,7 @@ var _hint: Label
 var _hint_left: float = 0.0
 var _subs: PanelContainer
 var _sub_label: RichTextLabel
-var _queue: Array[Dictionary] = []
-var _speaking: String = ""
-var _recent_lines: Dictionary = {}
-var _sub_left: float = 0.0
+var _queue := VoiceQueue.new()
 var _card: Control
 var _card_num: Label
 var _card_title: Label
@@ -38,6 +35,9 @@ var _inspection: Control
 var _objects_pending: bool = false
 var _finale: Control
 var _last_action: String = ""
+## Aviso en pantalla y su acción, para volver a escribirlo si cambia la tecla.
+var _hint_args: Array[String] = ["", ""]
+var _shown_pad: bool = false
 var _tools: Label
 var _paper: Panel
 var _stamp_label: Label
@@ -95,19 +95,19 @@ func _ready() -> void:
 	)
 
 	EventBus.prompt_changed.connect(_on_prompt)
+	EventBus.settings_changed.connect(_on_settings)
 	EventBus.hint_requested.connect(_on_hint)
-	EventBus.vo_line_requested.connect(_queue_voice)
+	EventBus.vo_line_requested.connect(func(speaker: String, key: String) -> void: _queue.tell(speaker, key, _ears()))
+	EventBus.vo_answer_requested.connect(func(speaker: String, key: String) -> void: _queue.answer(speaker, key, _ears()))
 	EventBus.vo_flush_requested.connect(func() -> void:
-		_queue.clear()
+		_queue.flush()
 		if _hint_fade:
 			_hint_fade.kill()
 		if _sub_fade:
 			_sub_fade.kill()
 		_hint_left = 0.0
 		_hint.modulate.a = 0.0
-		_speaking = ""
 		_subs.modulate.a = 0.0
-		_sub_left = 0.0
 	)
 	EventBus.chapter_changed.connect(_on_chapter)
 	EventBus.item_taken.connect(func(key: String) -> void: _show_toast(Localization.tr_key(key)))
@@ -152,11 +152,23 @@ func _ready() -> void:
 	)
 
 func _input(event: InputEvent) -> void:
-	var before := InputGlyph.using_pad
 	InputGlyph.note_event(event)
 	_stamp_input(event)
-	if before != InputGlyph.using_pad:
-		_on_prompt(_last_action)
+	if _shown_pad != InputGlyph.using_pad:
+		_write_glyphs()
+
+## Idioma, teclas, mando o subtítulos: lo que está en pantalla se vuelve a escribir.
+func _on_settings() -> void:
+	_write_glyphs()
+	_style_subtitles()
+
+func _write_glyphs() -> void:
+	_shown_pad = InputGlyph.using_pad
+	if not _last_action.is_empty():
+		_prompt.text = Localization.tr_key("ui.prompt.interact", {"key": InputGlyph.for_action("interact"), "action": Localization.tr_key(_last_action)})
+	_prompt.modulate = Color(1.0, 0.95, 0.30) if GameState.high_contrast_hints else Color.WHITE
+	if _hint_left > 0.0:
+		_write_hint()
 
 func _process(delta: float) -> void:
 	if not _stamp_id.is_empty() and not _pressed:
@@ -172,9 +184,9 @@ func _process(delta: float) -> void:
 	_subs.visible = not obscured
 	_tick_subtitles(delta)
 	if _objects_pending and not obscured and not _scope.visible and GameState.in_gameplay:
-		if _queue.is_empty() and _sub_left <= 0.0 and _hint_left <= 0.0 and _card.modulate.a <= 0.0:
+		if _queue.is_empty() and not _queue.is_speaking() and _hint_left <= 0.0 and _card.modulate.a <= 0.0:
 			_objects_pending = false
-			_on_hint("ui.hint.objects", "pause", Tuning.OBJECTS_HINT_SEC)
+			_on_hint("ui.hint.objects", "objects", Tuning.OBJECTS_HINT_SEC)
 			GameState.set_flag("objects_hint")
 	if not obscured and _hint_left > 0.0:
 		_hint_left -= delta
@@ -209,9 +221,13 @@ func _on_prompt(action_key: String) -> void:
 	create_tween().tween_property(_dot, "scale", Vector2.ONE * (2.0 if active else 1.0), 0.12)
 
 func _on_hint(text_key: String, action: String, seconds: float) -> void:
-	_hint.text = Localization.tr_key(text_key, {"key": InputGlyph.for_action(action) if not action.is_empty() else ""})
+	_hint_args = [text_key, action]
+	_write_hint()
 	_hint_left = seconds
 	_fade(_hint, 1.0, 0.4)
+
+func _write_hint() -> void:
+	_hint.text = Localization.tr_key(_hint_args[0], {"key": InputGlyph.for_action(_hint_args[1]) if not _hint_args[1].is_empty() else ""})
 
 func _show_toast(text: String) -> void:
 	_toast.text = text
@@ -233,36 +249,35 @@ func _build_subtitles() -> void:
 	_sub_label.fit_content = true
 	_sub_label.scroll_active = false
 	_sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sub_label.add_theme_font_size_override("normal_font_size", 22)
+	_sub_label.add_theme_color_override("font_outline_color", Color(0.01, 0.02, 0.04, 1.0))
 	_subs.add_child(_sub_label)
 	_subs.modulate.a = 0.0
+	_style_subtitles()
 
-func _queue_voice(speaker: String, key: String) -> void:
-	if key.is_empty() or (_sub_left > 0.0 and key == _speaking):
-		return
-	if Time.get_ticks_msec() < int(_recent_lines.get(key, 0)):
-		return
-	for pending in _queue:
-		if pending["key"] == key:
-			return
-	_queue.append({"speaker": speaker, "key": key})
+## Tamaño y fondo elegidos. Sin fondo, las letras llevan contorno.
+func _style_subtitles() -> void:
+	var size_px: int = Tuning.SUBTITLE_PX[GameState.subtitle_size]
+	_sub_label.add_theme_font_size_override("normal_font_size", size_px)
+	_sub_label.add_theme_font_size_override("bold_font_size", size_px)
+	_sub_label.add_theme_constant_override("outline_size", 6 if GameState.subtitle_bg == 0 else 0)
+	_subs.add_theme_stylebox_override("panel", UIThemeFactory.subtitle_box(GameState.subtitle_bg))
+
+func _ears() -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	return camera.global_position if camera else Vector3.ZERO
 
 func _tick_subtitles(delta: float) -> void:
 	if GameState.is_paused or GameState.note_open or GameState.diary_open:
 		return
-	if _sub_left > 0.0:
-		_sub_left -= delta
-		if _sub_left <= 0.0 and _queue.is_empty():
+	var was_speaking := _queue.is_speaking()
+	var line := _queue.tick(delta, _ears())
+	if line.is_empty():
+		if was_speaking and not _queue.is_speaking():
 			_fade(_subs, 0.0, 0.3)
 		return
-	if _queue.is_empty():
-		return
-	var line: Dictionary = _queue.pop_front()
-	_speaking = str(line["key"])
-	_recent_lines[_speaking] = Time.get_ticks_msec() + int(Tuning.VO_REPEAT_SEC * 1000)
-	var key := Localization.variant_of(_speaking)
+	var key := Localization.variant_of(str(line["key"]))
 	var text := Localization.tr_key(key)
-	_sub_left = AudioManager.play_voice(key, Localization.reading_seconds(text))
+	_queue.speak_for(AudioManager.play_voice(key, Localization.reading_seconds(text)))
 	if not GameState.subtitles_enabled:
 		return
 	var speaker := str(line["speaker"])
@@ -404,9 +419,13 @@ func show_finale(kind: String) -> void:
 	title.text = Localization.tr_key("ui.finale.title_" + kind)
 	var body := _label(19, HORIZONTAL_ALIGNMENT_CENTER, column)
 	body.text = Localization.tr_key("journal.p9." + kind) + "\n\n" + Localization.tr_key("ui.finale.body", {"cur": GameState.memories.size(), "total": GameState.MEMORY_TOTAL})
-	if kind != "ask":
+	if kind != "home":
+		body.text += "\n" + Localization.tr_key("ui.finale.lost", {"cur": GameState.lost_returned(), "total": GameState.LOST.size()})
 		body.text += "\n" + Localization.tr_key("ui.finale.hint")
 	body.text += "\n" + Localization.tr_key("ui.finale.changes")
+	var tally := _label(17, HORIZONTAL_ALIGNMENT_CENTER, column)
+	tally.modulate.a = 0.8
+	tally.text = Localization.tr_key("ui.finale.tally", {"time": "%d:%02d" % [floori(GameState.run_seconds / 3600.0), floori(fmod(GameState.run_seconds, 3600.0) / 60.0)], "n": GameState.run_catches})
 	var seal := TextureRect.new()
 	seal.texture = load(StampBook.TEX % ("end_" + kind)) as Texture2D
 	seal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

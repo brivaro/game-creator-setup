@@ -25,6 +25,8 @@ La carpeta `06_qa/` contiene capturas de incidencias del juego. Consultar el [ro
 
 ## 2. Vídeos (`game/videos/`)
 
+Para añadir uno: se deja en `game/videos/` con el número siguiente y se añade su fila, diciendo el minuto que interesa y para qué zona. Lo que se saque de él se apunta en el [roadmap](../06_ROADMAP_FASES_Y_QA.md), bloque 6.
+
 | Vídeo | Qué aporta |
 |---|---|
 | 1 | Tren azul de un vagón, arrozales, muro de hiedra, camino del cabo, casa de paja, tren al anochecer |

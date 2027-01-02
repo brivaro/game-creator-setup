@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/world/regions/santuario.glb" id="1"]
 [ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
@@ -11,14 +11,16 @@
 [ext_resource type="PackedScene" path="res://assets/world/props/gate_wide.glb" id="9"]
 [ext_resource type="Script" path="res://src/interact/sketch_spot.gd" id="10"]
 [ext_resource type="PackedScene" path="res://assets/world/props/jizo_child.glb" id="11"]
-[ext_resource type="Script" path="res://src/world/spinner.gd" id="12"]
-[ext_resource type="PackedScene" path="res://assets/world/props/pinwheel_a.glb" id="13"]
-[ext_resource type="PackedScene" path="res://assets/world/props/pinwheel_b.glb" id="14"]
-[ext_resource type="Script" path="res://src/world/announcement.gd" id="15"]
-[ext_resource type="Script" path="res://src/interact/stamp_stand.gd" id="16"]
-[ext_resource type="PackedScene" path="res://assets/world/props/stamp_stand.glb" id="17"]
-[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="18"]
-[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="19"]
+[ext_resource type="Script" path="res://src/world/sound_spot.gd" id="12"]
+[ext_resource type="Script" path="res://src/stealth/scare.gd" id="13"]
+[ext_resource type="Script" path="res://src/world/spinner.gd" id="14"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pinwheel_a.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pinwheel_b.glb" id="16"]
+[ext_resource type="Script" path="res://src/world/announcement.gd" id="17"]
+[ext_resource type="Script" path="res://src/interact/stamp_stand.gd" id="18"]
+[ext_resource type="PackedScene" path="res://assets/world/props/stamp_stand.glb" id="19"]
+[ext_resource type="Script" path="res://src/interact/pebble_pile.gd" id="20"]
+[ext_resource type="PackedScene" path="res://assets/world/props/pebble_pile.glb" id="21"]
 
 [sub_resource type="BoxShape3D" id="Box_1"]
 size = Vector3(6.0, 3.0, 4.0)
@@ -45,21 +47,30 @@ size = Vector3(10.0, 3.0, 9.0)
 size = Vector3(1.2, 1.6, 1.2)
 
 [sub_resource type="BoxShape3D" id="Box_9"]
-size = Vector3(5.0, 3.0, 5.0)
+size = Vector3(0.9, 0.9, 0.8)
 
 [sub_resource type="BoxShape3D" id="Box_10"]
-size = Vector3(9.0, 3.4, 9.0)
+size = Vector3(2.2, 1.0, 0.8)
 
 [sub_resource type="BoxShape3D" id="Box_11"]
-size = Vector3(6.0, 3.0, 6.0)
+size = Vector3(0.4, 0.45, 0.4)
 
 [sub_resource type="BoxShape3D" id="Box_12"]
-size = Vector3(0.8, 1.1, 0.6)
+size = Vector3(5.0, 3.0, 5.0)
 
 [sub_resource type="BoxShape3D" id="Box_13"]
-size = Vector3(0.62, 0.8, 0.42)
+size = Vector3(9.0, 3.4, 9.0)
 
 [sub_resource type="BoxShape3D" id="Box_14"]
+size = Vector3(6.0, 3.0, 6.0)
+
+[sub_resource type="BoxShape3D" id="Box_15"]
+size = Vector3(0.8, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="Box_16"]
+size = Vector3(0.62, 0.8, 0.42)
+
+[sub_resource type="BoxShape3D" id="Box_17"]
 size = Vector3(0.7, 0.5, 0.7)
 
 [node name="Santuario" type="Node3D"]
@@ -135,6 +146,86 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 598.9, 41.4
 light_color = Color(1.0, 0.72, 0.4, 1.0)
 light_energy = 2.0
 omni_range = 8.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light8" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 591.9, 43.15, -336.0)
+light_color = Color(1.0, 0.7, 0.4, 1.0)
+light_energy = 1.1
+omni_range = 6.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light9" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 587.1, 43.15, -336.0)
+light_color = Color(1.0, 0.7, 0.4, 1.0)
+light_energy = 1.1
+omni_range = 6.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light10" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 603.4, 40.88, -333.9)
+light_color = Color(1.0, 0.62, 0.32, 1.0)
+light_energy = 0.9
+omni_range = 4.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light11" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 598.2, 42.22, -356.7)
+light_color = Color(1.0, 0.7, 0.4, 1.0)
+light_energy = 1.2
+omni_range = 7.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light12" type="OmniLight3D" parent="Lights" groups=["practical_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 595.4, 42.22, -348.4)
+light_color = Color(1.0, 0.7, 0.4, 1.0)
+light_energy = 1.2
+omni_range = 7.0
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light13" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 624.92242, 40.53875, -341.72719)
+light_color = Color(1.0, 0.68, 0.36, 1.0)
+light_energy = 0.9
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light14" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 632.54096, 37.16568, -326.07741)
+light_color = Color(1.0, 0.68, 0.36, 1.0)
+light_energy = 0.9
+omni_range = 5.5
+omni_attenuation = 1.3
+distance_fade_enabled = true
+distance_fade_begin = 46.0
+distance_fade_length = 18.0
+
+[node name="Light15" type="OmniLight3D" parent="Lights" groups=["always_lights"]]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 640.965, 32.89382, -309.29452)
+light_color = Color(1.0, 0.68, 0.36, 1.0)
+light_energy = 0.9
+omni_range = 5.5
 omni_attenuation = 1.3
 distance_fade_enabled = true
 distance_fade_begin = 46.0
@@ -262,164 +353,227 @@ shape = SubResource("Box_8")
 [node name="Visual" parent="Memory6/Target" instance=ExtResource("11")]
 
 
+[node name="Omikuji" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 592.25, 41.8, -334.65)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch7.omikuji")
+sfx = "paper"
+
+[node name="Shape" type="CollisionShape3D" parent="Omikuji"]
+shape = SubResource("Box_9")
+
+[node name="EmaWall" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 596.75, 41.33, -337.4)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch7.ema")
+
+[node name="Shape" type="CollisionShape3D" parent="EmaWall"]
+shape = SubResource("Box_10")
+
+[node name="TodayTicket" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 646.44643, 17.5676, -254.61521)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.ch7.ticket_today")
+sfx = "paper"
+
+[node name="Shape" type="CollisionShape3D" parent="TodayTicket"]
+shape = SubResource("Box_11")
+
+[node name="TicketsRustle1" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 640.36302, 33.02345, -304.77566)
+script = ExtResource("12")
+sound = "loop_paper"
+reach_m = 13
+volume_db = -8
+
+[node name="TicketsRustle2" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 640.38756, 25.3311, -276.0933)
+script = ExtResource("12")
+sound = "loop_paper"
+reach_m = 17
+volume_db = -5
+
+[node name="TicketsRustle3" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 646.304, 18.072, -255.39199)
+script = ExtResource("12")
+sound = "loop_paper"
+reach_m = 20
+volume_db = -2
+
+[node name="PaperGust" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 644.18401, 19.06199, -259.63198)
+script = ExtResource("13")
+kind = "sound"
+trigger_m = 3
+sfx = "paper"
+
 [node name="Pinwheel1" type="Node3D" parent="."]
 transform = Transform3D(0.30086, 0.0, -0.95367, 0.0, 1.0, 0.0, 0.95367, 0.0, 0.30086, 639.22833, 34.68448, -316.73936)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.55
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel1" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel1" instance=ExtResource("15")]
 
 
 [node name="Pinwheel2" type="Node3D" parent="."]
 transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 640.2855, 33.91433, -313.44443)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.69
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel2" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel2" instance=ExtResource("16")]
 
 
 [node name="Pinwheel3" type="Node3D" parent="."]
 transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 640.69228, 33.05545, -310.15307)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.83
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel3" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel3" instance=ExtResource("15")]
 
 
 [node name="Pinwheel4" type="Node3D" parent="."]
 transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 641.64705, 32.30816, -306.97707)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.97
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel4" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel4" instance=ExtResource("16")]
 
 
 [node name="Pinwheel5" type="Node3D" parent="."]
 transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 642.05383, 31.45633, -303.68571)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.55
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel5" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel5" instance=ExtResource("15")]
 
 
 [node name="Pinwheel6" type="Node3D" parent="."]
 transform = Transform3D(0.20601, 0.0, -0.97855, 0.0, 1.0, 0.0, 0.97855, 0.0, 0.20601, 643.0086, 30.74257, -300.50971)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.69
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel6" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel6" instance=ExtResource("16")]
 
 
 [node name="Pinwheel7" type="Node3D" parent="."]
 transform = Transform3D(-0.048, 0.0, -0.99885, 0.0, 1.0, 0.0, 0.99885, 0.0, -0.048, 643.37582, 29.84614, -296.84963)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.83
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel7" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel7" instance=ExtResource("15")]
 
 
 [node name="Pinwheel8" type="Node3D" parent="."]
 transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 643.32788, 29.02904, -293.46625)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.97
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel8" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel8" instance=ExtResource("16")]
 
 
 [node name="Pinwheel9" type="Node3D" parent="."]
 transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 642.68666, 28.16336, -290.23074)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.55
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel9" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel9" instance=ExtResource("15")]
 
 
 [node name="Pinwheel10" type="Node3D" parent="."]
 transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 642.60201, 27.42703, -286.93339)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.69
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel10" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel10" instance=ExtResource("16")]
 
 
 [node name="Pinwheel11" type="Node3D" parent="."]
 transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 641.96079, 26.53613, -283.69789)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.83
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel11" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel11" instance=ExtResource("15")]
 
 
 [node name="Pinwheel12" type="Node3D" parent="."]
 transform = Transform3D(-0.11043, 0.0, -0.99388, 0.0, 1.0, 0.0, 0.99388, 0.0, -0.11043, 641.87614, 25.6357, -280.40054)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.97
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel12" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel12" instance=ExtResource("16")]
 
 
 [node name="Pinwheel13" type="Node3D" parent="."]
 transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 641.63715, 24.71965, -277.54129)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.55
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel13" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel13" instance=ExtResource("15")]
 
 
 [node name="Pinwheel14" type="Node3D" parent="."]
 transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 642.34136, 23.73171, -274.37828)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.69
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel14" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel14" instance=ExtResource("16")]
 
 
 [node name="Pinwheel15" type="Node3D" parent="."]
 transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 642.49049, 22.61431, -271.14125)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.83
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel15" instance=ExtResource("13")]
+[node name="Visual" parent="Pinwheel15" instance=ExtResource("15")]
 
 
 [node name="Pinwheel16" type="Node3D" parent="."]
 transform = Transform3D(0.13216, 0.0, -0.99123, 0.0, 1.0, 0.0, 0.99123, 0.0, 0.13216, 643.1947, 21.46856, -267.97823)
-script = ExtResource("12")
+script = ExtResource("14")
 axis = Vector3(0.0, 0.0, 1.0)
 turns_per_sec = 0.97
 shy_m = 5.5
 
-[node name="Visual" parent="Pinwheel16" instance=ExtResource("14")]
+[node name="Visual" parent="Pinwheel16" instance=ExtResource("16")]
 
 
 [node name="TicketsSeen" type="Area3D" parent="."]
@@ -430,7 +584,7 @@ collision_mask = 2
 vo_lines = PackedStringArray("vo.ch7.tickets_1", "vo.ch7.tickets_2")
 
 [node name="Shape" type="CollisionShape3D" parent="TicketsSeen"]
-shape = SubResource("Box_9")
+shape = SubResource("Box_12")
 
 [node name="PinwheelsStop" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 641.10308, 28.34739, -288.92772)
@@ -440,18 +594,18 @@ collision_mask = 2
 vo_lines = PackedStringArray("vo.ch7.pinwheels")
 
 [node name="Shape" type="CollisionShape3D" parent="PinwheelsStop"]
-shape = SubResource("Box_9")
+shape = SubResource("Box_12")
 
 [node name="Announcement6" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 633.86293, 37.78224, -326.82003)
-script = ExtResource("15")
+script = ExtResource("17")
 collision_layer = 0
 collision_mask = 2
 vo_lines = PackedStringArray("vo.ch7.pa")
 horn_at = Vector3(632.73783, 41.22355, -322.20248)
 
 [node name="Shape" type="CollisionShape3D" parent="Announcement6"]
-shape = SubResource("Box_10")
+shape = SubResource("Box_13")
 
 [node name="BikeEcho" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 641.98123, 30.45496, -296.83108)
@@ -464,11 +618,11 @@ sfx = "bike_bell"
 sfx_behind_m = 9
 
 [node name="Shape" type="CollisionShape3D" parent="BikeEcho"]
-shape = SubResource("Box_11")
+shape = SubResource("Box_14")
 
 [node name="Stamp_shrine" type="Area3D" parent="."]
 transform = Transform3D(0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0, 581.6, 39.98, -346.6)
-script = ExtResource("16")
+script = ExtResource("18")
 collision_layer = 4
 collision_mask = 0
 stamp_id = "shrine"
@@ -476,9 +630,9 @@ action_key = "ui.action.stamp"
 
 [node name="Shape" type="CollisionShape3D" parent="Stamp_shrine"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.85, 0.0)
-shape = SubResource("Box_12")
+shape = SubResource("Box_15")
 
-[node name="Visual" parent="Stamp_shrine" instance=ExtResource("17")]
+[node name="Visual" parent="Stamp_shrine" instance=ExtResource("19")]
 
 
 [node name="Body" type="AnimatableBody3D" parent="Stamp_shrine"]
@@ -488,18 +642,18 @@ collision_mask = 0
 sync_to_physics = false
 
 [node name="Shape" type="CollisionShape3D" parent="Stamp_shrine/Body"]
-shape = SubResource("Box_13")
+shape = SubResource("Box_16")
 
 [node name="Pebbles3" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 643.28958, 17.88199, -259.18477)
-script = ExtResource("18")
+script = ExtResource("20")
 collision_layer = 4
 collision_mask = 0
 action_key = "ui.action.pebbles"
 
 [node name="Shape" type="CollisionShape3D" parent="Pebbles3"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.2, 0.0)
-shape = SubResource("Box_14")
+shape = SubResource("Box_17")
 
-[node name="Visual" parent="Pebbles3" instance=ExtResource("19")]
+[node name="Visual" parent="Pebbles3" instance=ExtResource("21")]
 

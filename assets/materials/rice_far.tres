@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/world/grass.gdshader" id="1"]
+
+[resource]
+resource_name = "rice_far"
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/base_color = Color(0.2, 0.42, 0.08, 1.0)
+shader_parameter/tip_color = Color(0.64, 0.84, 0.24, 1.0)
+shader_parameter/fade_start = 58.0
+shader_parameter/fade_end = 92.0
+shader_parameter/appear_start = 16.0
+shader_parameter/appear_end = 24.0

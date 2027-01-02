@@ -1,0 +1,3 @@
+// Qué piezas hay cerca de un punto: node tools/world/what.mjs zona x y z radio [material]
+import { regions } from './regions.mjs'; import { pieces, seat } from './seat.mjs'; const [z, x, y, w, r, m] = process.argv.slice(2), p = [+x, +y, +w]; if (!process.argv.includes('--raw')) seat(z, regions);
+for (const c of pieces(regions[z])) { const d = [0, 1, 2].map((i) => Math.max(c.b[i] - p[i], 0, p[i] - c.b[i + 3])); if (Math.hypot(...d) < +r && (!m || m.startsWith('-') || c.mat.startsWith(m))) console.log(c.mat.padEnd(14), c.b.slice(0, 3).map((v) => v.toFixed(2)).join(', '), '→', c.b.slice(3).map((v) => v.toFixed(2)).join(', '), c.t.length, 'tri'); }

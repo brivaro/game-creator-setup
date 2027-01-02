@@ -11,6 +11,20 @@ const FALL_Y: float = -4.0
 const SEA_STOP_X: float = 795.9
 const MIO_PLATFORM := Vector3(804.8, 2.35, -214.1)
 const MIO_WINDOW := Vector3(800.4, 2.35, -214.2)
+## Asiento de cada viajero en el vagón, en el orden de GameState.LOST. El del jugador queda libre en los dos bancos.
+const RIDER_SEATS: Array[Vector3] = [Vector3(0.94, 0.0, 0.05), Vector3(-0.94, 0.0, -1.0), Vector3(0.94, 0.0, -0.95), Vector3(0.94, 0.0, -1.85), Vector3(-0.94, 0.0, -2.1)]
+## Por dónde se aleja cada uno al bajar: de su puerta al amanecer, sin pasar por donde está él.
+const WALK_OFF: Array[Array] = [
+	[Vector3(799.8, 2.35, -215.9), Vector3(800.4, 2.35, -214.6), Vector3(812.0, 2.35, -213.2)],
+	[Vector3(792.0, 2.35, -215.9), Vector3(793.2, 2.35, -215.5), Vector3(811.5, 2.35, -215.0)],
+	[Vector3(799.8, 2.35, -215.9), Vector3(800.2, 2.35, -213.6), Vector3(811.8, 2.35, -212.2)],
+	[Vector3(792.0, 2.35, -215.9), Vector3(793.4, 2.35, -215.2), Vector3(811.0, 2.35, -214.1)],
+	[Vector3(799.8, 2.35, -215.9), Vector3(800.8, 2.35, -215.2), Vector3(812.2, 2.35, -214.5)],
+]
+const WALK_OFF_GAP: Array[float] = [1.8, 1.2, 2.2, 1.6, 0.0]
+## El vagón de la mañana: desde dónde arranca y dónde va Mio.
+const MORNING_FROM_M: float = 30.0
+const MORNING_MIO := Vector3(0.94, 0.0, 0.95)
 
 @onready var world: Node3D = $World
 @onready var player: PlayerController = $Player
@@ -36,6 +50,8 @@ var _final_figure: ConductorFigure
 var _catch_scene: CatchScene
 var _weather: Weather
 var _jumping: bool = false
+var _objects: ObjectsPanel
+var _night: NightFall
 
 func _enter_tree() -> void:
 	# Los puzles y las pistas deben leer la misma semilla desde el primer instante.
@@ -47,16 +63,26 @@ func _ready() -> void:
 	GameState.in_gameplay = false
 	GameState.reset_transient()
 	WorldMaterials.apply(world)
+	# Los límites invisibles paran el cuerpo, pero no la mano, la vista ni las piedras.
+	for body in world.find_children("col_limite*", "StaticBody3D", true, false):
+		(body as StaticBody3D).collision_layer = Tuning.LIMIT_LAYER
 	add_child(_crossing)
 	_crossing.setup($World/Arrozales/BarWest, $World/Arrozales/BarEast)
 	data = WorldData.new()
 	tod.setup(data)
+	_apply_graphics()
+	EventBus.settings_changed.connect(_apply_graphics)
+	add_child(FpsCounter.new())
 	_weather = Weather.new()
 	add_child(_weather)
-	_weather.setup(tod)
+	_weather.setup(tod, data)
+	_night = get_tree().get_first_node_in_group("night_fall") as NightFall
+	_night.setup(player, tod)
 	_track = WorldData.to_path(data.raw["track"])
 	train = _new_train(_track, "Train")
 	_furnish_train()
+	if OS.is_debug_build():
+		add_child(DebugTools.new(self))
 
 	EventBus.debug_waypoint_requested.connect(_debug_jump)
 	EventBus.player_caught.connect(_on_caught)
@@ -69,6 +95,7 @@ func _ready() -> void:
 	menu.new_game.connect(_begin_new_game)
 	menu.resume_game.connect(_begin_saved_game)
 
+	AudioManager.reset_run()
 	AudioManager.set_progress(-0.5)
 	if SceneFlow.boot_mode == "continue":
 		SceneFlow.boot_mode = "menu"
@@ -76,6 +103,15 @@ func _ready() -> void:
 	else:
 		_enter_menu()
 	SceneFlow.fade_in(1.6)
+
+func _apply_graphics() -> void:
+	Graphics.apply(get_viewport(), tod.sun, tod.moon, tod.world_env.environment)
+	Graphics.apply_detail(world)
+	get_tree().call_group("scatter", "apply_quality")
+	Tuning.camera_fov_base = float(GameState.graphics.get("fov", 70.0))
+	# En pausa la cámara no se actualiza sola: el campo de visión tiene que verse al cambiarlo.
+	if GameState.is_paused:
+		player.camera_rig.camera.fov = Tuning.camera_fov_base
 
 func _enter_menu() -> void:
 	phase = Phase.MENU
@@ -201,6 +237,7 @@ func _tick_ride() -> void:
 		_tunnel_figure.position = Vector3(0.94, -0.02, seat_z)
 		_tunnel_figure.rotation.y = PI * 0.5
 		_tunnel_figure.visible = false
+		_tunnel_figure.carrier = train
 		train.add_child(_tunnel_figure)
 		train.set_blackout(1.0)
 		_remember_hand()
@@ -276,6 +313,8 @@ func _on_player_left() -> void:
 # --- Recorrido a pie ----------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if phase != Phase.MENU:
+		GameState.run_seconds += delta
 	match phase:
 		Phase.MENU, Phase.INTRO:
 			_director.tick(delta)
@@ -308,6 +347,10 @@ func _tick_walk(delta: float) -> void:
 	if player.global_position.y < FALL_Y:
 		respawn(true)
 		return
+	if GameState.is_harvest_night():
+		_weather.set_progress(0.0)
+		AudioManager.set_progress(Tuning.NIGHT_AMBIENCE_M)
+		return
 	var here := data.project(player.global_position, GameState.progress_m)
 	GameState.progress_m = maxf(GameState.progress_m, here)
 	_tod_m = move_toward(_tod_m, GameState.progress_m, TOD_CATCHUP_MPS * delta)
@@ -336,6 +379,11 @@ func _checkpoint_order(id: String) -> int:
 func _on_caught(who: Node3D) -> void:
 	if phase != Phase.WALK or player.is_cinematic():
 		return
+	if GameState.debug.has("immune"):
+		EventBus.debug_said.emit("Te habría cogido aquí")
+		get_tree().call_group("conductor", "reset_patrol")
+		return
+	GameState.run_catches += 1
 	player.set_cinematic(true)
 	await _catch_scene.play(player, who.call("figure") as ConductorFigure)
 	_place_at_checkpoint()
@@ -361,6 +409,9 @@ func _place_at_checkpoint() -> void:
 	player.camera_rig.lantern_rig.recover()
 	if player.get_parent() != self:
 		player.reparent(self, false)
+	if GameState.is_harvest_night():
+		_night.place()
+		return
 	var spawn := WorldData.to_vec3(cp["pos"]) + Vector3.UP * 0.1
 	var yaw := float(cp["yaw"])
 	# La barrera vuelve a cerrarse antes del siguiente punto de guardado.
@@ -414,11 +465,12 @@ func _on_flag(flag: String) -> void:
 		_start_sea_train(false)
 	if phase == Phase.WALK and not _jumping and not GameState.checkpoint_id.is_empty():
 		match flag:
-			"station_open", "coin", "field_open", "crossing_open", "scope_used", "song_done", "visit_over", "lanterns_done", "bell_rung", "signal_open", "last_train", "train_waiting":
+			"station_open", "coin", "field_open", "crossing_open", "scope_used", "song_done", "visit_over", "candles", "lanterns_done", "bell_rung", "signal_open", "last_train", "train_waiting":
 				SaveSystem.save_game()
 
 func _start_sea_train(waiting: bool) -> void:
 	_sea_train = _new_train(WorldData.to_path(data.raw["sea_track"]), "SeaTrain")
+	SeaGlints.dress(_sea_train)
 	var stop := _sea_train.metres_at(SEA_STOP_X, true)
 	if waiting:
 		_sea_train.cruise = 0.0
@@ -431,6 +483,10 @@ func _start_sea_train(waiting: bool) -> void:
 
 func _show_final_figure(restored: bool) -> void:
 	_sea_train.set_doors(true)
+	# Los que no han recuperado lo suyo siguen dentro.
+	for i in GameState.LOST.size():
+		if not GameState.has_flag("back_" + GameState.LOST[i]):
+			_seat_rider(_sea_train, i)
 	tod.blend_to("dawn", 0.1 if restored else 46.0)
 	_final_figure = ConductorFigure.build()
 	_final_figure.pose_now("offer")
@@ -458,12 +514,15 @@ func _on_ending(kind: String) -> void:
 		_look_at_platform(_final_figure.global_position + Vector3.UP * 1.45, Tuning.ENDING_LOOK_SEC, Tuning.camera_fov_base)
 	GameState.ending = kind
 	GameState.set_flag("ending")
-	AudioManager.play_music("end_" + kind)
+	# En el último final la música espera al vagón de la mañana.
+	AudioManager.play_music("" if kind == "home" else "end_" + kind)
 	match kind:
 		"give":
 			await _ending_give()
 		"ask":
 			await _ending_ask()
+		"home":
+			await _ending_home()
 		_:
 			await _ending_board()
 	GameState.in_gameplay = false
@@ -532,12 +591,91 @@ func _ending_ask() -> void:
 	_say(["vo.end.ask_5"])
 	await get_tree().create_timer(15.0, false).timeout
 
+## Final de los seis recuerdos y los cinco objetos devueltos: bajan todos, y él el último.
+func _ending_home() -> void:
+	_say(["vo.end.home_1"])
+	await _wait(4.0)
+	_final_figure.hold("rise", 0.7)
+	_sea_train.warm_up(5.0, 3.0)
+	await _wait(2.4)
+	_look_at_platform(Vector3(800.0, MIO_PLATFORM.y + 0.1, -214.4), Tuning.ENDING_TURN_SEC, 56.0)
+	for i in GameState.LOST.size():
+		var trail := FootTrail.new()
+		add_child(trail)
+		trail.walk(GameState.LOST[i], PackedVector3Array(WALK_OFF[i]))
+		await _wait(WALK_OFF_GAP[i])
+	await _wait(6.5)
+	_look_at_platform(_final_figure.global_position + Vector3.UP * 1.6, 2.2, 46.0)
+	_final_figure.hold("salute", 1.4)
+	await _wait(3.0)
+	EventBus.vo_line_requested.emit("speaker.conductor", "vo.end.home_2")
+	await _wait(3.8)
+	_final_figure.hold("bow", 0.9)
+	create_tween().tween_property(_final_figure.lamp, "light_color", Tuning.lantern_color, 2.4)
+	await _wait(3.2)
+	var leaving := _final_figure
+	_final_figure = null
+	leaving.vanish(5.0)
+	AudioManager.play_at("shrine_bell", leaving.global_position, 60.0)
+	await _wait(4.2)
+	_sea_train.set_doors(false)
+	_reveal_mio()
+	await _wait(5.0)
+	EventBus.vo_line_requested.emit("speaker.mio", "vo.end.home_3")
+	await _wait(5.5)
+	SceneFlow.fade_through(_board_morning_train, 1.6, 2.4, 0.5)
+	await _wait(7.0)
+	# La ventana, los cinco, la gorra que nadie reclama, y Mio.
+	for stop: Array in [[Vector3(0.94, 1.0, -0.9), 5.0, 56.0, 6.5], [Vector3(1.05, 2.0, -0.5), 2.6, 46.0, 4.6], [MORNING_MIO + Vector3(0.0, 1.12, 0.0), 3.2, 44.0, 3.6]]:
+		_look_at_platform(train.to_global(stop[0] as Vector3), float(stop[1]), float(stop[2]))
+		await _wait(float(stop[3]))
+	EventBus.vo_line_requested.emit("speaker.mio", "vo.end.home_4")
+	await _wait(3.4)
+	_look_at_platform(train.to_global(Vector3(4.0, 1.15, 2.4)), 4.0, 52.0)
+	await _wait(9.0)
+
+## La línea de siempre, de mañana y en marcha. Van siete.
+func _board_morning_train() -> void:
+	_sea_train.queue_free()
+	_sea_train = null
+	train = _new_train(_track, "Train")
+	train.place(MORNING_FROM_M)
+	train.speed = 7.6
+	train.depart(7.6)
+	for i in GameState.LOST.size():
+		_seat_rider(train, i)
+	_put_aboard(train, "mio_sit", MORNING_MIO, PI * 0.5)
+	_put_aboard(train, "con_cap", Vector3(1.05, 2.0, -0.5), PI * 0.35)
+	player.sit_in(train, SEAT_POS, SEAT_YAW)
+	var camera := player.camera_rig.camera
+	camera.quaternion = Quaternion.IDENTITY
+	camera.fov = 62.0
+	tod.blend_to("ride", 0.05)
+	AudioManager.set_progress(-0.5)
+	AudioManager.play_music("end_home")
+
+func _seat_rider(rig: TrainRig, index: int) -> void:
+	var seat := RIDER_SEATS[index]
+	_put_aboard(rig, "rider_" + GameState.LOST[index], seat, signf(seat.x) * PI * 0.5)
+
+func _put_aboard(rig: TrainRig, prop: String, pos: Vector3, yaw: float) -> void:
+	var node := (load("res://assets/world/props/%s.glb" % prop) as PackedScene).instantiate() as Node3D
+	rig.add_child(node)
+	WorldMaterials.apply(node)
+	node.position = pos
+	node.rotation.y = yaw
+	LivingFigure.wake(node)
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds, false).timeout
+
 func _leave_on_platform(prop: String, pos: Vector3, yaw: float) -> void:
 	var node := (load("res://assets/world/props/%s.glb" % prop) as PackedScene).instantiate() as Node3D
 	add_child(node)
 	WorldMaterials.apply(node)
 	node.global_position = pos
 	node.rotation.y = yaw
+	LivingFigure.wake(node)
 
 func _ending_board() -> void:
 	_say(["vo.end.board_1"])
@@ -575,6 +713,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		if GameState.note_open or GameState.diary_open:
 			return
 		toggle_pause()
+	elif event.is_action_pressed("objects") and can_open_objects():
+		get_viewport().set_input_as_handled()
+		open_objects()
+
+## Solo andando o viajando: nunca a la vez que una nota, el cuaderno, la pausa o una escena sin control.
+func can_open_objects() -> bool:
+	return (phase == Phase.RIDE or phase == Phase.WALK) and _objects == null and not GameState.blocks_player() and not player.is_cinematic()
+
+func open_objects() -> void:
+	GameState.objects_open = true
+	get_tree().paused = true
+	hud.visible = false
+	_objects = ObjectsPanel.new()
+	_objects.closed.connect(_close_objects)
+	add_child(_objects)
+	_sync_mouse()
+
+func _close_objects() -> void:
+	_objects.queue_free()
+	_objects = null
+	GameState.objects_open = false
+	get_tree().paused = false
+	hud.visible = true
+	_sync_mouse()
 
 func toggle_pause() -> void:
 	GameState.is_paused = not GameState.is_paused
@@ -584,7 +746,7 @@ func toggle_pause() -> void:
 	_sync_mouse()
 
 func _sync_mouse() -> void:
-	var free_mouse := GameState.is_paused or GameState.debug_visible or not GameState.in_gameplay
+	var free_mouse := GameState.is_paused or GameState.objects_open or GameState.debug_visible or not GameState.in_gameplay
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if free_mouse else Input.MOUSE_MODE_CAPTURED
 
 ## Salto de capítulo del panel F3: activa todo lo anterior y coloca en su punto de guardado.
@@ -606,8 +768,15 @@ func _debug_jump(chapter: int) -> void:
 		train = null
 	phase = Phase.WALK
 	_jumping = true
+	# La visita a la casa ya ha pasado: si no, empezaría estando en el laberinto o en el túnel.
+	if chapter > 6:
+		for flag: String in ["street_hush", "street_dark", "street_left", "candles", "visit_over"]:
+			GameState.set_flag(flag)
 	for i: int in [0, 1, 1, 4, 4, 5, 6, 8][chapter - 1]:
 		GameState.set_flag(flags[i])
+	if chapter > 3:
+		for flag: String in ["trigger_NightFallZone", "night_over", "night_fall"]:
+			GameState.set_flag(flag)
 	_jumping = false
 	GameState.current_chapter = chapter
 	GameState.progress_m = 0.0
@@ -615,3 +784,14 @@ func _debug_jump(chapter: int) -> void:
 	GameState.checkpoint_id = ids[chapter - 1]
 	_place_at_checkpoint()
 	EventBus.chapter_changed.emit(chapter, _chapter_key(chapter))
+
+## Coloca al jugador en cualquier punto con la hora que corresponde a ese metro del recorrido.
+func debug_place(at: Vector3, yaw_deg: float, metres: float) -> void:
+	if player.riding():
+		player.riding().abandon()
+	player.camera_rig.lantern_rig.recover()
+	player.teleport_to(at, yaw_deg)
+	GameState.progress_m = metres
+	_tod_m = metres
+	_weather.set_progress(metres)
+	tod.set_progress(metres)

@@ -48,9 +48,16 @@ export const RX = (d) => { const a = d * Math.PI / 180, c = Math.cos(a), s = Mat
 export const RZ = (d) => { const a = d * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; };
 export const xf = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
 export const xd = (m, p) => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2], m[1] * p[0] + m[5] * p[1] + m[9] * p[2], m[2] * p[0] + m[6] * p[1] + m[10] * p[2]];
+// Normal bajo una matriz. Si estira más por un eje que por otro (un dibujo aplastado contra la pared), gira con la inversa traspuesta; si no, basta la matriz.
+export const xn = (m, n) => {
+  const a = m[0] ** 2 + m[1] ** 2 + m[2] ** 2, b = m[4] ** 2 + m[5] ** 2 + m[6] ** 2, c = m[8] ** 2 + m[9] ** 2 + m[10] ** 2; if (Math.abs(a - b) + Math.abs(b - c) < 1e-3 * (a + b + c)) return xd(m, n);
+  const X = [m[5] * m[10] - m[6] * m[9], m[6] * m[8] - m[4] * m[10], m[4] * m[9] - m[5] * m[8]], Y = [m[9] * m[2] - m[10] * m[1], m[10] * m[0] - m[8] * m[2], m[8] * m[1] - m[9] * m[0]], Z = [m[1] * m[6] - m[2] * m[5], m[2] * m[4] - m[0] * m[6], m[0] * m[5] - m[1] * m[4]], s = m[0] * X[0] + m[1] * X[1] + m[2] * X[2] < 0 ? -1 : 1;
+  return [0, 1, 2].map((e) => s * (X[e] * n[0] + Y[e] * n[1] + Z[e] * n[2]));
+};
 export const chain = (...ms) => ms.reduce((a, b) => m4mul(a, b), I4);
 
 // --- Constructor de mallas agrupadas por material. Las UV van en metros. ---
+const radius = (r, t) => { const s = t * (r.length - 1), i = Math.min(r.length - 1, Math.floor(s + 1e-9)), a = r[i], b = r[Math.min(r.length - 1, i + 1)]; return a + (b - a) * (s - i); };
 export class Geo {
   constructor() { this.groups = new Map(); this.stack = [I4]; this.tint = [1, 1, 1]; this.tess = 0; }
   get m() { return this.stack[this.stack.length - 1]; }
@@ -61,7 +68,7 @@ export class Geo {
     return g;
   }
   vert(g, p, n, uv, tint = this.tint, uv2 = null) {
-    const P = xf(this.m, p), N = norm(xd(this.m, n));
+    const P = xf(this.m, p), N = norm(xn(this.m, n));
     g.p.push(P[0], P[1], P[2]); g.n.push(N[0], N[1], N[2]); g.uv.push(uv[0], uv[1]); g.c.push(tint[0], tint[1], tint[2], tint[3] ?? 1);
     if (uv2) g.uv2.push(uv2[0], uv2[1]); else if (g.wet) g.uv2.push(0.8, 0);
     return g.p.length / 3 - 1;
@@ -127,6 +134,7 @@ export class Geo {
     if (o.ry || o.rx || o.rz) this.at(chain(T(x, y, z), RY(o.ry || 0), RX(o.rx || 0), RZ(o.rz || 0), T(-x, -y, -z)), run); else run();
   }
   // Superficie de revolución: perfil [[radio, altura], ...] de abajo arriba.
+// Perfil que gira alrededor de y. both: también por dentro, para lo que queda abierto (pantallas, tinajas).
   lathe(mat, x, y, z, prof, seg = 12, o = {}) {
     const g = this.group(mat), t = o.tint || this.tint, base = g.p.length / 3; let L = 0;
     prof.forEach((p, j) => {
@@ -143,18 +151,20 @@ export class Geo {
       const q = base + j * (seg + 1) + i, r = q + 1, s = q + seg + 1, e = s + 1;
       if (f) g.i.push(q, r, e, q, e, s); else g.i.push(q, e, r, q, s, e);
     }
+    if (o.both) this.lathe(mat, x, y, z, prof.map(([R, h]) => [Math.max(0.001, R - 0.003), h]).reverse(), seg, { ...o, both: false });
   }
   cyl(mat, x, y, z, r0, r1, h, seg = 10, o = {}) {
     const b = 0.0001;
     this.lathe(mat, x, y, z, o.open ? [[r0, 0], [r1, h]] : [[b, 0], [r0, 0], [r0, b], [r1, h - b], [r1, h], [b, h]], seg, o);
   }
   // Tubo a lo largo de una polilínea (cables, barandillas, raíles redondos, ramas).
+  // r: un radio, o una lista que se reparte a lo largo aunque no haya uno por punto.
   tube(mat, pts, r, seg = 6, o = {}) {
     const g = this.group(mat), t = o.tint || this.tint, base = g.p.length / 3; let L = 0, U = null;
     pts.forEach((p, j) => {
       const d = norm(sub(pts[Math.min(pts.length - 1, j + 1)], pts[Math.max(0, j - 1)]));
       U = U ? norm(sub(U, mul(d, dot(U, d)))) : norm(cross(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
-      const W = cross(d, U), R = Array.isArray(r) ? r[j] : r;
+      const W = cross(d, U), R = Array.isArray(r) ? radius(r, pts.length > 1 ? j / (pts.length - 1) : 0) : r;
       if (j) L += len(sub(p, pts[j - 1]));
       for (let i = 0; i <= seg; i++) { const A = (i / seg) * Math.PI * 2, n = add(mul(U, Math.cos(A)), mul(W, Math.sin(A))); this.vert(g, add(p, mul(n, R)), n, [i / seg * R * 6.28, L], t); }
     });
@@ -169,6 +179,7 @@ export class Geo {
     this.lathe(mat, x, y, z, pr, seg, o);
   }
   // Perfil extruido a lo largo de una polilínea horizontal. sec: [[lateral, alto], ...] de izquierda a derecha por arriba.
+  // Sección sec a lo largo de pts. ends: tapa los dos extremos.
   sweep(mat, pts, sec, o = {}) {
     const g = this.group(mat), t = o.tint || this.tint; let L = 0;
     const fr = pts.map((p, j) => { const d = norm(sub(pts[Math.min(pts.length - 1, j + 1)], pts[Math.max(0, j - 1)])); if (j) L += len(sub(p, pts[j - 1])); return { p, r: norm(cross(d, [0, 1, 0])), L }; });
@@ -181,6 +192,13 @@ export class Geo {
       const fl = this.det() < 0;
       for (let j = 0; j < fr.length - 1; j++) { const q = base + j * 2; if (fl) g.i.push(q, q + 3, q + 1, q, q + 2, q + 3); else g.i.push(q, q + 1, q + 3, q, q + 3, q + 2); }
     }
+    if (o.ends) for (const e of [0, 1]) { const f = fr[e ? fr.length - 1 : 0], n = cross([0, 1, 0], f.r).map((v) => (e ? v : -v)), P = sec.map(([x, y]) => [f.p[0] + f.r[0] * x, f.p[1] + y, f.p[2] + f.r[2] * x]), C = [0, 1, 2].map((i) => P.reduce((s, p) => s + p[i], 0) / P.length);
+      P.forEach((a, i) => { const b = P[(i + 1) % P.length], m = cross(sub(b, a), sub(C, a)); if (len(m) < 1e-7) return; if (dot(m, n) > 0) this.tri(mat, a, b, C, { tint: o.tint }); else this.tri(mat, b, a, C, { tint: o.tint }); }); }
+  }
+  // Canto de un faldón de tejado: a, b, c, d son sus esquinas vistas desde arriba y th, su grueso. Cierra los lados que se pidan.
+  rim(mat, [a, b, c, d], th, sides = 'abc') {
+    const low = (p) => [p[0], p[1] - th, p[2]], E = { a: [a, b], b: [b, c], c: [d, a], d: [c, d] };
+    for (const s of sides) { const [p, q] = E[s]; this.quad(mat, low(p), low(q), q, p); }
   }
   tris() { let n = 0; for (const g of this.groups.values()) n += g.i.length / 3; return n; }
 }
@@ -219,7 +237,10 @@ export function writeGLB(path, nodes, mats, bones) {
       const A = (view, type, ct, count, extra = {}) => acc.push({ bufferView: view, componentType: ct, count, type, ...extra }) - 1, at = {};
       at.POSITION = A(push(new Float32Array(g.p), 34962), 'VEC3', 5126, n, { min: mn, max: mx });
       if (!nd.collider) {
-        at.NORMAL = A(push(new Float32Array(g.n), 34962), 'VEC3', 5126, n); at.TEXCOORD_0 = A(push(new Float32Array(g.uv), 34962), 'VEC2', 5126, n);
+        at.NORMAL = A(push(new Float32Array(g.n), 34962), 'VEC3', 5126, n);
+      }
+      if (!nd.collider && !g.bare) {
+        at.TEXCOORD_0 = A(push(new Float32Array(g.uv), 34962), 'VEC2', 5126, n);
         const c = new Uint8Array(n * 4); for (let i = 0; i < c.length; i++) c[i] = clamp(Math.round(g.c[i] * 255), 0, 255);
         at.COLOR_0 = A(push(c, 34962), 'VEC4', 5121, n, { normalized: true });
         if (g.uv2.length) at.TEXCOORD_1 = A(push(new Float32Array(g.uv2), 34962), 'VEC2', 5126, n);

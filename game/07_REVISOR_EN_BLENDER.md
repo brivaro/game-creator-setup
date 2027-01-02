@@ -14,10 +14,10 @@ Se enseña poco a poco: silueta, espalda, manos y, solo al atraparte, la cara en
 
 | Pieza | Fichero |
 |---|---|
-| Escultura, 88 huesos, pesos y 21 poses | `tools/world/conductor.mjs`, `sculpt.mjs` |
+| Escultura, 88 huesos, pesos y poses | `tools/world/conductor.mjs`, `sculpt.mjs` |
 | Modelo que carga el juego (unos 260.000 triángulos) | `assets/world/props/conductor.glb` |
 | Poses que mezcla el juego | `assets/world/conductor.json` |
-| Movimiento: mezcla de poses, mirada, tics, dedos, faldón, farol, lengua, pasos | `src/stealth/conductor_figure.gd` |
+| Movimiento: mezcla de poses, mirada, tics, dedos, abrigo y farol con física, pies clavados, carrera a cuatro patas | `src/stealth/conductor_figure.gd`, `conductor_coat.gd` |
 | Materiales mojados | `assets/shaders/world/con_flesh`, `con_paper`, `conductor` |
 | Billetes | `assets/world/tex/tickets.png` |
 

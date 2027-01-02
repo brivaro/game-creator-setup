@@ -43,7 +43,8 @@ export function sample(x, z, noCanal = false) {
       if (o.tunnel) { const R = 3.4 + o.fall; if (d < 3.4) h = Math.max(h, y + 6.4); else if (d < R) h = Math.max(h, lerp(y + 6.4, h, smooth(3.4, R, d))); continue; }
       const e = d - o.hw; if (e > o.margin + o.fall) continue;
       const rimY = y - o.rim, inY = y - o.drop;
-      if (e < -0.9) h = Math.min(h, inY); else if (e < o.margin) h = lerp(inY, rimY, smooth(-0.9, 0.9, e)); else { const w = smooth(o.margin, o.margin + o.fall, e); h = lerp(rimY, h, w); }
+      // Bajo el eje también se rellena: si el monte queda más bajo que el camino, no se abre un foso.
+      if (e < -0.9) h = inY; else if (e < o.margin) h = lerp(inY, rimY, smooth(-0.9, 0.9, e)); else { const w = smooth(o.margin, o.margin + o.fall, e); h = lerp(rimY, h, w); }
       if (e < o.margin + 1) mud = 0;
       if (o.dirt) { dirt = Math.max(dirt, smooth(1.7, -0.2, e + 1.4 * (vnoise(x / 1.7, z / 1.7) - 0.5))); near = Math.min(near, e); }
       if (o.gravel) grav = Math.max(grav, smooth(1.9, 0.2, e + 1.1 * (vnoise(x / 1.3, z / 1.3) - 0.5)));
@@ -113,6 +114,12 @@ export function terrainCollider() {
   }
   const v = (i) => [g.p[i * 3], g.p[i * 3 + 1], g.p[i * 3 + 2]], o = []; for (let i = 0; i < g.i.length; i += 3) if (!cutOut(v(g.i[i]), v(g.i[i + 1]), v(g.i[i + 2]))) o.push(g.i[i], g.i[i + 1], g.i[i + 2]); g.i = o;
   return geo;
+}
+// El monte como telón: rejilla gruesa, siempre por debajo del terreno de verdad, para que el motor no dibuje lo que queda detrás de una ladera.
+export function terrainBlinds(step = 12) {
+  const v = [], idx = [], at = new Map(), R = 130, near = L.ROUTE.filter((_, i) => i % 12 === 0), y = (i, j) => { let m = 1e9; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) m = Math.min(m, sample(i * step + a * step / 2, j * step + b * step / 2).h); return m - 0.6; }, id = (i, j) => { const k = i * 65536 + j + 32768; if (!at.has(k)) { at.set(k, v.length); v.push([i * step, y(i, j), j * step]); } return at.get(k); }, done = new Set();
+  for (const p of near) for (let i = Math.floor((p[0] - R) / step); i < (p[0] + R) / step; i++) for (let j = Math.floor((p[2] - R) / step); j < (p[2] + R) / step; j++) { const k = i * 65536 + j + 32768; if (done.has(k)) continue; done.add(k); const q = [id(i, j), id(i + 1, j), id(i, j + 1), id(i + 1, j + 1)]; if (Math.max(...q.map((e) => v[e][1])) < 1.5) continue; idx.push(q[0], q[2], q[1], q[1], q[2], q[3]); }
+  const used = new Map(), V = []; return { v: (idx.forEach((e) => { if (!used.has(e)) { used.set(e, V.length); V.push(v[e]); } }), V), i: idx.map((e) => used.get(e)) };
 }
 // Malla del mar: densa cerca de la costa, con la profundidad cocida por vértice (color y transparencia sin parpadeo).
 export function buildSea() {

@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/world/regions/apeadero.glb" id="1"]
 [ext_resource type="Script" path="res://src/world/story_trigger.gd" id="2"]
@@ -16,6 +16,8 @@
 [ext_resource type="PackedScene" path="res://assets/world/props/bicycle.glb" id="14"]
 [ext_resource type="Script" path="res://src/interact/stamp_stand.gd" id="15"]
 [ext_resource type="PackedScene" path="res://assets/world/props/stamp_stand.glb" id="16"]
+[ext_resource type="Script" path="res://src/world/spinner.gd" id="17"]
+[ext_resource type="PackedScene" path="res://assets/world/props/ceiling_fan.glb" id="18"]
 
 [sub_resource type="BoxShape3D" id="Box_1"]
 size = Vector3(3.4, 2.4, 9.0)
@@ -70,6 +72,9 @@ size = Vector3(0.8, 1.1, 0.6)
 
 [sub_resource type="BoxShape3D" id="Box_18"]
 size = Vector3(0.62, 0.8, 0.42)
+
+[sub_resource type="BoxShape3D" id="Box_19"]
+size = Vector3(0.5, 1.1, 1.9)
 
 [node name="Apeadero" type="Node3D"]
 
@@ -160,7 +165,7 @@ vo_lines = PackedStringArray("vo.ch2.arrive")
 shape = SubResource("Box_1")
 
 [node name="PlatformClock" type="Area3D" parent="."]
-transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 19.6, 6.4, -6.5)
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 19.6, 6.05, -6.5)
 script = ExtResource("3")
 collision_layer = 4
 collision_mask = 0
@@ -375,7 +380,7 @@ vo_lines = PackedStringArray("vo.ch3.bike")
 shape = SubResource("Box_16")
 
 [node name="Stamp_station" type="Area3D" parent="."]
-transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 16.95, 4.15, -7.95)
+transform = Transform3D(0.0, 0.0, -1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 17.0, 4.15, -7.42)
 script = ExtResource("15")
 collision_layer = 4
 collision_mask = 0
@@ -397,3 +402,23 @@ sync_to_physics = false
 
 [node name="Shape" type="CollisionShape3D" parent="Stamp_station/Body"]
 shape = SubResource("Box_18")
+
+[node name="LineBoard" type="Area3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 18.15, 5.5, 1.7)
+script = ExtResource("3")
+collision_layer = 4
+collision_mask = 0
+action_key = "ui.action.examine"
+vo_lines = PackedStringArray("vo.cam.linemap")
+
+[node name="Shape" type="CollisionShape3D" parent="LineBoard"]
+shape = SubResource("Box_19")
+
+[node name="CeilingFan" type="Node3D" parent="."]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.35, 6.59, -3.85)
+script = ExtResource("17")
+axis = Vector3(0.0, 1.0, 0.0)
+turns_per_sec = 0.38
+
+[node name="Visual" parent="CeilingFan" instance=ExtResource("18")]
+

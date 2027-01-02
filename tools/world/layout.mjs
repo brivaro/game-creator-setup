@@ -58,12 +58,17 @@ export const PATHS = [
   { id: 'bajada', pts: spline([...cut('campana', 'tunel').slice(1), along(TUN[0])], 1.2), hw: 1.3, mat: 'gravel', surf: 'grava_via', fall: 7 },
   { id: 'orilla', pts: spline([along(TUN[1]), [752, 3.05, -215], [759, 2.74, -213.6], [766, 2.45, -213], [772.4, 2.32, -213]], 1.2), hw: 1.7, mat: 'gravel', surf: 'grava_via', fall: 6 },
 ];
+// Callejón detrás de las casas del oeste: de la cima de la escalera al patio de la caldera, detrás del baño.
+export const ALLEY = [[500.3, 23.97, -345.5], [501.5, 24.0, -350], [501.9, 24.06, -357], [502.7, 24.2, -366.5], [503.1, 24.35, -376], [501.6, 24.52, -385.5], [500.0, 24.72, -394], [499.4, 24.84, -397.2]];
+PATHS.push({ id: 'trasera', pts: spline(ALLEY, 1.2), hw: 1.25, mat: 'stone', surf: 'adoquin', fall: 3.6 });
 // Explanadas niveladas: centro, semiejes, giro, altura y anchura del talud.
 export const PADS = [
   { id: 'estacion', x: 11, z: -7, hx: 12.6, hz: 10, y: 3.2, f: 9 }, { id: 'plaza', x: 1, z: -7, hx: 7, hz: 12, y: 3.2, f: 8 },
   { id: 'granja', x: -72, z: -86, hx: 13, hz: 12, y: 3.05, f: 9 }, { id: 'taller', x: -30, z: -172, hx: 7, hz: 7, y: 3.0, f: 6 },
+  { id: 'casona', x: -30.4, z: -73.5, hx: 10, hz: 10, y: 2.82, f: 4 },
   { id: 'cruceW', x: 9, z: -243.5, hx: 10, hz: 7, y: 3.12, f: 6 },
   { id: 'puerto', x: 424, z: -304, hx: 15, hz: 26, y: 2.35, f: 5 }, { id: 'casas_puerto', x: 447, z: -309, hx: 7.5, hz: 17, y: 2.45, f: 6 },
+  { id: 'escuela', x: 455, z: -310.25, hx: 4.6, hz: 12.0, y: 2.33, f: 1.6 },
   { id: 'pie', x: 447, z: -340, hx: 7, hz: 6, y: 2.4, f: 5 },
   { id: 'mio', x: 531.5, z: -452, hx: 12, hz: 9.5, y: 25.8, f: 9 },
   { id: 'laberinto', x: MAZE.x, z: MAZE.z, hx: 22.6, hz: 22.6, y: 31.95, f: 8 },
@@ -75,7 +80,7 @@ for (const [i, y] of [[0, 6.2], [1, 13.6], [2, 20.6]]) for (const s of [-1, 1]) 
 const streetAt = (z) => { const c = cut('cima', 'verja'); for (let i = 1; i < c.length; i++) if (z >= c[i][2]) { const a = c[i - 1], b = c[i], t = (z - a[2]) / (b[2] - a[2] || 1); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; } return [c.at(-1)[0], c.at(-1)[1]]; };
 export const STREET = [[-353, 1, { shop: 1, lit: true, seed: 21 }], [-362.5, 1, { seed: 22 }], [-372, 1, { seed: 23, lit: true }], [-381.5, 1, { shop: 1, lit: true, seed: 24, norenMat: 'cloth_red' }], [-391, 1, { seed: 25 }], [-400.5, 1, { seed: 26, lit: true }], [-410, 1, { seed: 27 }], [-419.5, 1, { seed: 28, floors: 1 }],
   [-357, -1, { seed: 31, lit: true }], [-366.5, -1, { seed: 32 }], [-376, -1, { shop: 1, lit: false, seed: 33 }], [-385.5, -1, { seed: 34, lit: true }], [-395, -1, { seed: 35 }], [-404.5, -1, { shop: 1, seed: 36, lit: true }], [-414, -1, { seed: 37 }], [-423.5, -1, { seed: 38, lit: true }], [-433, -1, { seed: 39, floors: 1 }]].map(([z, side, o]) => { const [x, y] = streetAt(z); return { x: x + side * 6.1, z, y, side, o: { w: 7.6, d: 6, ...o } }; });
-PADS.push({ id: 'bano', x: STREET[13].x - 4.6, z: STREET[13].z, hx: 7.6, hz: 4.8, y: STREET[13].y - 0.02, f: 5 });
+PADS.push({ id: 'bano', x: STREET[13].x - 6.0, z: STREET[13].z + 1.6, hx: 9.4, hz: 6.6, y: STREET[13].y - 0.02, f: 5 });
 STREET.forEach((q, i) => PADS.push({ id: `solar${i}`, x: q.x + q.side * 1, z: q.z, hx: 4.4, hz: 4.6, y: q.y - 0.02, f: 5 }));
 
 export const coastX = (z) => { // línea de costa del continente

@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 
 func interact(player: Node3D) -> void:
 	if not GameState.has_flag(requires_flag):
-		EventBus.vo_line_requested.emit("speaker.protagonist", missing_vo)
+		EventBus.vo_answer_requested.emit("speaker.protagonist", missing_vo)
 		return
 	var viewer := player as PlayerController
 	if viewer == null or viewer.is_cinematic():

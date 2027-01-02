@@ -34,11 +34,17 @@ var _scripted_move: Vector2 = Vector2.ZERO
 var _ride: Vehicle
 var _body := TravelBody.new()
 var _step_hit := KinematicCollision3D.new()
+## Estatura: 1 de adulto, menos en la noche de la cosecha. Y si el techo no deja ponerse de pie.
+var _stature: float = 1.0
+var _no_room: bool = false
 
 func _ready() -> void:
+	# Propia de este jugador: la estatura de niño no puede quedarse en la escena guardada.
+	collision_shape.shape = collision_shape.shape.duplicate() as Shape3D
 	add_child(_body)
+	add_child(Breathing.new())
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | Tuning.LIMIT_LAYER
 	floor_snap_length = 0.35
 	_stamina = Tuning.stamina_max
 	interact_ray.target_position = Vector3(0.0, 0.0, -Tuning.interact_ray_m)
@@ -83,6 +89,25 @@ func leave_train(world: Node3D) -> void:
 	global_transform = Transform3D(Basis.IDENTITY, keep.origin)
 	_set_look(yaw, _pitch)
 	reset_physics_interpolation()
+
+## Siete años: todo queda alto y los pasos son más cortos.
+func set_child(on: bool) -> void:
+	_stature = Tuning.CHILD_STATURE if on else 1.0
+	_set_crouched(false)
+	_no_room = false
+	var capsule := collision_shape.shape as CapsuleShape3D
+	capsule.radius = Tuning.PLAYER_CAPSULE_RADIUS_M * (Tuning.CHILD_GIRTH if on else 1.0)
+	capsule.height = _height(false)
+	collision_shape.position.y = capsule.height * 0.5
+	camera_rig.set_stature(_stature)
+	_body.stature = _stature
+
+func _height(low: bool) -> float:
+	return (Tuning.PLAYER_CROUCH_HEIGHT_M if low else Tuning.PLAYER_STAND_HEIGHT_M) * (_stature if not low else minf(1.0, _stature * Tuning.CHILD_CROUCH))
+
+## Lo que hay que ver de él para descubrirlo.
+func sight_point() -> Vector3:
+	return global_position + Vector3.UP * minf(0.9, (collision_shape.shape as CapsuleShape3D).height * 0.86)
 
 func is_on_train() -> bool:
 	return _train != null
@@ -272,11 +297,13 @@ func _move_player(delta: float) -> void:
 	var sprinting := _update_stamina(delta, input_dir)
 	footstep_detector.poll_surface()
 
+	var low := is_crouched()
 	var speed := Tuning.walk_speed_mps
-	if _crouched:
+	if low:
 		speed = Tuning.crouch_speed_mps
 	elif sprinting:
 		speed = Tuning.sprint_speed_mps
+	speed *= lerpf(Tuning.CHILD_PACE, 1.0, inverse_lerp(Tuning.CHILD_STATURE, 1.0, _stature))
 	var slope := 0.0 if _train else acos(clampf(get_floor_normal().y, -1.0, 1.0)) if is_on_floor() else 0.0
 	var climbing := slope > 0.35
 	if climbing:
@@ -296,7 +323,7 @@ func _move_player(delta: float) -> void:
 
 	var lean := Input.get_axis("lean_left", "lean_right") if GameState.hold_lean else _lean_toggle
 	var surface: StringName = &"madera_hueca" if _train else footstep_detector.current_surface
-	camera_rig.update_rig(delta, Vector2(velocity.x, velocity.z).length(), _train != null or is_on_floor(), _crouched, sprinting, climbing, lean, Input.is_action_pressed("focus_zoom"), surface)
+	camera_rig.update_rig(delta, Vector2(velocity.x, velocity.z).length(), _train != null or is_on_floor(), low, sprinting, climbing, lean, Input.is_action_pressed("focus_zoom"), surface)
 	_poll_interactable()
 
 ## Prueba la cápsula entera antes de subir. Un muro, un techo o una pendiente fuerte anulan el paso.
@@ -339,7 +366,11 @@ func _update_stamina(delta: float, input_dir: Vector2) -> bool:
 
 func _update_capsule(delta: float) -> void:
 	var capsule := collision_shape.shape as CapsuleShape3D
-	var target := Tuning.PLAYER_CROUCH_HEIGHT_M if _crouched else Tuning.PLAYER_STAND_HEIGHT_M
+	var target := _height(_crouched)
+	# Para levantarse tiene que caber: la cápsula prueba el hueco que le falta por encima.
+	_no_room = not _crouched and _train == null and capsule.height < target - 0.03 and test_move(global_transform, Vector3.UP * (target - capsule.height))
+	if _no_room:
+		target = minf(capsule.height, _height(true))
 	capsule.height = lerpf(capsule.height, target, minf(delta * Tuning.crouch_smooth, 1.0))
 	collision_shape.position.y = capsule.height * 0.5
 
@@ -365,12 +396,16 @@ func get_noise_level() -> float:
 	var speed := Vector2(velocity.x, velocity.z).length()
 	if speed < 0.2:
 		return 0.0
-	if _crouched:
+	if is_crouched():
 		return Tuning.conductor_hear_crouch_m
 	return Tuning.conductor_hear_sprint_m if is_sprinting_now() else Tuning.conductor_hear_walk_m
 
 func is_crouched() -> bool:
-	return _crouched
+	return _crouched or _no_room
+
+## Cansancio de 0 a 1.
+func effort() -> float:
+	return 1.0 - _stamina / Tuning.stamina_max
 
 func is_sprinting_now() -> bool:
 	return Vector2(velocity.x, velocity.z).length() > Tuning.walk_speed_mps + 0.5

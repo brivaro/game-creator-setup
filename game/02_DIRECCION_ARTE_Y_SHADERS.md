@@ -18,7 +18,7 @@ El verde azulado frío no se usa en nada más. Cuando aparece, es él.
 
 ## La luz
 
-- **Una hora por metro.** Hay nueve ajustes (`ride`, `noon`, `afternoon`, `golden`, `dusk`, `blue`, `night`, `late`, `dawn`) que se mezclan a lo largo del camino.
+- **Una hora por metro.** Nueve ajustes (`ride`, `noon`, `afternoon`, `golden`, `dusk`, `blue`, `night`, `late`, `dawn`) se mezclan a lo largo del camino. La **noche de la cosecha** (`harvest`) va aparte: luna grande y naranja, cielo pardo y farolillos cálidos.
 - **Tren:** el sol cruza las ventanas y cae en el suelo y los asientos verdes, con haces suaves y polvo. El cristal va aparte y no proyecta sombra.
 - **Noche:** sin farolillo solo se intuyen siluetas; con él se ven unos nueve metros. Los faroles son islas. El brillo se ajusta en el menú.
 - **Lluvia:** se aplica encima de cualquier hora: cielo cerrado, sol velado, suelos mojados y más niebla. Entra y se va andando. En la primera partida cae entre el puerto y la escalera, y escampa arriba, con el sol en el mar.
@@ -44,9 +44,13 @@ El verde azulado frío no se usa en nada más. Cuando aparece, es él.
 - **Santuario:** losas irregulares con canto y junta sobre guijarros claros, pasos sueltos hacia la pagoda y el tablón.
 - **Puerto y calle:** adoquín con bordillo. **Monte:** grava con piedras sueltas en el borde. **Campo:** asfalto agrietado.
 
+## Relieve
+
+El adoquín, los muros de piedra, el balasto de las vías, la grava de los caminos y la del santuario llevan paralaje con oclusión en calidad alta y ultra: las juntas y los huecos se hunden y las piedras de delante los tapan. La altura del adoquín sale de su mapa de normales con `relief.mjs`; la de la grava la escribe `textures.mjs`. La profundidad en metros está en `materials.mjs` (`relief`). Solo ahí: en madera, estuco o tela no aporta, y los tejados y las losas ya tienen forma de verdad.
+
 ## Contra el parpadeo
 
-Sin caras coplanares, todas las texturas 3D con mipmaps y compresión, y detalle que se apaga con la distancia. El motivo de cada regla está en `docs/07`.
+Dos caras en el mismo plano parpadean. `planes.mjs` las separa 1,2 mm al construir y `flicker.mjs` lo demuestra en todo el mundo y en cualquier orientación: «nada parpadea». Además, todas las texturas 3D llevan mipmaps y compresión, y el detalle se apaga con la distancia. El motivo de cada regla está en `docs/07`.
 
 ## Interfaz
 

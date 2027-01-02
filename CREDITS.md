@@ -13,7 +13,7 @@ Las 58 capturas de Summer Tide en `game/refs/06_qa/` fueron aportadas por el aut
 
 | Recurso | Autor | Licencia | Origen | Dónde |
 |---|---|---|---|---|
-| Texturas de asfalto, adoquín, grava, madera, madera oscura, estuco, hormigón, arena, hierba, teja, corteza, metal, chapa y tierra de bosque (1K) | Poly Haven | CC0 1.0 | polyhaven.com/textures | `assets/textures/pbr_cc0/` |
+| Texturas de asfalto, adoquín, grava, madera, madera oscura, estuco, hormigón, arena, hierba, teja, corteza, metal, chapa y tierra de bosque (1K); `cobble_height.png` se calcula aquí a partir de su mapa de normales | Poly Haven | CC0 1.0 | polyhaven.com/textures | `assets/textures/pbr_cc0/` |
 | Shippori Mincho | FONTDASU | SIL OFL 1.1 | Google Fonts | `assets/fonts/`, con su licencia |
 | Noto Sans | Google | SIL OFL 1.1 | Google Fonts | `assets/fonts/`, con su licencia |
 
@@ -23,7 +23,7 @@ Las 58 capturas de Summer Tide en `game/refs/06_qa/` fueron aportadas por el aut
 |---|---|
 | Terreno, edificios, tren, objetos, plantas, animales y personajes | Código: `tools/world/` |
 | El Revisor, manos y brazos | Escultura por código: `tools/world/conductor.mjs` |
-| Texturas de guijarros, azulejos, billetes, agua, cáusticas, ruido, nubes y hojas | Código: `tools/world/textures.mjs` |
+| Texturas de guijarros, azulejos, billetes, agua, cáusticas, ruido, nubes, hojas y paja de techar | Código: `tools/world/textures.mjs` |
 | Láminas del cuaderno | Vistas del propio juego con filtro de acuarela: `tools/world/preview/` |
 | Ambientes y efectos | Síntesis por código: `tools/world/audio.mjs` |
 | Música | Composición original escrita para el juego: `tools/world/music.mjs`. No usa ni versiona obras ajenas |

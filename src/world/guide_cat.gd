@@ -24,6 +24,25 @@ var _near_time: float = 0.0
 var _meow_in: float = 6.0
 var _threat: float = 0.0
 var _touch: Interactable
+var _tail: Node3D
+var _ears: Array[Node3D] = []
+var _lids: Node3D
+var _hump: Node3D
+var _clock: float = 0.0
+var _lash_in: float = 4.0
+var _lash_left: float = 0.0
+var _flick_in: float = 2.0
+var _flick_left: float = 0.0
+var _flick_ear: int = 0
+var _blink_in: float = 3.0
+var _blink_left: float = 0.0
+## Lo que hace sentada cuando se aburre: "lick", "stretch" o nada.
+var _idle: StringName = &""
+var _idle_in: float = 8.0
+var _idle_left: float = 0.0
+var _idle_total: float = 1.0
+var _menace: Node3D
+var _menace_in: float = 0.0
 
 func setup(stops: Array) -> void:
 	for item: Variant in stops:
@@ -34,6 +53,11 @@ func setup(stops: Array) -> void:
 	_head = _piece("cat_head", _body, Vector3(0.0, 0.285, -0.185))
 	for offset: Vector3 in [Vector3(-0.042, 0.19, -0.11), Vector3(0.042, 0.19, -0.11), Vector3(-0.046, 0.19, 0.10), Vector3(0.046, 0.19, 0.10)]:
 		_legs.append(_piece("cat_leg", _body, offset))
+	_tail = _piece("cat_tail", _body, Vector3(0.0, 0.228, 0.135))
+	_ears = [_piece("cat_ear_l", _head, Vector3(-0.036, 0.046, 0.004)), _piece("cat_ear_r", _head, Vector3(0.036, 0.046, 0.004))]
+	_lids = _piece("cat_lids", _head, Vector3(0.0, 0.006, 0.0))
+	_lids.visible = false
+	_hump = _piece("cat_hump", _body, Vector3(0.0, 0.205, 0.02))
 	_feet.enabled = false
 	_feet.target_position = Vector3.DOWN * (Tuning.CAT_STEP_M * 2.0)
 	add_child(_feet)
@@ -148,7 +172,12 @@ func _advance(delta: float) -> bool:
 
 func _animate(delta: float, camera: Camera3D, dist: float) -> void:
 	var blend := minf(delta * 6.0, 1.0)
-	if _walking and _pet_left <= 0.0:
+	var alarm := smoothstep(0.3, 0.6, _threat)
+	var moving := _walking and _pet_left <= 0.0
+	_clock += delta
+	_idle_tick(delta, moving or alarm > 0.0 or _pet_left > 0.0, dist)
+	_fidget(delta, alarm, moving)
+	if moving:
 		var dir := _walk_to - global_position
 		if Vector2(dir.x, dir.z).length() < 0.05:
 			_waypoint += 1
@@ -163,19 +192,133 @@ func _animate(delta: float, camera: Camera3D, dist: float) -> void:
 			_body.rotation.x = lerpf(_body.rotation.x, 0.0, blend)
 			_body.position.y = 0.0
 			return
-	# Sentada: lomo inclinado, patas traseras recogidas y la mirada en ti.
-	_body.rotation.x = lerpf(_body.rotation.x, 0.42 if _threat < 0.4 else 0.0, blend)
-	_body.position.y = lerpf(_body.position.y, -0.035 if _threat < 0.4 else 0.03, blend)
-	_body.scale.y = 1.0 + 0.012 * sin(Time.get_ticks_msec() * 0.0042) + 0.18 * smoothstep(0.3, 0.8, _threat)
+	# Sentada: lomo inclinado, patas traseras recogidas y la mirada en ti. Erizada, en pie y con las patas tiesas.
+	var calm := _threat < 0.4
+	var pitch := 0.42 if calm else 0.0
+	var height := -0.035 if calm else 0.035
+	var front := -0.42 if calm else 0.0
+	var rear := 0.75 if calm else 0.0
+	var ease := _idle_weight()
+	var paw := front
+	if _idle == &"stretch":
+		pitch = lerpf(pitch, -0.24, ease)
+		height = lerpf(height, -0.045, ease)
+		front = lerpf(front, 1.1, ease)
+		rear = lerpf(rear, 0.55, ease)
+		paw = front
+	elif _idle == &"lick":
+		paw = lerpf(front, 1.62 + 0.12 * sin(_clock * 9.0), ease)
+	_body.rotation.x = lerpf(_body.rotation.x, pitch, blend)
+	_body.position.y = lerpf(_body.position.y, height, blend)
+	_body.scale.y = 1.0 + 0.016 * sin(_clock * TAU / Tuning.CAT_BREATH_SEC) + 0.08 * alarm
 	for i in 4:
-		_legs[i].rotation.x = lerpf(_legs[i].rotation.x, -0.42 if i < 2 else 0.75, blend)
-	if dist < 12.0:
-		var to := camera.global_position - global_position
+		var aim := rear if i >= 2 else (paw if i == 1 else front)
+		_legs[i].rotation.x = lerpf(_legs[i].rotation.x, aim, blend)
+	if _idle == &"lick":
+		_head.rotation.y = lerp_angle(_head.rotation.y, -0.24 * ease, blend)
+		_head.rotation.x = lerpf(_head.rotation.x, (-0.42 + 0.13 * sin(_clock * 9.0)) * ease - _body.rotation.x, blend)
+	elif _idle == &"stretch":
+		_head.rotation.y = lerp_angle(_head.rotation.y, 0.0, blend)
+		_head.rotation.x = lerpf(_head.rotation.x, 0.45 * ease, blend)
+	elif dist < 12.0 or alarm > 0.0:
+		var target := camera.global_position
+		if alarm > 0.0 and _menace != null and is_instance_valid(_menace):
+			target = _menace.global_position + Vector3.UP * 1.4
+		var to := target - global_position
 		var yaw := wrapf(atan2(-to.x, -to.z) - rotation.y, -PI, PI)
 		if absf(yaw) > 1.2:
 			rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), blend * 0.3)
 		_head.rotation.y = lerp_angle(_head.rotation.y, clampf(yaw, -1.1, 1.1), blend)
 		_head.rotation.x = lerpf(_head.rotation.x, clampf(atan2(to.y - 0.3, Vector2(to.x, to.z).length()), -0.2, 0.7) - _body.rotation.x, blend)
+
+## Cuánto está metida en el gesto: entra y sale sin tirones.
+func _idle_weight() -> float:
+	if _idle == &"":
+		return 0.0
+	return smoothstep(0.0, 0.6, minf(_idle_total - _idle_left, _idle_left))
+
+func _idle_tick(delta: float, busy: bool, dist: float) -> void:
+	if busy:
+		_idle = &""
+		return
+	if _idle != &"":
+		_idle_left -= delta
+		if _idle_left <= 0.0:
+			_idle = &""
+		return
+	if dist > 14.0:
+		return
+	_idle_in -= delta
+	if _idle_in <= 0.0:
+		_idle_in = randf_range(Tuning.CAT_IDLE_MIN_SEC, Tuning.CAT_IDLE_MAX_SEC)
+		_idle = &"lick" if randf() < 0.65 else &"stretch"
+		_idle_total = Tuning.CAT_LICK_SEC if _idle == &"lick" else Tuning.CAT_STRETCH_SEC
+		_idle_left = _idle_total
+
+# Cola, orejas, párpados y lomo: lo que nunca se está quieto.
+func _fidget(delta: float, alarm: float, moving: bool) -> void:
+	var blend := minf(delta * 5.0, 1.0)
+	# La cola se mece y de vez en cuando da un latigazo.
+	_lash_in -= delta
+	if _lash_in <= 0.0:
+		_lash_in = randf_range(Tuning.CAT_LASH_MIN_SEC, Tuning.CAT_LASH_MAX_SEC)
+		_lash_left = Tuning.CAT_LASH_SEC
+	_lash_left = maxf(0.0, _lash_left - delta)
+	var done := 1.0 - _lash_left / Tuning.CAT_LASH_SEC
+	var lash := sin(PI * done) * sin(TAU * 1.5 * done) * deg_to_rad(Tuning.CAT_TAIL_LASH_DEG)
+	var sway := sin(_clock * TAU / Tuning.CAT_TAIL_SEC) * deg_to_rad(Tuning.CAT_TAIL_SWAY_DEG)
+	# Sentada la arrastra por el suelo; andando y erizada, en alto.
+	var raised := moving or alarm > 0.0 or _idle == &"stretch"
+	_tail.rotation.x = lerpf(_tail.rotation.x, (-0.15 if alarm > 0.0 else 0.15) if raised else 1.5, blend)
+	_tail.rotation.y = 0.0 if raised else sway + lash
+	_tail.rotation.z = (sway * 0.5 + lash) if raised else 0.0
+	var puff := 1.0 + 0.7 * alarm
+	_tail.scale = Vector3(puff, 1.0 + 0.15 * alarm, puff)
+	# El lomo sale de dentro del cuerpo al arquearse.
+	_hump.position.y = lerpf(_hump.position.y, 0.205 + 0.046 * alarm, blend)
+	_flick_in -= delta
+	if _flick_in <= 0.0:
+		_flick_in = randf_range(1.5, 6.0)
+		_flick_left = 0.3
+		_flick_ear = randi() % 2
+	_flick_left = maxf(0.0, _flick_left - delta)
+	var back := deg_to_rad(Tuning.CAT_EAR_BACK_DEG) * maxf(alarm, 0.3 if _idle == &"stretch" or _pet_left > 0.0 else 0.0)
+	for i in 2:
+		_ears[i].rotation.x = lerpf(_ears[i].rotation.x, back, blend)
+		var turn := sin(PI * _flick_left / 0.3) if i == _flick_ear else 0.0
+		_ears[i].rotation.y = turn * deg_to_rad(Tuning.CAT_EAR_DEG) * (-1.0 if i == 0 else 1.0)
+	_blink(delta, alarm)
+	_find_menace(delta, alarm)
+
+# Parpadeo lento; mientras la acarician entorna los ojos y erizada no los cierra.
+func _blink(delta: float, alarm: float) -> void:
+	var shut := 0.0
+	if alarm <= 0.0:
+		_blink_in -= delta
+		if _blink_in <= 0.0:
+			_blink_in = randf_range(3.0, 7.0)
+			_blink_left = Tuning.CAT_BLINK_SEC
+		_blink_left = maxf(0.0, _blink_left - delta)
+		shut = sin(PI * _blink_left / Tuning.CAT_BLINK_SEC)
+		if _pet_left > 0.0 or _idle == &"lick":
+			shut = 1.0
+	_lids.visible = shut > 0.05
+	_lids.scale.y = clampf(shut, 0.05, 1.0)
+
+func _find_menace(delta: float, alarm: float) -> void:
+	_menace_in -= delta
+	if alarm <= 0.0 or _menace_in > 0.0:
+		return
+	_menace_in = 0.5
+	_menace = null
+	var nearest := 40.0
+	for node: Node in get_tree().get_nodes_in_group("conductor"):
+		var other := node as Node3D
+		if other != null and other.is_visible_in_tree():
+			var gap := global_position.distance_to(other.global_position)
+			if gap < nearest:
+				nearest = gap
+				_menace = other
 
 func _piece(prop: String, parent: Node3D, pos: Vector3) -> Node3D:
 	var node := (load(PROP % prop) as PackedScene).instantiate() as Node3D

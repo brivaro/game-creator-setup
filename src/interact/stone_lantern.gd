@@ -46,7 +46,7 @@ func interact(_player: Node3D) -> void:
 	if not can_interact():
 		return
 	if not GameState.lantern_on:
-		EventBus.vo_line_requested.emit("speaker.protagonist", missing_vo)
+		EventBus.vo_answer_requested.emit("speaker.protagonist", missing_vo)
 		return
 	_spent = true
 	set_focused(false)

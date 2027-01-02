@@ -21,6 +21,10 @@ enum State { ASLEEP, PATROL, LISTEN, SUSPECT, INVESTIGATE, SEARCH, PURSUIT, ATTE
 ## Punto del grafo desde el que no pasa mientras falte la bandera.
 @export var blocked_from: int = -1
 @export var blocked_until: String = ""
+## Puntos del grafo en los que agacha la cabeza para pasar, y el que mira hacia arriba al llegar (el pie de una escalera).
+@export var low_points: PackedInt32Array = PackedInt32Array()
+@export var look_up_at: int = -1
+@export var look_up_to: Vector3 = Vector3.ZERO
 
 const EYE: Vector3 = Vector3(0.0, 1.85, 0.0)
 const ARRIVE_M: float = 0.35
@@ -54,10 +58,15 @@ var _cone: MeshInstance3D
 ## Segundos que aún puede quedarse quieto cuando tú te paras, y si ya se ha inclinado al retirarse.
 var _echo: float = 0.0
 var _rush: float = 0.0
+## Si corre a cuatro apoyos, cuánto lleva lejos de ti persiguiéndote y lo que le queda de estirarse el uniforme.
+var _low: bool = false
+var _far_for: float = 0.0
+var _tidy: float = 0.0
 var _arrived: float = 0.0
 var _waking: bool = false
 var _fading: bool = false
 var _bait: DroppedLantern
+var _listened: int = -1
 
 ## Memoria de esta partida.
 var _spots: Array[HideSpot] = []
@@ -67,6 +76,9 @@ var _escapes_running: int = 0
 ## Tensión acumulada (0..1) y segundos sin contacto.
 var _pressure: float = 0.0
 var _quiet: float = 0.0
+## El registro de un escondite contigo dentro, y lo que falta para que vuelva a hacerlo.
+var _close: CloseCall
+var _close_rest: float = 0.0
 
 func _ready() -> void:
 	add_to_group("conductor")
@@ -165,10 +177,13 @@ func figure() -> ConductorFigure:
 
 ## Vuelve al punto de partida tras atrapar al jugador o al reaparecer este. Lo aprendido se conserva.
 func reset_patrol() -> void:
+	_close = null
 	_rush = 0.0
+	_stand_up()
+	_tidy = 0.0
 	if once and _state != State.ASLEEP:
 		GameState.set_flag(stop_flag)
-	global_position = _spawn
+	global_position = _start_point()
 	_alert = 0.0
 	_pressure = 0.0
 	_quiet = 0.0
@@ -176,6 +191,12 @@ func reset_patrol() -> void:
 	reset_physics_interpolation()
 	if _state != State.ASLEEP:
 		_enter(State.PATROL)
+
+## Su sitio de siempre, salvo que quede encima de quien acaba de volver al punto guardado: entonces, lo más lejos que pueda.
+func _start_point() -> Vector3:
+	if _player == null or _spawn.distance_to(_player.global_position) >= Tuning.RESPAWN_CLEAR_M:
+		return _spawn
+	return _farthest_point()
 
 # --- Lo que puede distraerlo ------------------------------------------------------
 
@@ -235,6 +256,8 @@ func _enter(state: State) -> void:
 		EventBus.camera_shake_requested.emit(0.25)
 	if _state == State.PURSUIT and state != State.PURSUIT and _player and _player.is_sprinting_now():
 		_escapes_running += 1
+	if _low and state != State.PURSUIT:
+		_stand_up()
 	_state = state
 	_path = PackedVector3Array()
 	_wait = 0.0
@@ -261,12 +284,22 @@ func _physics_process(delta: float) -> void:
 		return
 	_mercy = maxf(0.0, _mercy - delta)
 	_rush = maxf(0.0, _rush - delta)
+	_tidy = maxf(0.0, _tidy - delta)
+	_close_rest = maxf(0.0, _close_rest - delta)
+	if _close:
+		_tick_close(delta)
+		return
 	var sees := _update_alert(delta)
 	_update_pressure(delta, sees)
 	var before := global_position
 	match _state:
 		State.PATROL:
 			if _travel(Tuning.conductor_patrol_mps * float(_mood[0]), delta):
+				if look_up_at >= 0 and global_position.distance_to(_astar.get_point_position(look_up_at)) < 0.6 and _listened != look_up_at:
+					_listened = look_up_at
+					_enter(State.LISTEN)
+					return
+				_listened = -1
 				_goal = _next_patrol()
 				_path = _route(_goal)
 				_patrol_index += 1 if _wander else 0
@@ -310,15 +343,20 @@ func _physics_process(delta: float) -> void:
 			else:
 				_tick_search(delta)
 		State.PURSUIT:
-			if sees:
+			_tick_gait(delta)
+			if sees and _same_floor():
 				_path = PackedVector3Array()
 				_step_to(_player.global_position, _pursuit_speed(), delta)
+			elif sees:
+				# Te ve, pero estás en otra altura: va al punto más cercano y desde ahí te mira.
+				_path = _route(_player.global_position)
+				_travel(_pursuit_speed(), delta)
 			else:
 				if _path.is_empty():
 					_path = _route(_cut_off_point())
 				if _travel(_pursuit_speed() * 0.9, delta):
 					_enter(State.SEARCH)
-			if _state == State.PURSUIT and _mercy <= 0.0 and global_position.distance_to(_player.global_position) < Tuning.conductor_reach_m and _line_of_sight():
+			if _state == State.PURSUIT and _mercy <= 0.0 and _same_floor() and global_position.distance_to(_player.global_position) < Tuning.conductor_reach_m and _line_of_sight():
 				_catch()
 				return
 		State.ATTENTION:
@@ -340,6 +378,27 @@ func _physics_process(delta: float) -> void:
 	var far := global_position.distance_to(_player.global_position)
 	EventBus.threat_changed.emit(_alert * (1.0 - smoothstep(16.0, 26.0, far)), State.keys()[_state])
 
+## De lejos deja de ser un señor y corre a cuatro apoyos. Cerca se levanta para cogerte, y eso te da un instante.
+func _tick_gait(delta: float) -> void:
+	var far := global_position.distance_to(_player.global_position)
+	if _low:
+		if _rush <= 0.0 and far < Tuning.conductor_beast_until_m:
+			_stand_up()
+			_tidy = 0.0
+		return
+	_far_for = _far_for + delta if far > Tuning.conductor_beast_from_m else 0.0
+	if _rush > 0.0 or _far_for > Tuning.conductor_beast_after_sec:
+		_low = true
+		_figure.crawl(true)
+		AudioManager.play_at("con_fold", global_position, 34.0)
+
+func _stand_up() -> void:
+	if _low:
+		_tidy = Tuning.conductor_tidy_sec
+	_low = false
+	_far_for = 0.0
+	_figure.crawl(false)
+
 ## Si te paras mientras viene, se para. Dura poco: luego sigue.
 func _echoes_player() -> bool:
 	return _echo > 0.0 and _player.velocity.length() < 0.15 and global_position.distance_to(_player.global_position) < Tuning.conductor_echo_m
@@ -353,7 +412,7 @@ func _animate(delta: float, speed: float) -> void:
 		State.ATTENTION:
 			_figure.hold("salute", 13.0)
 		State.SEARCH:
-			_figure.hold("peer" if _wait > 0.0 else "", 3.6)
+			_figure.hold("tidy" if _tidy > 0.0 else ("peer" if _wait > 0.0 else ""), 3.6)
 		State.INVESTIGATE:
 			_figure.hold("peer" if _arrived > 0.0 else ("listen" if _echoes_player() else ""), 5.0)
 		State.WITHDRAW:
@@ -364,6 +423,14 @@ func _animate(delta: float, speed: float) -> void:
 		_figure.watch(_player.camera_rig.camera.global_position)
 	else:
 		_figure.stop_watching()
+	if _state == State.LISTEN and _listened >= 0:
+		_figure.hold("listen", 3.0)
+		_figure.watch(look_up_to)
+		_face(look_up_to, delta * 3.0)
+	var stoop := 0.0
+	for id in low_points:
+		stoop = maxf(stoop, 1.0 - smoothstep(0.6, 1.5, global_position.distance_to(_astar.get_point_position(id))))
+	_figure.stoop(stoop)
 	_figure.animate(delta, speed, 1.0 if _state == State.PURSUIT else minf(_alert, 0.85))
 	_figure.set_alert(_alert)
 
@@ -373,15 +440,22 @@ func _hearing() -> float:
 	# La lluvia tapa los pasos. Parado a escuchar oye bastante mejor.
 	return float(_mood[2]) * _strength() * (1.6 if _state == State.LISTEN else 1.0) * lerpf(1.0, Tuning.rain_hearing_mult, RunVariation.rain_at(GameState.progress_m))
 
-## Afloja un poco si te ha cogido varias veces seguidas y aprieta en la dificultad alta.
+## Afloja un poco si te ha cogido varias veces seguidas y por cada viajero que ya no lo agarra; aprieta en la dificultad alta.
 func _strength() -> float:
-	return (1.18 if GameState.difficulty == 2 else 1.0) * (1.0 - 0.08 * float(mini(GameState.recent_catches, 4)))
+	return (1.18 if GameState.difficulty == 2 else 1.0) * (1.0 - 0.08 * float(mini(GameState.recent_catches, 4))) * (1.0 - Tuning.LOST_EASE * float(GameState.lost_returned()))
 
 func _pursuit_speed() -> float:
-	return (Tuning.conductor_rush_mps if _rush > 0.0 else Tuning.conductor_pursuit_mps) * _strength()
+	if _rush > 0.0:
+		return Tuning.conductor_rush_mps * _strength()
+	if _low:
+		return Tuning.conductor_beast_mps * _strength()
+	return Tuning.conductor_pursuit_mps * _strength() * lerpf(1.0, Tuning.conductor_rise_mult, _figure.lowness())
 
 func _update_alert(delta: float) -> bool:
 	if _state == State.ATTENTION:
+		return false
+	if GameState.debug.has("unseen"):
+		_alert = 0.0
 		return false
 	var to_player := _player.global_position - global_position
 	var dist := to_player.length()
@@ -419,8 +493,13 @@ func _update_alert(delta: float) -> bool:
 		_alert = maxf(0.0, _alert - delta * Tuning.conductor_alert_fall)
 	return sees
 
+## Otra planta es un salto de altura mayor que el que da una cuesta en esa distancia: el túnel baja, pero es el mismo suelo.
+func _same_floor() -> bool:
+	var to := _player.global_position - global_position
+	return absf(to.y) < maxf(Tuning.conductor_storey_m, Vector2(to.x, to.z).length() * Tuning.CONDUCTOR_SLOPE)
+
 func _line_of_sight() -> bool:
-	var query := PhysicsRayQueryParameters3D.create(global_position + EYE, _player.global_position + Vector3(0.0, 0.9, 0.0), 1)
+	var query := PhysicsRayQueryParameters3D.create(global_position + EYE, _player.sight_point(), 1)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 # --- Regulador de tensión ------------------------------------------------------------
@@ -459,7 +538,7 @@ func _farthest_point() -> Vector3:
 	var best := _spawn
 	for id in _astar.get_point_ids():
 		var p := _astar.get_point_position(id)
-		if p.distance_squared_to(_player.global_position) > best.distance_squared_to(_player.global_position):
+		if not _astar.is_point_disabled(id) and p.distance_squared_to(_player.global_position) > best.distance_squared_to(_player.global_position):
 			best = p
 	return best
 
@@ -484,6 +563,8 @@ func _plan_search() -> void:
 		_search.append(near[i].global_position)
 
 func _tick_search(delta: float) -> void:
+	if _tidy > 0.0:
+		return
 	if _search.is_empty():
 		_enter(State.PATROL)
 		return
@@ -494,7 +575,9 @@ func _tick_search(delta: float) -> void:
 			_path = PackedVector3Array([global_position])
 	if _wait <= 0.0 and not _travel(Tuning.conductor_investigate_mps * 0.85, delta):
 		return
-	# Llega, se asoma y escucha un momento.
+	# Llega, se asoma y escucha un momento. Si estás ahí bien escondido, lo registra despacio.
+	if _wait <= 0.0 and _try_close_call(target):
+		return
 	_wait += delta
 	_face(target, delta * 4.0)
 	if _wait > Tuning.conductor_search_sec:
@@ -505,6 +588,33 @@ func _tick_search(delta: float) -> void:
 			_last_seen = _player.global_position
 			_alert = 1.0
 			_enter(State.PURSUIT)
+
+func _try_close_call(target: Vector3) -> bool:
+	var spot := _spot_with_player(target)
+	if spot == null or spot.times_found > 0 or _close_rest > 0.0 or GameState.lantern_on or not _same_floor():
+		return false
+	if not _player.is_crouched() and (spot.door == null or not spot.door.is_shut()):
+		return false
+	if not CloseCall.fits(self, _player, spot.door):
+		return false
+	_close_rest = Tuning.CLOSE_CALL_REST_SEC
+	_close = CloseCall.new(self, _figure, _player, spot.door)
+	EventBus.hint_requested.emit("ui.hint.still", "", 5.0)
+	return true
+
+func _tick_close(delta: float) -> void:
+	var result := _close.tick(delta)
+	_figure.animate(delta, 0.0, 0.5)
+	EventBus.threat_changed.emit(_close.dread(), "CLOSE")
+	if result == CloseCall.Result.GOING:
+		return
+	_close = null
+	if result == CloseCall.Result.FOUND:
+		_catch()
+		return
+	# No te ha encontrado: se retira lejos y te deja un respiro para salir.
+	_alert = 0.0
+	_enter(State.WITHDRAW)
 
 func _spot_with_player(at: Vector3) -> HideSpot:
 	for spot in _spots:
@@ -522,8 +632,12 @@ func _cut_off_point() -> Vector3:
 
 # --- Movimiento -----------------------------------------------------------------------
 
+## Camino por el grafo. Si ya ha rebasado el primer punto no vuelve a él: recalculando a cada paso se quedaría yendo y viniendo.
 func _route(to: Vector3) -> PackedVector3Array:
-	return _astar.get_point_path(_astar.get_closest_point(global_position), _astar.get_closest_point(to))
+	var path := _astar.get_point_path(_astar.get_closest_point(global_position), _astar.get_closest_point(to))
+	if path.size() > 1 and global_position.distance_to(path[1]) < path[0].distance_to(path[1]) + ARRIVE_M:
+		path.remove_at(0)
+	return path
 
 ## Avanza por la ruta. Devuelve true cuando no queda camino.
 func _travel(speed: float, delta: float) -> bool:
@@ -560,8 +674,13 @@ func _catch() -> void:
 			spot.times_found += 1
 	if GameState.is_gentle():
 		EventBus.vo_flush_requested.emit()
-		EventBus.vo_line_requested.emit("speaker.conductor", "vo.caught")
-		reset_patrol()
+		EventBus.vo_answer_requested.emit("speaker.conductor", "vo.caught")
+		# En tranquila te pica el billete, se inclina y se va por su pie.
+		_figure.click()
+		if once:
+			GameState.set_flag(stop_flag)
+		else:
+			repel()
 		return
 	if GameState.has_flag("amulet") and not GameState.has_flag("amulet_used"):
 		GameState.set_flag("amulet_used")

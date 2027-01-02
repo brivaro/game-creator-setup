@@ -30,9 +30,17 @@ extends Resource
 @export var water_deep: Color = Color.BLUE
 @export var caustics: float = 1.0
 @export var lamps: float = 0.0
+## Luna de esta hora: dónde está, de qué color alumbra, cómo se ve en el cielo y su tamaño.
+@export var moon_azimuth_deg: float = 128.0
+@export var moon_elevation_deg: float = 40.0
+@export var moon_color: Color = Color(0.62, 0.76, 1.0)
+@export var moon_disc_color: Color = Color(0.95, 0.97, 1.0)
+@export var moon_size: float = 1.0
+## Niebla a ras de los arrozales (0..1).
+@export var mist: float = 0.0
 
-const FLOATS: Array[StringName] = [&"sun_elevation_deg", &"sun_energy", &"moon_energy", &"ambient_energy", &"fog_density", &"exposure", &"saturation", &"contrast", &"glow_intensity", &"stars", &"sun_disc", &"cirrus", &"caustics", &"lamps"]
-const COLORS: Array[StringName] = [&"sun_color", &"ambient_color", &"fog_color", &"sky_zenith", &"sky_middle", &"sky_horizon", &"sky_ground", &"cloud_light", &"cloud_shade", &"water_shallow", &"water_mid", &"water_deep"]
+const FLOATS: Array[StringName] = [&"sun_elevation_deg", &"sun_energy", &"moon_energy", &"ambient_energy", &"fog_density", &"exposure", &"saturation", &"contrast", &"glow_intensity", &"stars", &"sun_disc", &"cirrus", &"caustics", &"lamps", &"moon_elevation_deg", &"moon_size", &"mist"]
+const COLORS: Array[StringName] = [&"moon_color", &"moon_disc_color", &"sun_color", &"ambient_color", &"fog_color", &"sky_zenith", &"sky_middle", &"sky_horizon", &"sky_ground", &"cloud_light", &"cloud_shade", &"water_shallow", &"water_mid", &"water_deep"]
 
 ## Escribe en este recurso la mezcla de a y b.
 func blend_from(a: LightingPreset, b: LightingPreset, t: float) -> void:
@@ -42,6 +50,7 @@ func blend_from(a: LightingPreset, b: LightingPreset, t: float) -> void:
 		var from: Color = a.get(key)
 		set(key, from.lerp(b.get(key) as Color, t))
 	sun_azimuth_deg = rad_to_deg(lerp_angle(deg_to_rad(a.sun_azimuth_deg), deg_to_rad(b.sun_azimuth_deg), t))
+	moon_azimuth_deg = rad_to_deg(lerp_angle(deg_to_rad(a.moon_azimuth_deg), deg_to_rad(b.moon_azimuth_deg), t))
 
 ## Lluvia sobre la hora actual (r de 0 a 1). Misma cuenta que rainy() en tools/world/tod.mjs.
 func apply_rain(r: float) -> void:

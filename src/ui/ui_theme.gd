@@ -95,7 +95,19 @@ static func create_theme() -> Theme:
 	t.set_font_size("font_size", "CheckButton", 15)
 	t.set_color("font_color", "CheckButton", Color(0.94, 0.91, 0.85, 1.0))
 	t.set_color("font_hover_color", "CheckButton", Color(1.0, 0.94, 0.80, 1.0))
+	t.set_stylebox("focus", "CheckButton", _stylebox(Color.TRANSPARENT, Color(1.0, 0.80, 0.44, 1.0), 2, 6, 6, 4))
 	return t
+
+## Caja de los subtítulos: 0 sin fondo, 1 suave, 2 opaco.
+static func subtitle_box(background: int) -> StyleBox:
+	var box := _stylebox(Color(0.04, 0.06, 0.12, 0.80), Color(0.88, 0.80, 0.64, 0.22), 1, 6, 22, 10)
+	if background == 0:
+		box.bg_color = Color.TRANSPARENT
+		box.set_border_width_all(0)
+		box.shadow_size = 0
+	elif background >= 2:
+		box.bg_color = Color(0.015, 0.02, 0.045, 0.98)
+	return box
 
 static func _stylebox(fill: Color, border: Color, border_w: int, radius: int, pad_x: int, pad_y: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()

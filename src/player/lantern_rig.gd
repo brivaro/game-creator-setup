@@ -41,17 +41,29 @@ func _ready() -> void:
 	EventBus.flag_set.connect(func(flag: String) -> void:
 		if flag == "has_lantern" and not GameState.lantern_on:
 			toggle()
+		elif flag == "visit_over" and GameState.needs_candle():
+			_lose_candle()
 	)
+
+func _lose_candle() -> void:
+	if GameState.lantern_on:
+		GameState.lantern_on = false
+		EventBus.lantern_toggled.emit(false)
+		AudioManager.play_ui("snuff")
+	EventBus.vo_line_requested.emit("speaker.protagonist", "vo.ch6.no_candle")
 
 func toggle() -> void:
 	if _dropped:
+		return
+	if GameState.needs_candle():
+		AudioManager.play_ui("snuff")
 		return
 	GameState.lantern_on = not GameState.lantern_on
 	EventBus.lantern_toggled.emit(GameState.lantern_on)
 
 ## Deja el farolillo encendido en el suelo, delante del jugador, y se queda a oscuras.
 func drop(player: PlayerController) -> void:
-	if _dropped or not GameState.has_flag("has_lantern") or not player.is_on_floor():
+	if _dropped or not GameState.has_flag("has_lantern") or GameState.needs_candle() or not player.is_on_floor():
 		return
 	# El asa tiene que caber y la base debe apoyarse en suelo transitable.
 	var space := player.get_world_3d().direct_space_state

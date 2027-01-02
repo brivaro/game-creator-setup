@@ -23,6 +23,8 @@ func _ready() -> void:
 		var mesh := node as MeshInstance3D
 		mesh.material_override = _ghost_mat
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Quien aparece en un recuerdo respira y parpadea.
+	LivingFigure.wake(_target.get_node("Visual") as Node3D)
 	_target.enabled = false
 	body_entered.connect(_on_entered)
 	body_exited.connect(func(_body: Node3D) -> void: _target.enabled = false)

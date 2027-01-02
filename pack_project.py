@@ -2,11 +2,14 @@
 """Lleva el proyecto entero en varios .txt (un zip en base64, partido) y lo recompone.
 
   python3 pack_project.py pack              crea la carpeta <proyecto>-txt, con las partes, junto a la del proyecto
+  python3 pack_project.py pack fresh        antes de empaquetar rehace todo lo que sale de un guion: mundo, sonido, música,
+                                            láminas, sellos, imágenes de Steam, arte y referencias
   python3 pack_project.py pack source       igual, pero solo la fuente: pocas partes de medio millón de caracteres, que
                                             caben en un documento de Google. Lo demás se copia del proyecto anterior o
                                             se genera al recomponer, con Node 22 y Chrome
   python3 pack_project.py unpack <carpeta con las partes> [proyecto anterior]
-                                            recompone la carpeta <proyecto> donde se ejecuta
+                                            recompone la carpeta <proyecto> donde se ejecuta. Nunca toca la anterior: de
+                                            ella copia lo que solo existe en ese equipo (fuentes, ajustes de exportación)
 
 En un equipo sin Git LFS hay ficheros que solo son un puntero (fuentes, pasos). Viajan tal cual: al recomponer,
 indica la carpeta donde ya tenías el proyecto y se rellenan desde ahí, comprobando que son exactamente los mismos.
@@ -38,6 +41,8 @@ SOURCE_PART_BYTES = 500_000 // 77 * LINE_BYTES
 PART_NAME = re.compile(r"(.+)\.parte(\d+)de(\d+)(?:\.txt|\.docx)*")
 # El envío de solo fuente lleva esta lista: imágenes que faltan, con su huella.
 OMITTED = "omitted.json"
+# Imágenes que no rehace ningún generador ni están en un proyecto anterior: viajan también en el envío ligero.
+ALWAYS_SENT = {"assets/textures/pbr_cc0/cobble_height.png"}
 GENERATORS = [
     ["textures.mjs"],
     ["build.mjs"],
@@ -45,7 +50,10 @@ GENERATORS = [
     ["music.mjs"],
     ["preview/shot.mjs", "assets/world/diary", "--art", "--w=1000", "--h=800"],
     ["preview/shot.mjs", "assets/world/stamps", "--stamps"],
+    ["preview/gallery.mjs"],
 ]
+# Lo que es de cada equipo y Git no guarda, y los vídeos, que no viajan: viene del proyecto anterior.
+LOCAL_FILES = ["export_presets.cfg", "override.cfg", "addons/godot_ai", "game/videos"]
 
 
 def pointer_hash(path):
@@ -88,7 +96,7 @@ def is_image(path):
 
 
 def generate(target):
-    """Genera mundo, sonido, música, láminas y sellos. Devuelve los pasos que fallan."""
+    """Genera mundo, sonido, música, láminas, sellos e imágenes de tienda y documentación. Devuelve los pasos que fallan."""
     failed = []
     for step in GENERATORS:
         print("Generando:", step[0], *step[1:2], flush=True)
@@ -141,7 +149,7 @@ def pack(source_only=False):
                     relative = path.relative_to(ROOT)
                     if source_only and is_generated(relative):
                         continue
-                    if source_only and is_image(path):
+                    if source_only and is_image(path) and relative.as_posix() not in ALWAYS_SENT:
                         omitted[relative.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
                         continue
                     archive.write(path, relative)
@@ -188,9 +196,28 @@ def unpack(folder, previous=None):
     missing = fill_pointers(target, previous) if previous else list(find_pointers(target))
     if (target / OMITTED).is_file():
         finish_source(target, previous)
+    if previous:
+        keep_local(target, previous)
     if missing:
         print(f"Faltan {len(missing)} ficheros de Git LFS, por ejemplo {missing[0]}.")
         print("Vuelve a recomponer indicando la carpeta del proyecto anterior, o cópialos de allí.")
+
+
+def keep_local(target, previous):
+    for name in LOCAL_FILES:
+        source, place = previous / name, target / name
+        files = [path for path in source.rglob("*") if path.is_file()] if source.is_dir() else [source] if source.is_file() else []
+        copied = 0
+        for path in files:
+            spot = place / path.relative_to(source) if source.is_dir() else place
+            if not spot.exists():
+                spot.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, spot)
+                copied += 1
+        if copied:
+            print(f"{name}: del proyecto anterior, {copied} fichero(s).")
+    if (previous / ".git").is_dir():
+        print(f"El historial de Git sigue en {previous}. Para continuarlo aquí, mueve su carpeta .git a {target}.")
 
 
 def finish_source(target, previous):
@@ -207,15 +234,21 @@ def finish_source(target, previous):
     textures = [name for name in lost if name.startswith("assets/")]
     if textures:
         print(f"FALTAN {len(textures)} texturas del proyecto anterior, por ejemplo {textures[0]}. Sin ellas no se ve bien.")
-    if len(lost) > len(textures):
-        print(f"No vienen {len(lost) - len(textures)} imágenes de documentación y tienda. No hacen falta para jugar.")
     for command in generate(target):
         print(f"FALLÓ, repítelo desde {target}: {command}")
+    still = [name for name in lost if not name.startswith("assets/") and not (target / name).is_file()]
+    if still:
+        print(f"No vienen {len(still)} imágenes de documentación. No hacen falta para jugar.")
 
 
 if __name__ == "__main__":
     args = sys.argv[1:]
     if args == ["pack"]:
+        pack()
+    elif args == ["pack", "fresh"]:
+        broken = generate(ROOT)
+        if broken:
+            sys.exit("No se empaqueta: falla " + "; ".join(broken))
         pack()
     elif args == ["pack", "source"]:
         pack(source_only=True)
