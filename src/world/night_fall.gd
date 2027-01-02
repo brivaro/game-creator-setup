@@ -108,7 +108,7 @@ func _fall_down(cam: Camera3D, behind: Vector3) -> void:
 	# Al ras del asfalto y mirando un poco al suelo: del que llega solo entran los pies y el bajo del abrigo.
 	var down := Transform3D(Basis.looking_at(-behind + Vector3.DOWN * FLOOR_LOOK, Vector3.UP) * Basis(Vector3.BACK, 1.38), ground - behind * 0.45 + Vector3.UP * 0.14)
 	var tw := cam.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_method(func(t: float) -> void: cam.global_transform = from.interpolate_with(down, t), 0.0, 1.0, 0.46)
+	tw.tween_method(func(weight: float) -> void: cam.global_transform = from.interpolate_with(down, weight), 0.0, 1.0, 0.46)
 	tw.tween_callback(func() -> void: AudioManager.play_at("thud", ground, 12.0))
 	_lids.move_to(0.72, 0.5)
 	await tw.finished

@@ -23,10 +23,10 @@ func show_options(labels: Array[String], selected: int) -> void:
 	index = clampi(selected, 0, maxi(labels.size() - 1, 0))
 	_draw_text()
 
-func step(by: int, wrap: bool = false) -> void:
+func step(by: int, wrap_around: bool = false) -> void:
 	if _labels.is_empty():
 		return
-	var next := posmod(index + by, _labels.size()) if wrap else clampi(index + by, 0, _labels.size() - 1)
+	var next := posmod(index + by, _labels.size()) if wrap_around else clampi(index + by, 0, _labels.size() - 1)
 	if next == index:
 		return
 	index = next

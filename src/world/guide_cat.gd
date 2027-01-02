@@ -198,16 +198,16 @@ func _animate(delta: float, camera: Camera3D, dist: float) -> void:
 	var height := -0.035 if calm else 0.035
 	var front := -0.42 if calm else 0.0
 	var rear := 0.75 if calm else 0.0
-	var ease := _idle_weight()
+	var idle_weight := _idle_weight()
 	var paw := front
 	if _idle == &"stretch":
-		pitch = lerpf(pitch, -0.24, ease)
-		height = lerpf(height, -0.045, ease)
-		front = lerpf(front, 1.1, ease)
-		rear = lerpf(rear, 0.55, ease)
+		pitch = lerpf(pitch, -0.24, idle_weight)
+		height = lerpf(height, -0.045, idle_weight)
+		front = lerpf(front, 1.1, idle_weight)
+		rear = lerpf(rear, 0.55, idle_weight)
 		paw = front
 	elif _idle == &"lick":
-		paw = lerpf(front, 1.62 + 0.12 * sin(_clock * 9.0), ease)
+		paw = lerpf(front, 1.62 + 0.12 * sin(_clock * 9.0), idle_weight)
 	_body.rotation.x = lerpf(_body.rotation.x, pitch, blend)
 	_body.position.y = lerpf(_body.position.y, height, blend)
 	_body.scale.y = 1.0 + 0.016 * sin(_clock * TAU / Tuning.CAT_BREATH_SEC) + 0.08 * alarm
@@ -215,11 +215,11 @@ func _animate(delta: float, camera: Camera3D, dist: float) -> void:
 		var aim := rear if i >= 2 else (paw if i == 1 else front)
 		_legs[i].rotation.x = lerpf(_legs[i].rotation.x, aim, blend)
 	if _idle == &"lick":
-		_head.rotation.y = lerp_angle(_head.rotation.y, -0.24 * ease, blend)
-		_head.rotation.x = lerpf(_head.rotation.x, (-0.42 + 0.13 * sin(_clock * 9.0)) * ease - _body.rotation.x, blend)
+		_head.rotation.y = lerp_angle(_head.rotation.y, -0.24 * idle_weight, blend)
+		_head.rotation.x = lerpf(_head.rotation.x, (-0.42 + 0.13 * sin(_clock * 9.0)) * idle_weight - _body.rotation.x, blend)
 	elif _idle == &"stretch":
 		_head.rotation.y = lerp_angle(_head.rotation.y, 0.0, blend)
-		_head.rotation.x = lerpf(_head.rotation.x, 0.45 * ease, blend)
+		_head.rotation.x = lerpf(_head.rotation.x, 0.45 * idle_weight, blend)
 	elif dist < 12.0 or alarm > 0.0:
 		var target := camera.global_position
 		if alarm > 0.0 and _menace != null and is_instance_valid(_menace):

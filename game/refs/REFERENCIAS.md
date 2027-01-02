@@ -2,7 +2,7 @@
 
 Qué mirar y qué tomar de cada imagen y vídeo. `.gdignore` evita que Godot importe esta carpeta.
 
-La carpeta `06_qa/` contiene capturas de incidencias del juego. Consultar el [roadmap y los criterios de corrección](../06_ROADMAP_FASES_Y_QA.md) para localizar cada caso. Las imágenes de esa carpeta muestran defectos que hay que revisar.
+En [06_qa/](06_qa/) se conservan los originales del autor para revisión interna. El roadmap enlaza las [58 capturas A–C](../06_ROADMAP_FASES_Y_QA.md#series-a-c) y las [40 capturas D01–D40](../06_ROADMAP_FASES_Y_QA.md#serie-d) con sus incidencias y criterios de cierre. La serie D sigue el orden de envío. Las observaciones de sonido y movimiento se comprueban en partida.
 
 ## 1. Imágenes
 

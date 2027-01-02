@@ -36,7 +36,6 @@ var _hints: Array[Label] = []
 var _turner := ItemTurner.new()
 var _selected: int = -1
 var _pad_shown: bool = false
-var _stick_side: int = 0
 
 static func lost_slots() -> Array[Array]:
 	var slots: Array[Array] = []

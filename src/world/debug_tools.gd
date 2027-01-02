@@ -410,7 +410,9 @@ func _note(text: String) -> void:
 	image.save_jpg("%s/%s.jpg" % [folder(), stamp], 0.9)
 	var eye := player.camera_rig.camera.global_position
 	var aim := _aim()
-	var seen: Variant = null if aim.is_empty() else _round(aim["position"] as Vector3)
+	var seen: Variant = null
+	if not aim.is_empty():
+		seen = _round(aim["position"] as Vector3)
 	var line := {"foto": stamp + ".jpg", "nota": text, "ojos": _round(eye), "mira_a": seen, "s": snappedf(GameState.progress_m, 0.1), "capitulo": GameState.current_chapter, "punto": GameState.checkpoint_id, "semilla": [GameState.run_index, GameState.run_seed], "dificultad": GameState.difficulty, "fps": Engine.get_frames_per_second(), "banderas": GameState.flags.keys()}
 	var path := folder() + "/fallos.jsonl"
 	var file := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)

@@ -2,17 +2,18 @@
 
 ## Por dónde vamos
 
-**El juego está completo de principio a fin**: ocho capítulos, una noche obligatoria, seis zonas a las que se puede entrar o no, cinco objetos perdidos y cuatro finales. Está construido y comprobado en un Mac sin Godot. **Lo que falta es verlo en el motor, medirlo, escucharlo y ponerlo delante de gente.**
+**La campaña está construida de principio a fin**, con ocho capítulos, una noche obligatoria, seis zonas opcionales, cinco objetos perdidos y cuatro finales. **Está abierta la [serie D de revisión en Godot](#serie-d)**, con 40 capturas del autor y observaciones de partida. Empezar por los 17 errores comunicados y el desborde de Ajustes. Quedan la validación en el motor, las mediciones de rendimiento y sonido y las pruebas con jugadores.
 
 - **Cerrado**: comprobado, con la prueba que lo vigila. No hace falta volver a revisarlo.
 - **Falta Godot**: funciona con los guiones reales ejecutados en Node y en las fotos del visor. Solo queda verlo en el motor.
 - **Pendiente**: no está hecho.
+- **Reabierto** indica que la [serie D](#serie-d) aporta un caso que las pruebas anteriores dejan fuera.
 
 Para probarlo a mano, con las soluciones: [09 · Qué probar](09_QUE_PROBAR.md). Para saber qué hay en cada rincón: [08 · Guía completa](08_GUIA_COMPLETA.md).
 
 ### Siguiente paso, en este orden
 
-1. **En el PC con Godot**: desempaquetar, importar, pasar las pruebas y jugar una partida entera (bloque 1). Con F3, la tecla **9** apunta cada fallo en `build/fallos/`.
+1. **Reproducir la [serie D](#serie-d)**, ampliar las pruebas y jugar una partida entera en Godot (bloque 1). Con F3, la tecla **9** apunta cada fallo en `build/fallos/`.
 2. **Medir el rendimiento** y bajar lo que haga falta (bloque 2). Es lo único que puede obligar a recortar.
 3. **Escuchar con cascos** y ajustar volúmenes (bloque 3).
 4. **Cinco personas sin ayuda** (bloque 4). De ahí sale lo que de verdad hay que cambiar.
@@ -23,12 +24,13 @@ Para probarlo a mano, con las soluciones: [09 · Qué probar](09_QUE_PROBAR.md).
 | Clave | Qué | Estado | Cómo se comprueba |
 |---|---|---|---|
 | BAN | Banco sin motor: pruebas y campaña completa con los guiones reales | Cerrado | `tools/gdsim/run.mjs`, `campaign.mjs` |
+| GPU | Agotamiento del búfer de parámetros de shader al cargar la vegetación | Cerrado | Arranque en Godot 4.8, Forward+ y Direct3D 12 con 131 072 huecos. `check.mjs` detecta si las celdas con LOD superan la capacidad |
 | INU | Mapa cerrado: sin vacíos, caídas, trampas, fugas ni objetos inalcanzables | Cerrado | `flood.mjs`, `reach.mjs` |
-| APO | Nada en el aire: esquinas, postes, cables, hierba, árboles, objetos sueltos | Cerrado | `support.mjs` |
-| CAR | Cosas a medias: postes que cuelgan, ventanas cortadas por un muro, muebles sin costado, piezas a las que les falta una cara | Cerrado | `carpentry.mjs`, desde cada sitio que se pisa |
+| APO | Apoyos de esquinas, postes, cables, vegetación y objetos | Reabierto · FRU y BIC | Ampliar `support.mjs` a los anclajes internos |
+| CAR | Postes, ventanas, muebles, piezas incompletas y penetraciones | Reabierto · TRE, BIL, SOM y GRA | Ampliar `carpentry.mjs` a más vistas, modelos e instancias |
 | JUS | Tras atraparte en el túnel reaparecía a ocho metros y despierto, y en cuesta se quedaba yendo y viniendo sin perseguirte | Cerrado | Suite de reglas; campañas con semillas 5, 7, 12, 21 y 1742 en dificultad 1 y 2 |
 | NUM | Vértices que no son números: no se ven aquí y en Godot pueden borrar un trozo de malla. Había en cinco zonas | Cerrado | `check.mjs`, `who.mjs --nan` |
-| PAR | Texturas solapadas que parpadean, en cualquier orientación | Cerrado | `flicker.mjs`. `planes.mjs` las separa al construir |
+| PAR | Texturas solapadas que parpadean | Reabierto · PAR | Complementar `flicker.mjs` y `planes.mjs` con pruebas en movimiento |
 | REC2 | El recuerdo inalcanzable que impedía el tercer final | Cerrado | Campaña `--end=ask` |
 | TEX | Muros invisibles que paraban la vista, la mano y las piedras | Cerrado | Capa propia (`Tuning.LIMIT_LAYER`) |
 | GUIA | Guía completa y lista de qué probar | Cerrado | `guide.mjs --write` la rehace desde el mundo |
@@ -43,12 +45,12 @@ Para probarlo a mano, con las soluciones: [09 · Qué probar](09_QUE_PROBAR.md).
 | DEP | Depósito del túnel, relojes y cuarto final | Falta Godot | Campaña `--end=home` |
 | ESP | Espantapájaros junto a la cuerda, con la cara a la vista, que se arriman | Falta Godot | Cálculo de visibilidad y campaña |
 | REV | Revisor vivo: abrigo con inercia, pies clavados, carrera a cuatro patas, cuatro capturas | Falta Godot | `motion.mjs --check` a 30, 60 y 144 pasos por segundo |
-| MAN | Recuerdo de la mano: brazos enteros y la mano que sube de lo negro | Falta Godot | Fotos en 4:3, 16:9 y 21:9 |
-| CPO | Tu cuerpo: sin hueco al mirar abajo; figura entera en el modo foto, de pie y en cuclillas | Falta Godot | Prueba de reglas y fotos por los cuatro lados |
-| GEN | Mio, viajeros y gata con párpados, respiración y mirada | Falta Godot | Suite de reglas y fotos a 70 cm |
+| MAN | Recuerdo de la mano y transición a negro | Pendiente · MAN | [Secuencia del vagón](#inicio-y-tren) en 4:3, 16:9 y 21:9 |
+| CPO | Cuerpo en primera persona y modo foto | Pendiente · CPO y FAR | [Barrido de cámara y agarre](#cuerpo-y-bicicleta) |
+| GEN | Mio, viajeros y gata con párpados, respiración y mirada | Falta Godot · revisar GAT | Suite de reglas, fotos a 70 cm y [movimiento de la gata](#cuerpo-y-bicicleta) |
 | BOL | Objetos en su propio botón (`I`), fuera de la pausa | Falta Godot | Suite de interfaz |
-| AJU | Ajustes de vídeo, calidades, teclas reasignables | Falta Godot | Suite de interfaz |
-| SON2 | Diálogos sin repetir ni llegar tarde; lluvia que gotea; música que calla | Falta Godot | `campaign.mjs --voices`, `check_audio.mjs` |
+| AJU | Ajustes de vídeo, calidades y teclas reasignables | Pendiente · AJU | [Desborde al abrir Ajustes](#inicio-y-tren) en la suite de interfaz |
+| SON2 | Diálogos, lluvia y pausas musicales | Pendiente · TIM, MAR y MUS | `campaign.mjs --voices`, `check_audio.mjs` y [mezcla en partida](#sonido-en-partida) |
 | ARM | Puertas de tablas en los armarios de Mio, la casona y el baño. Él las abre y alarga la mano; quieto, se va. Pasa también en los escondites sin puerta | Falta Godot | Suite de reglas (falla si se quita la regla), campaña, `night.mjs armario` |
 | MES | La mesa puesta: se lleva tu vela y hay que volver a la calle, de noche, con todo el pueblo de paja cenando | Falta Godot | Campaña: sin vela ni enciende ni abre, se callan, pasa a un metro y se va. `night.mjs mesa` |
 | HOR | Volver atrás adelantaba la hora | Cerrado | Suite de reglas |
@@ -68,10 +70,109 @@ Comandos en [01 · Arquitectura](01_ARQUITECTURA_Y_STACK.md). Importar, compilar
 - [ ] **Modo foto** de pie, en cuclillas, en la bici y con siete años. En el susto del espejo, la foto también le enseña a él a tu espalda.
 - [ ] **Guardar y seguir** en los 14 puntos, cerrando el juego entre medias.
 - [ ] **Diez reinicios seguidos** sin que crezcan nodos ni memoria.
+- [ ] **Suites de Godot sin ventana**. `test_ui_layout.gd` detecta desbordes en Ajustes y agota su tiempo. `test_gameplay_rules.gd` también agota su tiempo en Godot y pasa en la simulación de Node.
 
-### Defectos de las 58 capturas del autor
+### Serie D
 
-Las capturas están en [refs/06_qa](refs/06_qa/) (con Git LFS). Las que tienen una regla que las vigila están cerradas. Las demás se ven bien en el visor, pero **una foto no cierra un caso**: falta verlas jugando. Si una partida vuelve a enseñar alguno, se reabre aquí con metros y captura, y se busca la regla que lo habría cazado.
+**Pendiente · 46 fichas y 40 capturas de partida.** Cada enlace D01–D40 abre el PNG original en [06_qa](refs/06_qa/). «Relato» indica que hay que reproducir el caso. Una foto localiza el objeto, pero por sí sola no prueba un fallo de movimiento, sonido o temporización. Las filas con «Propuesta» son cambios de diseño. Las pruebas de cierre describen el trabajo pendiente.
+
+**Orden sugerido.** Empezar por los errores de Godot y Ajustes. Seguir con cámara, controles y sucesos que el jugador puede perderse. Usar los ejemplos del billete, el cazo, la bici y la granja para ampliar los detectores antes de retocar modelos en serie. Medir la mezcla y el coste de efectos en los mismos puntos antes y después.
+
+[Inicio y tren](#inicio-y-tren) · [Cuerpo y bicicleta](#cuerpo-y-bicicleta) · [Estación e interacción](#estación-e-interacción) · [Arrozales y bosque](#arrozales-y-bosque) · [Luz y agua](#luz-y-agua) · [Sonido](#sonido-en-partida) · [Pruebas](#pruebas-para-la-serie-d)
+
+#### Inicio y tren
+
+| Clave | Evidencia | Qué cambiar o investigar | Cómo comprobarlo |
+|---|---|---|---|
+| GOD | Relato | **Revisar los 17 errores de Godot**. Guardar la salida completa del depurador con la escena y la acción que los producen. Separar errores, avisos y repeticiones por mensaje, archivo, línea y pila. | Dar cuenta de las 17 entradas, reproducir cada causa y repetir arranque, recorrido y salida. Adjuntar recuento antes y después. Los tiempos agotados de las suites se investigan aparte. |
+| AJU | [D01](refs/06_qa/D01.png) | Al abrir Ajustes, el panel crece, la cabecera se sale por arriba y queda un gran vacío abajo. Acotar el panel a la pantalla y hacer desplazable solo el contenido que lo precise. | El registro local de `test_ui_layout.gd` ya muestra «Ajustes fuera de pantalla». Hacer que la suite termine y recorrer todas las pestañas en 4:3, 16:9, 16:10 y 21:9, nueve idiomas y texto ampliado. Título, foco, opciones y vuelta siempre accesibles con ratón, teclado y mando. |
+| TIT | Relato | Propuesta para `ui.subtitle`. Cambiar «Llevas diecisiete veranos sin picar ese billete.» por «Han pasado diecisiete veranos. El Revisor aún te espera.» | Leer sobre la portada, sin desvelar lo que pasó con Mio. Validar tono antes de traducir y comprobar que cabe en los nueve idiomas. |
+| CINE | [D05](refs/06_qa/D05.png) | Un clic permite desviar la cámara al empezar partida. Reservar la vista al guion durante la presentación y vaciar el movimiento acumulado al devolver el control. | Comparar la trayectoria de cámara con y sin clic, arrastre y stick mantenido en cada plano. Debe coincidir hasta tomar el control, también al saltar la intro, sin giro residual. |
+| TRE | [D05](refs/06_qa/D05.png) [D09](refs/06_qa/D09.png) [D10](refs/06_qa/D10.png) | Completar bóveda, laterales, fondo y encuentro del túnel con el terreno. Por debajo de las puertas cerradas se ve el balasto. Ajustar bajos, umbrales y juntas sin trabar la apertura. | Recorrer la salida del túnel fotograma a fotograma y barrer las puertas desde dentro y fuera, sentado, de pie y agachado. Ninguna vista al exterior a través de una pieza opaca. |
+| VAG | [D05](refs/06_qa/D05.png) [D07](refs/06_qa/D07.png) [D09](refs/06_qa/D09.png) [D12](refs/06_qa/D12.png) | Detallar testero, faros, enganches, rodaje y techo. Dentro, revisar puerta de cabina, ventana negra, pasamanos, portaequipajes, remates del piso y molduras. Contrastar con las referencias de [interior](refs/01_mediodia/env_01_train_interior_pov.jpg) y [exterior](refs/01_mediodia/mood_05_coastal_train_hero.jpg) y las próximas del autor. | Comparar silueta desde la cinemática y detalles a un metro. Revisar la cabina tanto a pleno sol como al entrar al túnel, separando vidrio oscuro de huecos accidentales. |
+| BIL | [D06](refs/06_qa/D06.png) [D08](refs/06_qa/D08.png) | El billete infantil tiene tajos diagonales y la impresión queda suelta. Se aprecia también en el asiento. Revisar triangulación, caras y posición de la tinta en el modelo compartido. | Girar ambas caras y el canto en el visor de objetos a ambos extremos de zoom. Papel continuo y «1742» dentro del borde, también en el banco. |
+| SOM | [D07](refs/06_qa/D07.png) [D14](refs/06_qa/D14.png) [D26](refs/06_qa/D26.png) [D35](refs/06_qa/D35.png) | Desde abajo desaparecen partes del ala y la cinta del sombrero. Revisar también la campanilla de vidrio y el cazo de agua (`hishaku`), incluido el interior, el fondo y la unión del mango. | Rodear cada pieza por arriba y abajo. Deben conservar espesor y reverso donde corresponde, con la boca del cazo abierta y la transparencia intencional de la campanilla. Aplicar la prueba de caras a todas sus variantes. |
+| MAN | [D09](refs/06_qa/D09.png) [D11](refs/06_qa/D11.png) | En «No me sueltes» el negro corta el vagón en polígonos, las manos brillan demasiado y se ve el interior del puño. Revisar la transición, el contacto de los dedos y el origen de ambos brazos. | Repetir entrada, agarre y retirada con las mismas cámaras. Medir saltos de luminosidad fuera del fundido previsto, comprobar que no asoman bordes de la máscara y revisar el gesto en Godot. |
+| MIR | Relato | A veces el juego atribuye una mirada al Revisor sentado aunque el jugador mire a otro lado. Registrar qué activa la frase y separar aparición, detección y diálogo. | Probar de espaldas, de perfil, en el borde, tapado, en un barrido rápido y al sostener la mirada. Solo la última vista directa y mantenida debe contar, una vez. Guardar ángulo, visibilidad, duración y bandera. |
+
+#### Cuerpo y bicicleta
+
+| Clave | Evidencia | Qué cambiar o investigar | Cómo comprobarlo |
+|---|---|---|---|
+| GAT | [D02](refs/06_qa/D02.png) | La gata fuerza el cuello y las patas traseras. Revisar silueta, reparto de peso y transiciones entre sentarse, mirar, levantarse, andar y girar. | Medir apoyos, deslizamiento, ángulos y continuidad entre poses a 30, 60 y 144 pasos/s. Filmar de lado y desde arriba mientras guía al jugador. |
+| FAR | [D03](refs/06_qa/D03.png) [D04](refs/06_qa/D04.png) | En foto se ven el cuerpo con ambos brazos abajo y otra manga flotando. En primera persona el asa queda por fuera de los dedos. Vincular el farolillo a la palma, cerrar los dedos y hacer coincidir pose, luz y balanceo. | Encender, caminar, agacharse y cambiar a foto. Un solo brazo por lado y un solo farolillo. Medir distancia entre asa y agarre en toda la animación, sin atravesar la mano. |
+| CPO | [D08](refs/06_qa/D08.png) [D23](refs/06_qa/D23.png) | Al bajar la vista o mirar atrás en bici se ve el cierre del cuello y el interior de los hombros. En foto la cámara puede atravesar al personaje. Ajustar postura, límites de inclinación y distancia de cámara al cuerpo. | Barrer inclinación y giro con cada campo de visión, de pie, sentado, agachado, de niño y en bici. Orbitar y acercarse en foto. Se puede mirar atrás y ver los pies sin entrar en el torso. |
+| RUM | [D23](refs/06_qa/D23.png) | `bicycle.gd` usa `player.look_yaw()` para dirigir. Propuesta de conducción con teclas o stick izquierdo y vista libre con ratón o stick derecho. Admitir una leve reacción inicial limitada, sin acumular viraje. | Repetir la misma entrada de dirección mirando al frente, a cada lado y atrás. Comparar rumbo y recorrido. Mantener la mirada atrás no puede invertir el sentido ni sacar la bici del carril. |
+| BIC | [D21](refs/06_qa/D21.png) [D22](refs/06_qa/D22.png) [D30](refs/06_qa/D30.png) | Identificar las varillas negras en triángulo junto a la cesta. Revisar anclajes, tubos sin remate, horquilla, guardabarros, sillín y portabultos. La pieza roja detrás de la rueda está separada. Fijarla a su soporte. | Comprobar extremos, caras y uniones con la bici aparcada y montada, girando la dirección y las ruedas. Repetir al bajarse y cargar partida. Nada suelto ni tubos abiertos a la vista. |
+| TIM | [D22](refs/06_qa/D22.png) [D29](refs/06_qa/D29.png) [D35](refs/06_qa/D35.png) [D40](refs/06_qa/D40.png) | «Tocar el timbre» persiste incluso junto a otros objetos. `bicycle.gd` solicita `ui.hint.bike` durante 8 s. Distinguir esta ayuda de las líneas de voz que se quedan paradas, se repiten o llegan tarde. | Montar, tocar, desmontar, inspeccionar, volver y recargar. Registrar estado, acción, subtítulo y voz. La ayuda se retira al perder su función. Una emisión por suceso, sin bloquear la siguiente. Contrastar con `campaign.mjs --voices`. |
+
+#### Estación e interacción
+
+| Clave | Evidencia | Qué cambiar o investigar | Cómo comprobarlo |
+|---|---|---|---|
+| PUN | [D28](refs/06_qa/D28.png) [D33](refs/06_qa/D33.png) [D40](refs/06_qa/D40.png) | Hay zonas clicables separadas del objeto que explica el diálogo. Asociar a cada acción su modelo, partes válidas y clave. Usar la pila con sandía, la caseta junto a la maceta y el triciclo como casos de prueba. | Desde varios puntos alcanzables, comparar primer objeto visible, candidato, aviso, clic y frase. Probar centros, contornos, huecos, vecinos y obstáculos. No debe ganar un objeto oculto ni aparecer un diálogo al apuntar al vacío. |
+| PAS | [D17](refs/06_qa/D17.png) | El pie tropieza con la báscula de la oficina y otros adornos bajos. Revisar la forma de colisión y la subida de escalón para permitir pasar por encima sin atravesar el poste. | Barrido de la cápsula sobre cada obstáculo bajo y prueba en Jolt de frente, en diagonal y al volver, andando y corriendo. Sin atasco, salto brusco ni atajo a través de una barrera. |
+| EST | [D18](refs/06_qa/D18.png) [D19](refs/06_qa/D19.png) | Las baldas y los bultos parecen bloques. Dar forma al sombrero, asas, cierres, costuras y cantos. Propuesta de cajones verdes que se abren y cierran, incluso vacíos. Valorar guardar la llave de cuerda en uno. | Ver a un metro y verificar apoyo y recorrido de cada cajón. Si se mueve la llave, actualizar la pista y comprobar que se recoge una vez en cada variante y tras recargar. |
+| PUE | [D19](refs/06_qa/D19.png) y relato | Propuesta de volver a cerrar y abrir puertas de uso libre. Mantener abierta la nevera de la calle hasta el portazo de guion. Comunicar el peso con resistencia, gesto y sonido al intentar cerrarla. | Probar ambos lados, puerta ocupada, guardado y vuelta atrás. No atrapar al jugador ni repetir recompensas. La nevera reserva un único portazo hasta que toque. |
+| MON | [D20](refs/06_qa/D20.png) [D31](refs/06_qa/D31.png) | Separar los cantos de cada moneda apilada sobre la caja. En la moneda de la expendedora de la granja, centrar y orientar las cifras para que no invadan la orla. | Contar discos de perfil a un metro. Proyectar los dígitos en la cara local, dentro del aro y sin solapes. Comprobar lectura inicial, giro y zoom en Objetos. |
+| SEL | Relato | Dar peso al sello con bajada, presión, aparición de tinta y rebote breve. Conservar el carácter del sonido y reforzar el golpe. Diferenciar puertas por masa con bisagra, crujido y cierre firme. | Registrar contacto, impresión y golpe en el mismo paso de simulación. Una marca por acción. Hacer coincidir sonido y movimiento al abrir, invertir y cerrar cada tipo de puerta. |
+| LLA | Relato | Al dar cuerda al reloj del vestíbulo, mostrar cómo suelta la **llave de la estación**. Animar la caída, el impacto metálico y el reposo. Es otra llave distinta de la de cuerda. | Seguir la trayectoria desde el reloj hasta el suelo. El sonido nace en el impacto y la interacción queda donde cae. Probar recogida y recarga sin duplicar la llave ni perder el acceso a la salida. |
+
+#### Arrozales y bosque
+
+| Clave | Evidencia | Qué cambiar o investigar | Cómo comprobarlo |
+|---|---|---|---|
+| JUN | [D15](refs/06_qa/D15.png) [D24](refs/06_qa/D24.png) | Hay una franja negra entre arrozal, agua, barro y césped. Distinguir desnivel, cara ausente, material y sombra antes de corregir las orillas desde el generador. | Muestrear perfiles perpendiculares por todo el perímetro, incluidas las esquinas. Comparar altura, cobertura y normales con y sin sombras a ras de suelo. Cero cortes sin cubrir. |
+| MAT | [D16](refs/06_qa/D16.png) [D27](refs/06_qa/D27.png) | La grava junto a la vía acaba en polígonos y la tierra se arremolina alrededor de las losas. Revisar máscaras de mezcla, coordenadas de textura y triangulación. | Medir continuidad de la mezcla y escala y orientación de UV entre triángulos. Buscar el mismo patrón radial en caminos y cruces. Confirmar con cuadrícula y material final. |
+| PAR | Relato | Persisten parpadeos. Aislar el par de superficies y la distancia, incluidos solapes casi coplanares, piezas móviles y cambios de detalle. Corregir la geometría de origen. | Con cámara y luz repetibles, mover el ojo en pasos cortos y buscar alternancia de superficie visible. Cruzar con `flicker.mjs` y `planes.mjs`. Sin sesgo de profundidad. |
+| VEG | [D23](refs/06_qa/D23.png) [D24](refs/06_qa/D24.png) [D34](refs/06_qa/D34.png) y relato | Árboles, hierba y girasoles desaparecen y reaparecen cerca. Revisar límites de celda, cajas de visibilidad, poda y transición entre niveles de detalle. Conservar el fundido lejano. | Recorrer ida y vuelta a pie y en bici, girar en el sitio y repetir por calidad. Registrar por instancia distancia, nivel y opacidad. Detectar huecos entre niveles y saltos visibles sin oclusión. |
+| FRU | [D25](refs/06_qa/D25.png) | Hay fruta suspendida fuera de la copa. Revisar el caqui de `kit.mjs` (`persimmon` toma posiciones del follaje). Anclar cada fruto a una rama con pedúnculo. | Comprobar una cadena continua fruto–tallo–rama en cada árbol, con viento y al cambiar de detalle. Una hoja cercana no basta para justificar el apoyo. |
+| GRA | [D32](refs/06_qa/D32.png) [D33](refs/06_qa/D33.png) | En la casa de la moneda, retirar el tramo trasero de valla que entra en la pared. Separar aire acondicionado y recipiente redondo, corregir ventanas superpuestas y sacar escoba y recogedor del muro. Apartar maceta y jardinera de la caseta del perro. | Comprobar por separado cada par de piezas y repetir en todas las fachadas. Confirmar apoyo, huecos de ventanas libres, ningún extremo de cuerda suelto y acceso a la moneda. |
+| HOJ | [D35](refs/06_qa/D35.png) [D36](refs/06_qa/D36.png) | Conservar la gama de color y sustituir los rombos planos por hojas con contorno, nervio, textura y un pliegue sencillo. Dar la sensación de relieve solicitada con geometría o normales. El paralaje queda reservado a piedra, grava y adoquín. | Revisar hojas en caída, cuneta y asfalto de cerca y de canto. Comprobar variantes, apoyo de las caídas y coste de dibujo en la arboleda. |
+| BUS | [D39](refs/06_qa/D39.png) | Propuesta de prolongar la valla por detrás de la marquesina para enmarcar la parada. | Comprobar desde ambos sentidos que la cerca no corta el banco, el techo ni la entrada. Repetir `support`, `reach` y `flood`. |
+| TRI | [D40](refs/06_qa/D40.png) | A 212,4 m la frase `vo.cam.trike` dice «La rueda todavía gira». `TrikeWheel` en `story.mjs` tiene `shy_m = 4.2` y `spinner.gd` frena la rueda al acercarse. Mantener giro visible durante la frase. Mejorar ejes, radios, pedales, puños y asiento. | Llegar despacio, detenerse y pulsar Mirar. Medir el ángulo de la marca roja durante toda la frase, con el eje fijo. Repetir al volver en bici. |
+| VID | [D40](refs/06_qa/D40.png) y relato | Inventariar otros objetos que anuncian movimiento o reciben viento y agua, incluidos los molinillos del festival en el puente. Dar a cada pieza móvil un eje, una causa y una pausa natural. | Cruzar diálogos y objetos con sus animaciones. Medir el desplazamiento de una marca visible durante el suceso y verificar que el soporte no se mueve. |
+| CRU | Relato | El candado de 253 m es **3-5-2** en la primera partida. Después vienen la noche de la cosecha y las palancas de 294 m. Hoy `CrossingPassed` dispara `ghost_train`. Adelantar el aviso y la bajada de barreras a la aproximación, tras el regreso, para presenciar el tren y al Revisor desde el lado de llegada. | A pie y en bici, incluso a velocidad máxima, la barrera baja antes de alcanzar la vía. Sincronizar la pasada única con la vista del vagón iluminado y el aviso sonoro previo. Abrir solo con vía libre y palancas resueltas. Probar demora, mirada atrás, recarga y retorno sin bloqueo ni repetición. Usar la solución de cada semilla. |
+| CLI | [D34](refs/06_qa/D34.png) [D38](refs/06_qa/D38.png) [D39](refs/06_qa/D39.png) | Propuesta de mantener soleados el tren y el inicio de la bici en todas las partidas. Desde el bosque, variar con `RunVariation` cuándo entran lluvia, temporal, claros u oscuridad anticipada y cómo continúan por el resto del viaje. | Mantener la partida cero canónica. La misma semilla reproduce el clima al guardar, volver y cargar. Comparar varias semillas, respetar la noche obligatoria y el amanecer, sin saltos de luz ni retrocesos de hora. |
+
+#### Luz y agua
+
+| Clave | Evidencia | Qué cambiar o investigar | Cómo comprobarlo |
+|---|---|---|---|
+| HUM | Relato | La chimenea de la granja y el vapor de teteras parecen planos. Hay caras `quad('steam', …)` en `farm.mjs`, `fin_casa.mjs`, `fin_calle.mjs` y `fin_puente.mjs`. Inventariar todas las fuentes, también las creadas en ejecución. Comparar con el baño sin dar por confirmado que sea volumétrico. | Identificar emisores compuestos solo de láminas, incluso cruzadas. Probar volumen local o partículas distribuidas en profundidad. Medir ascenso, ensanchamiento y disipación en varios instantes y ángulos. La chimenea deriva con el viento y el vapor doméstico se desvanece cerca del pico. |
+| SOMB | [D12](refs/06_qa/D12.png) [D16](refs/06_qa/D16.png) [D26](refs/06_qa/D26.png) [D29](refs/06_qa/D29.png) [D30](refs/06_qa/D30.png) | Sombras dentadas, bandas o bordes demasiado duros en madera, hierba, cazo, barandilla y bici. Revisar resolución, cascadas y filtrado por calidad. | Repetir un desplazamiento lento con sol fijo. Comparar anchura de penumbra, escalones y saltos del borde entre fotogramas, conservando el contacto. Medir coste en Godot. |
+| VIDR | [D07](refs/06_qa/D07.png) [D13](refs/06_qa/D13.png) | Hay puntos blancos en varios cristales. Determinar si proceden del sol, de una luz local, del material o de un brillo añadido antes de quitarlos. | Girar y trasladar la cámara, variar el sol y aislar contribuciones de luz. Repetir en ventanas del tren y de edificios. Documentar la fuente de cada punto y corregir los duplicados o brillos sin origen. |
+| ESPJ | [D34](refs/06_qa/D34.png) y relato | El espejo de carretera apenas devuelve el entorno. En el de la salida del baño se percibe un plano superpuesto de cerca. Integrar el reflejo dentro del marco y dar a los demás espejos una vista reconocible de lo que queda detrás. Reservar la aparición del Revisor para el espejo previsto. | Inventariar espejos y colocar marcas conocidas detrás de la cámara. Verificar posición reflejada al moverse, curvatura en los convexos y borde a corta distancia. Probar antes, durante y después del susto, también en foto. |
+| LUZ | [D37](refs/06_qa/D37.png) | En el farol de piedra del bosque la luz sale por debajo de la base. Alinear foco y emisor con la cámara interior del farol y revisar la oclusión. | Para cada modelo comprobar que el foco queda dentro del hueco y que la piedra corta los rayos hacia el pie. Comparar las zonas iluminadas de día y de noche. |
+| AGU | [D15](refs/06_qa/D15.png) [D24](refs/06_qa/D24.png) [D28](refs/06_qa/D28.png) [D29](refs/06_qa/D29.png) [D35](refs/06_qa/D35.png) | Inventariar estanques, arrozales, pilas, cubas y acequias. El agua parece inmóvil y en el canal se ven cortes en el fondo. Usar transparencia según profundidad, ondas pequeñas y rizos bajo los chorros. Reservar el mapa de flujo para la corriente y adaptar los reflejos del mar a cada escala. | Con cámara fija comparar normales y reflejos en instantes conocidos. Ondas suaves sin deriva en agua quieta, avance siguiendo el cauce en la acequia y continuidad del fondo entre tramos. Comprobar la línea de flotación de sandía y caja. |
+| PEZ | Relato | Mejorar forma, textura, aletas y cola. Probar carpas koi con manchas y variación de tamaño donde encajen. | Observar el perfil desde la orilla y desde arriba. Repetir la ruta de cada pez con semilla fija. Mantener el cuerpo en el agua, sin cruzar orillas ni fondo, con la cola acompañando cada giro. |
+
+#### Sonido en partida
+
+| Clave | Evidencia | Qué cambiar o investigar | Cómo comprobarlo |
+|---|---|---|---|
+| MAR | Relato | El mar enmascara el resto. Calcular cercanía real a la costa y cuánto aísla cada recinto. Dentro del tren deben dominar vía, ruedas y vagón. En el andén se oye la costa, en la oficina queda amortiguada y tierra adentro se pierde. | Registrar por separado nivel del mar, ambiente local y mezcla en tren, andén, umbral, oficina, arrozales y bosque. Recorrer ambos sentidos con puerta abierta y cerrada. Comparar niveles con igual volumen maestro y escuchar las transiciones con cascos y altavoces. |
+| MUS | Relato | Conservar el tono alegre del inicio y solo parte del paseo en bici. Propuesta de fundir la última pieza al entrar en la arboleda del altar (`GROVE`, 160–198 m). Desde ahí quedan viento, cigarras, lluvia, voces y señales del mundo. | Marcar el corte por progreso, también a pie. Tras el fundido, cero reinicios musicales durante el resto de la partida, incluso al vencer `MUSIC_REST`, volver, cargar o cambiar de capítulo. Preservar pistas sonoras de puzles y avisos del Revisor. |
+| PIE | Relato | Los pies van más deprisa que las pisadas. Unificar el instante de apoyo de la animación y el disparo del sonido. Sustituir el jadeo artificial por respiración que siga el esfuerzo y se recupere gradualmente. | Comparar marca temporal de pie y sonido por superficie y velocidad. Un golpe por apoyo, sin deriva al correr, frenar o agacharse. Escuchar varias carreras cortas y una hasta agotarse, sin cortes ni bucles evidentes. |
+| SUS | [D38](refs/06_qa/D38.png) y relato | Se oye poco el movimiento de los espantapájaros y la caída de los haces verdes junto a la bici. Reforzar crujido de fibras, desplazamiento e impacto localizado. | Repetir a igual distancia con sol y lluvia, andando y en bici. Comparar el pico con el fondo y la sincronía con el movimiento. Debe destacar sin saturar, tapar una pista ni perder la opción de sustos suaves. |
+
+#### Pruebas para la serie D
+
+**Ampliaciones pendientes.** Utilizar los fallos de esta serie como casos de prueba para todo el mapa. Registrar semilla, estado, metro, cámara, pieza, material, medida y línea de origen. Cuando falte la localización, capturar con F3 + 9 y pasar `mira_a` a `who.mjs`. Evitar asignar coordenadas a ojo.
+
+| Qué detectar | Cómo ampliar las pruebas existentes | Caso que debe fallar y control que debe pasar |
+|---|---|---|
+| Caras y capas ausentes | Ampliar `carpentry.mjs` con bordes abiertos, orientación, espesor y rayos desde ambos lados del modelo final. Incluir objetos aislados, inspección, foto, vehículo, poses y niveles de detalle. Distinguir huecos previstos, vidrio y caras opacas. | Quitar el fondo del cazo debe fallar. Su boca abierta debe pasar. Repetir con el billete rasgado y una puerta cerrada con rendija. |
+| Piezas flotantes e intersecciones | Extender `support.mjs` y `carpentry.mjs` a contactos entre piezas de un mismo modelo y entre instancias. Filtrar por cajas y confirmar penetración con triángulos. Registrar profundidad y anclaje esperado. | Separar el piloto rojo o incrustar el cubo en el aire acondicionado debe fallar. Un asa unida y una maceta apoyada deben pasar. |
+| Suelo, parpadeos y vegetación | Combinar perfiles de terreno, continuidad UV, `flicker.mjs` y trazas de visibilidad. Repetir con niveles de detalle forzados y automáticos para distinguir superficie alternante de objeto que desaparece. | Provocar una junta y un intervalo sin ningún nivel activo. Una transición lejana gradual debe pasar. |
+| Mirada, controles y movimiento | Complementar `reach.mjs`, `flood.mjs`, `preview/motion.mjs --check` y la campaña con entradas grabadas. Comparar rayos, postura, colisión, banderas y secuencia de eventos en los mismos instantes. | Desplazar una zona clicable fuera de su objeto o frenar la rueda durante su frase debe fallar. Mirar junto al objeto sin activar nada debe pasar. |
+| Efectos y audio | Enumerar emisores, superficies de agua, espejos y luces por zona y por tipo. Tomar muestras con cámara, tiempo y clima fijos. Añadir trazas de mezcla y eventos a las pruebas de archivos de `check_audio.mjs`. | Detectar una chimenea de láminas, una corriente detenida y una pieza musical que vuelve tras el bosque. Admitir una pausa de viento y el sonido de una pista. |
+
+**Cierre por fila.** Hacer fallar primero la prueba con un caso conocido. Corregir el origen y repetir en todas las variantes. Incorporar los controles automáticos a `prove.mjs` y anotar aquí resultado y evidencia. Verificar en Godot la mezcla, la colisión en movimiento, el renderizado y el coste a 1080p. El tono de una frase, la naturalidad de un gesto o la intensidad de un susto requieren además valoración al jugar.
+
+### Series A-C
+
+Las 58 capturas de las series A–C están en [refs/06_qa](refs/06_qa/) con Git LFS. Los cierres de esta tabla cubren solo los casos concretos que se probaron. Para los defectos que vuelven a verse y las pruebas que faltan, consultar la [serie D](#serie-d).
 
 | Clave | Capturas | Qué era | Qué mirar en Godot |
 |---|---|---|---|
@@ -121,7 +222,7 @@ Hay casi la mitad de triángulos con bastante más juego dentro. Las llamadas ha
 Falta:
 
 - [ ] Escuchar una partida entera con cascos y otra con altavoces. Apuntar dónde **sobra** música antes que dónde falta.
-- [ ] Probar sin música la escuela, el baño y la casa de Mio. Si dan más miedo, se quitan.
+- [ ] Aplicar el corte de música de la [serie D, MUS](#sonido-en-partida) y comprobar que se mantiene en la escuela, el baño y la casa de Mio.
 - [ ] Cambiar por grabaciones CC0 lo que más se nota sintetizado: cigarras, mar, tren y pasos (prioridades en [04](04_ASSETS_ANIMACION_Y_AUDIO.md)).
 - [ ] Un piano mejor para las piezas que se quedan. Los MIDI ya están.
 - [ ] Voces: la megafonía y él son las que más ganan. Después Mio y la niñez. La hoja de grabación está lista.
@@ -151,9 +252,9 @@ Lo que más ayudaría ahora, por orden:
 
 ### Terror: lo que queda por probar
 
-- [ ] **Primer viaje**: soleado en la primera partida. En las siguientes, tren de noche con algo que corre por fuera a la misma velocidad.
+- [ ] **Primer viaje** soleado también al repetir. Variar el clima desde el bosque según [CLI](#arrozales-y-bosque).
 - [ ] **Sentarse** en bancos y sillas. Una sola vez, al levantarse, él estaba sentado al lado.
-- [ ] Más espejos que te devuelvan bien, y solo uno que mienta.
+- [ ] Comprobar los reflejos y la única aparición en el espejo según [ESPJ](#luz-y-agua).
 - [ ] Vecinos de fondo que se marchan en el capítulo 3: ver irse al pueblo da más soledad que encontrarlo vacío.
 - [ ] Ajustar velocidad, vista y oído: tiene que cogerte a veces y nunca parecer injusto. El laberinto en difícil es lo primero que mirar: el robot, que lo cruza con luz y sin esconderse, cae entre 4 y 7 veces.
 - [ ] Que lo de la mano dure lo justo: unos diez segundos sin poder moverte. Si aburre a la segunda, se acorta (`CLOSE_CALL_*`).

@@ -3,90 +3,122 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
+uid="uid://8asebxdve3np"
+path="res://.godot/imported/night_table.glb-58623653e4ba8f99e35d170cb958979d.scn"
 
 [deps]
 
 source_file="res://assets/world/props/night_table.glb"
+dest_files=["res://.godot/imported/night_table.glb-58623653e4ba8f99e35d170cb958979d.scn"]
 
 [params]
 
 nodes/root_type=""
 nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
 nodes/apply_root_scale=true
 nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
 meshes/generate_lods=true
 meshes/create_shadow_meshes=true
 meshes/light_baking=0
+meshes/lightmap_texel_size=0.2
 meshes/force_disable_compression=true
+skins/use_named_skins=true
 animation/import=false
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
 import_script/path=""
 materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
 _subresources={
 "materials": {
-"tatami": {
+"brass": {
 "use_external/enabled": true,
-"use_external/path": "res://assets/materials/tatami.tres"
+"use_external/fallback_path": "res://assets/materials/brass.tres",
+"use_external/path": "res://assets/materials/brass.tres"
+},
+"cloth_indigo": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/cloth_indigo.tres",
+"use_external/path": "res://assets/materials/cloth_indigo.tres"
 },
 "cloth_plain": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/cloth_plain.tres",
 "use_external/path": "res://assets/materials/cloth_plain.tres"
+},
+"cloth_red": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/cloth_red.tres",
+"use_external/path": "res://assets/materials/cloth_red.tres"
+},
+"cloth_white": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/cloth_white.tres",
+"use_external/path": "res://assets/materials/cloth_white.tres"
+},
+"glass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/glass.tres",
+"use_external/path": "res://assets/materials/glass.tres"
+},
+"paint_black": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_black.tres",
+"use_external/path": "res://assets/materials/paint_black.tres"
+},
+"paint_cream": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_cream.tres",
+"use_external/path": "res://assets/materials/paint_cream.tres"
+},
+"paint_green": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_green.tres",
+"use_external/path": "res://assets/materials/paint_green.tres"
+},
+"paint_red": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_red.tres",
+"use_external/path": "res://assets/materials/paint_red.tres"
+},
+"paint_yellow": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/paint_yellow.tres",
+"use_external/path": "res://assets/materials/paint_yellow.tres"
+},
+"steel": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/steel.tres",
+"use_external/path": "res://assets/materials/steel.tres"
+},
+"tatami": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/tatami.tres",
+"use_external/path": "res://assets/materials/tatami.tres"
 },
 "wood": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/wood.tres",
 "use_external/path": "res://assets/materials/wood.tres"
 },
 "wood_dark": {
 "use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/wood_dark.tres",
 "use_external/path": "res://assets/materials/wood_dark.tres"
-},
-"cloth_white": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/cloth_white.tres"
-},
-"cloth_indigo": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/cloth_indigo.tres"
-},
-"paint_red": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/paint_red.tres"
-},
-"paint_cream": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/paint_cream.tres"
-},
-"steel": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/steel.tres"
-},
-"glass": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/glass.tres"
-},
-"cloth_red": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/cloth_red.tres"
-},
-"paint_yellow": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/paint_yellow.tres"
-},
-"brass": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/brass.tres"
-},
-"paint_black": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/paint_black.tres"
-},
-"paint_green": {
-"use_external/enabled": true,
-"use_external/path": "res://assets/materials/paint_green.tres"
 }
 }
 }
 gltf/naming_version=2
 gltf/embedded_image_handling=1
+gltf/texture_map_mode=0

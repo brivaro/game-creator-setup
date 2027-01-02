@@ -1,10 +1,20 @@
 // Validador del mundo sin motor: node tools/world/check.mjs
 // 1) suelo, altura libre y paso a lo largo del recorrido  2) fugas laterales  3) terreno que asoma por encima de lo pisable. El parpadeo lo mide flicker.mjs.
+import { readFileSync } from 'node:fs';
 import { humanHand } from './hands.mjs'; import { Kit } from './kit.mjs'; import { BVH, trisOf, Geo } from './lib.mjs'; import { grow } from "./vegetation.mjs"; import { regions, MIRRORS, FIELD_POSTS, scatter } from './regions.mjs'; import { buildTerrain, terrainCollider } from './terrain.mjs'; import * as L from './layout.mjs'; import { story } from './story.mjs'; import { T, RY, chain } from './lib.mjs';
 import { seatAll, settle } from './seat.mjs'; await seatAll(regions);
 let bad = 0; const fail = (t, a) => { if (a.length) { bad += a.length; console.log(`FALLO ${t}: ${a.length}`); for (const x of a.slice(0, 12)) console.log('   ', x); } else console.log(`ok    ${t}`); };
+// Forward+ reserva 16 huecos por instancia con uniformes propios. Las celdas con LOD son el mínimo.
+{
+  const project = readFileSync('project.godot', 'utf8');
+  const capacity = Number(project.match(/^limits\/global_shader_variables\/buffer_size=(\d+)$/m)?.[1] ?? 65536);
+  const { models } = JSON.parse(readFileSync('assets/world/scatter.json', 'utf8'));
+  const cells = models.flatMap((model) => model.levels).reduce((sum, level) => sum + (level.lod ? level.cells.length : 0), 0);
+  const slots = cells * 16;
+  fail('búfer de shaders para celdas con LOD', slots <= capacity ? [] : [`${cells} celdas requieren ${slots} huecos y project.godot reserva ${capacity}`]);
+}
 // Un vértice que no es un número hace que el motor calcule mal la caja de la malla, y el trozo entero puede desaparecer. Se leen los modelos ya generados.
-{ const { readdirSync, readFileSync, statSync } = await import('node:fs'), broken = [], A = 'assets/world', walk = (d) => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : f.endsWith('.glb') ? [`${d}/${f}`] : []));
+{ const { readdirSync, statSync } = await import('node:fs'), broken = [], A = 'assets/world', walk = (d) => readdirSync(d).flatMap((f) => (statSync(`${d}/${f}`).isDirectory() ? walk(`${d}/${f}`) : f.endsWith('.glb') ? [`${d}/${f}`] : []));
   for (const f of walk(A)) { const b = readFileSync(f), l = b.readUInt32LE(12), j = JSON.parse(b.toString('utf8', 20, 20 + l)), at = 28 + l, N = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }; let n = 0; for (const a of j.accessors) if (a.componentType === 5126) { const v = j.bufferViews[a.bufferView], o = at + (v.byteOffset || 0) + (a.byteOffset || 0), c = a.count * N[a.type]; for (let i = 0; i < c; i++) if ((b.readUInt32LE(o + i * 4) & 0x7f800000) === 0x7f800000) n++; } if (n) broken.push(`${f.slice(A.length + 1)}: ${n} (quién: node tools/world/who.mjs --nan)`); }
   for (const [m, a] of Object.entries(scatter)) if (a.some((M) => M.some((v) => !Number.isFinite(v)))) broken.push(`vegetación ${m}`);
   fail('todos los vértices son números', broken); }
