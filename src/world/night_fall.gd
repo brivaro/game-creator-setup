@@ -295,11 +295,14 @@ func _start_chase() -> void:
 	_end_chase()
 	_chaser = NightChaser.new()
 	_chaser.add_to_group("night")
+	_chaser.record(exit_at)
 	var mine := _chaser
 	await _wait(Tuning.NIGHT_HEAD_START_SEC)
 	if mine != _chaser or not GameState.is_harvest_night():
 		mine.free()
 		return
+	AudioManager.play_at("runner", road[0], 24.0)
+	_chaser.position = to_local(road[0])
 	add_child(_chaser)
 	_chaser.start(road, _player)
 
@@ -310,6 +313,8 @@ func _end_chase() -> void:
 
 ## Algo corre por el arrozal a tu altura. Si paras, para; y los espantapájaros vuelven la cabeza.
 func _tick_road(delta: float, here: Vector3) -> void:
+	if _chaser and not _chaser.is_inside_tree():
+		_chaser.record(here)
 	_runner_in -= delta
 	var fast := Vector2(_player.velocity.x, _player.velocity.z).length() > 1.4
 	if fast and _runner_in <= 0.0:
@@ -344,19 +349,22 @@ func _dawn() -> void:
 	white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	AudioManager.play_ui("catch_breath")
 	var tw := white.create_tween()
-	tw.tween_property(white, "color:a", 1.0, 0.16)
+	tw.tween_property(white, "color:a", 1.0, Tuning.NIGHT_WHITE_IN_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
 	GameState.set_flag("night_over")
 	_player.set_child(false)
 	_player.teleport_to(gate_at, gate_yaw)
+	_player.reset_physics_interpolation()
 	_show_night(false)
 	_tod.release()
 	AudioManager.force_music("")
 	EventBus.threat_changed.emit(0.0, "ASLEEP")
 	await _wait(0.5)
 	var clear := white.create_tween()
-	clear.tween_property(white, "color:a", 0.0, 2.2).set_trans(Tween.TRANS_SINE)
+	clear.tween_property(white, "color:a", 0.0, Tuning.NIGHT_WHITE_OUT_SEC).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	clear.tween_callback(white.queue_free)
+	# Al recuperar el control ya se distingue la carretera.
+	await _wait(Tuning.NIGHT_WHITE_OUT_SEC * 0.5)
 	_player.set_cinematic(false)
 	_say("vo.night.day_1")
 	if GameState.has_flag("lost_kokeshi"):

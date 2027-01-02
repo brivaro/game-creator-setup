@@ -16,6 +16,8 @@ var _home: Transform3D
 var _open: float = 1.0
 var _motion: Tween
 var _busy: bool = false
+var _searching: bool = false
+var resisted: bool = false
 var _shown: String = ""
 
 func _ready() -> void:
@@ -30,7 +32,7 @@ func _link() -> void:
 		place.door = self
 
 func can_interact() -> bool:
-	return not _busy and super.can_interact()
+	return (not _busy or (_searching and not resisted and not is_shut())) and super.can_interact()
 
 ## 0 cerrada, 1 abierta.
 func openness() -> float:
@@ -48,11 +50,15 @@ func outward() -> Vector3:
 	return global_basis.z
 
 func _on_used(_player: Node3D) -> void:
+	if _searching:
+		resisted = true
+		push(0.0, Tuning.SLAT_DOOR_SEC)
+		return
 	push(1.0 if _open < 0.5 else 0.0, Tuning.SLAT_DOOR_SEC)
 	# Correrla con él cerca se oye.
 	get_tree().call_group("conductor", "notice", global_position)
 
-## La corre hasta amount en seconds. Mientras se mueve no responde a nadie.
+## Solo el registro del Revisor admite que se interrumpa la apertura.
 func push(amount: float, seconds: float) -> void:
 	_busy = true
 	AudioManager.play_at("slat_slide" if seconds < 1.5 else "slat_slow", global_position + Vector3.UP, 12.0)
@@ -62,14 +68,16 @@ func push(amount: float, seconds: float) -> void:
 	_motion.tween_method(_place, _open, amount, seconds)
 	_motion.tween_callback(func() -> void: _busy = false)
 
-## Él la tiene agarrada: no se puede cerrar.
+## Desde dentro se puede interrumpir el registro en cuanto asoma la rendija.
 func grab(on: bool) -> void:
-	_busy = on
+	_searching = on
+	if on:
+		resisted = false
 
 func _place(amount: float) -> void:
 	_open = amount
 	transform = _home * Transform3D(Basis.IDENTITY, slide * amount)
-	action_key = SHUT_KEY if amount > 0.5 else OPEN_KEY
+	action_key = SHUT_KEY if amount > 0.5 or (_searching and not is_shut()) else OPEN_KEY
 
 func set_focused(focused: bool) -> void:
 	super.set_focused(focused)

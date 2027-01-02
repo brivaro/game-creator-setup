@@ -5,7 +5,7 @@ extends Node3D
 
 const AREA := Vector3(15.0, 0.2, 15.0)
 const HEIGHT_M: float = 9.0
-const WET_MATERIALS: Array[String] = ["asphalt", "cobble", "stone", "stone_cut", "slab", "gravel", "concrete", "concrete_old", "concrete_white", "roof", "roof_red", "wood_grey", "line_paint"]
+const WET_MATERIALS: Array[String] = ["cobble", "stone", "stone_cut", "slab", "gravel", "concrete", "concrete_old", "concrete_white", "roof", "roof_red", "wood_grey", "line_paint"]
 const ROOF_MASK: int = 1
 const RING: Shader = preload("res://assets/shaders/world/rain_ring.gdshader")
 
@@ -16,6 +16,7 @@ var _drops: GPUParticles3D
 var _splash: GPUParticles3D
 var _floor: GPUParticlesCollisionHeightField3D
 var _dry: Array[Dictionary] = []
+var _road := WorldMaterials.get_material("asphalt") as ShaderMaterial
 var _thunder_in: float = 14.0
 var _covered: bool = false
 var _wet_now: float = -1.0
@@ -52,12 +53,16 @@ func _dry_ground(delta: float) -> void:
 	var wet := _moisture
 	if absf(wet - _wet_now) >= 0.004 or (wet == 0.0 and _wet_now != wet):
 		_wet_now = wet
+		if _road:
+			_road.set_shader_parameter("wetness", wet)
 		for item in _dry:
 			var mat := item["mat"] as StandardMaterial3D
 			mat.roughness = float(item["rough"]) * (1.0 - 0.72 * wet)
 			mat.albedo_color = (item["color"] as Color).darkened(0.42 * wet)
 
 func _exit_tree() -> void:
+	if _road:
+		_road.set_shader_parameter("wetness", 0.0)
 	# Los materiales son recursos compartidos: se devuelven secos.
 	for item in _dry:
 		var mat := item["mat"] as StandardMaterial3D
@@ -144,8 +149,25 @@ func _make_splash() -> GPUParticles3D:
 	ring.ring_segments = 3
 	var mat := ShaderMaterial.new()
 	mat.shader = RING
-	ring.material = mat
-	out.draw_pass_1 = ring
+	# Tres gotas en la misma superficie del aro. Solo se reserva al crear la lluvia.
+	var source := ring.get_mesh_arrays()
+	var points: PackedVector3Array = source[Mesh.ARRAY_VERTEX]
+	var indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
+	for i in 3:
+		var first := points.size()
+		for corner in [Vector3(-0.003, 0, -0.002), Vector3(0.003, 0, -0.002), Vector3(0, 0, 0.003), Vector3(0, 0.011, 0)]:
+			points.append(Vector3(float(i + 1), 0, 0) + corner)
+		for index: int in [0, 1, 2, 0, 3, 1, 1, 3, 2, 2, 3, 0]:
+			indices.append(first + index)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var splash := ArrayMesh.new()
+	splash.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	splash.surface_set_material(0, mat)
+	splash.custom_aabb = AABB(Vector3(-0.12, -0.01, -0.12), Vector3(0.24, 0.12, 0.24))
+	out.draw_pass_1 = splash
 	add_child(out)
 	return out
 

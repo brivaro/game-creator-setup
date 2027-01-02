@@ -7,6 +7,10 @@ const PLAYER_STAND_HEIGHT_M: float = 1.72
 const PLAYER_CROUCH_HEIGHT_M: float = 1.05
 const PLAYER_CAPSULE_RADIUS_M: float = 0.30
 const BIKE_LIMIT_RADIUS_M: float = 14.0
+const BIKE_FOLLOW_RAD: float = 0.45
+const BIKE_LOOK_BACK_RAD: float = 0.92
+const DIAL_TRAVEL_M: float = 0.018
+const DIAL_SETTLE_SEC: float = 0.14
 const MAX_STEP_M: float = 0.30
 ## Capa de los muros invisibles que cierran el mapa.
 const LIMIT_LAYER: int = 1 << 7
@@ -136,6 +140,10 @@ const STOOP_LEAN: float = 0.95
 ## La noche de la cosecha: a cuánto se acercan los pies, ventaja en la carretera y lo que corre él de cerca y de lejos.
 const NIGHT_FEET_MPS: float = 0.95
 const NIGHT_HEAD_START_SEC: float = 9.0
+const NIGHT_WHITE_IN_SEC: float = 0.48
+const NIGHT_WHITE_OUT_SEC: float = 2.2
+const NIGHT_TRAIL_SPACING_M: float = 0.30
+const NIGHT_TRAIL_CAPACITY: int = 4096
 const NIGHT_CHASE_NEAR_MPS: float = 2.5
 const NIGHT_CHASE_FAR_MPS: float = 4.3
 const NIGHT_CRAWL_GAP_M: float = 15.0

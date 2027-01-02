@@ -13,6 +13,7 @@ var state: int = 0
 
 var _digit: Label3D
 var _turns: int = 0
+var _motion: Tween
 
 func _ready() -> void:
 	super._ready()
@@ -41,8 +42,11 @@ func _on_used(_player: Node3D) -> void:
 	moved.emit()
 
 func _pose(seconds: float) -> void:
+	if _motion and _motion.is_valid():
+		_motion.kill()
 	if _digit:
 		_digit.text = str(state)
+		_digit.position.y = 0.0
 	var visual := get_node_or_null("Visual") as Node3D
 	if visual == null:
 		return
@@ -50,5 +54,8 @@ func _pose(seconds: float) -> void:
 	if seconds <= 0.0:
 		visual.rotation = target
 		return
-	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(visual, "rotation", target, seconds)
+	_motion = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_motion.tween_property(visual, "rotation", target, seconds)
+	if _digit:
+		_digit.position.y = Tuning.DIAL_TRAVEL_M
+		_motion.parallel().tween_property(_digit, "position:y", 0.0, Tuning.DIAL_SETTLE_SEC)

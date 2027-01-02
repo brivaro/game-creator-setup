@@ -65,7 +65,7 @@ func pose(player: CharacterBody3D, rig: CameraRig, bike: Bicycle, seated: bool, 
 	if bike:
 		global_transform = bike.body_frame()
 		pelvis = Vector3(0, 0.89, 0.415)
-		chest = Vector3(0, 1.205, 0.53)
+		chest = pelvis + Vector3(0, 0.315, 0.115) * stature
 	else:
 		transform = Transform3D(Basis(Vector3.UP, seat_turn).scaled(Vector3.ONE * stature), Vector3.ZERO)
 		if seated:
@@ -95,7 +95,7 @@ func pose(player: CharacterBody3D, rig: CameraRig, bike: Bicycle, seated: bool, 
 		_sleeves[i].visible = bike != null
 		if bike:
 			ankle = bike.pedal(side) + Vector3(0, 0.118, 0.075)
-			_span(_sleeves[i], bike.elbow(side), chest + Vector3(side * 0.155, 0, -0.036), 0.32)
+			_span(_sleeves[i], bike.elbow(side), chest + Vector3(side * 0.155, 0, -0.036) * stature, 0.32)
 		elif seated:
 			ankle.z = -0.43
 		else:

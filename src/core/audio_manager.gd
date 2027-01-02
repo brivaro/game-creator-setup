@@ -364,7 +364,8 @@ func _free_voice(sound: String, pos: Vector3) -> int:
 	for i in POOL_3D:
 		var voice := _voices[i]
 		if voice["sound"] == sound and now - float(voice["born"]) < Tuning.SOUND_STACK_SEC and (voice["at"] as Vector3).distance_to(pos) < 2.0:
-			return -1
+			# Cada muesca vuelve a disparar el clic sin apilar varias voces.
+			return i if sound == "dial" else -1
 		var score := INF if not _pool[i].playing else now - float(voice["born"]) + (camera.global_position.distance_to(voice["at"] as Vector3) * 0.25 if camera else 0.0)
 		if score > best_score:
 			best_score = score

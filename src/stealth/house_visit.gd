@@ -89,6 +89,8 @@ func reset_patrol() -> void:
 
 func _stop() -> void:
 	set_physics_process(false)
+	if _close:
+		_close.cancel()
 	_close = null
 	if _figure:
 		_figure.queue_free()
@@ -192,6 +194,9 @@ func _look_for_player(delta: float) -> void:
 	var camera := _player.camera_rig.camera.global_position
 	var to := camera - _figure.global_position
 	var covered := GameState.debug.has("unseen") or GameState.is_hidden and _player.is_crouched() and not GameState.lantern_on
+	if GameState.is_hidden and not covered:
+		var spot := _spot_taken()
+		covered = spot != null and spot.door != null and spot.door.is_shut()
 	var sees := false
 	if not covered and to.length() < SIGHT_M and not GameState.has_flag(end_flag):
 		var query := PhysicsRayQueryParameters3D.create(_figure.global_position + EYE, camera, 1)

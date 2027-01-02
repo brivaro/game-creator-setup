@@ -1499,7 +1499,6 @@ transform = Transform3D(0.34109, 0.0, -0.94003, 0.0, 1.0, 0.0, 0.94003, 0.0, 0.3
 script = ExtResource("32")
 axis = Vector3(0.0, 1.0, 0.0)
 turns_per_sec = 0.42
-shy_m = 4.2
 
 [node name="Visual" parent="TrikeWheel" instance=ExtResource("40")]
 

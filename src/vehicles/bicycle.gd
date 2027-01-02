@@ -1,6 +1,6 @@
 class_name Bicycle
 extends Vehicle
-## La bici de Mio. Va a donde miras, se inclina en las curvas y se queda donde la dejas.
+## La bici de Mio sigue la vista hacia delante y deja mirar por encima del hombro.
 ## Solo sirve entre la estación y el mirador: pasados sus límites, te bajas.
 
 const BARS: PackedScene = preload("res://assets/world/props/bicycle_bars.glb")
@@ -61,10 +61,14 @@ func pedal(side: float) -> Vector3:
 	return _crank.transform * Vector3(side * 0.13, -side * 0.165, 0.0)
 
 func elbow(side: float) -> Vector3:
-	return _bars.transform * Vector3(side * 0.292, 1.15, 0.63)
+	return _bars.transform * Vector3(side * 0.292, 1.15, 0.640)
 
 func _boarded() -> void:
 	_heading = global_rotation.y
+	_steer = 0.0
+	_lean = 0.0
+	_bars.rotation.y = 0.0
+	_visual.rotation.z = 0.0
 	_speed = 0.0
 	_hands.visible = true
 	rider.teleport_to(global_position + Basis(Vector3.UP, _heading) * Vector3(0.0, 0.0, AHEAD_M), rad_to_deg(_heading))
@@ -95,9 +99,11 @@ func drive(player: PlayerController, input: Vector2, delta: float) -> void:
 	_speed = move_toward(_speed, target, rate * delta)
 	if absf(input.x) > 0.1:
 		player.turn(-input.x * Tuning.bike_turn_rps * delta)
-	# La rueda busca la mirada: despacio cuando casi no te mueves, sin trompos cuando corres.
+	# Al mirar por encima del hombro solo dirige el manillar.
 	var gap := wrapf(player.look_yaw() - _heading, -PI, PI)
-	_steer = lerpf(_steer, clampf(gap, -0.75, 0.75), 1.0 - exp(-8.0 * delta))
+	var back := smoothstep(Tuning.BIKE_FOLLOW_RAD, Tuning.BIKE_LOOK_BACK_RAD, absf(gap))
+	var aim := lerpf(gap, -input.x * Tuning.bike_turn_rps / 2.6, back)
+	_steer = lerpf(_steer, clampf(aim, -0.75, 0.75), 1.0 - exp(-8.0 * delta))
 	var turned := _steer * minf(1.0, _speed / 2.2) * 2.6 * delta
 	_heading += turned
 	_lean = lerpf(_lean, clampf(turned / delta * _speed * 0.045, -0.22, 0.22), 1.0 - exp(-5.0 * delta))

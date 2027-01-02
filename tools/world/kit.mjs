@@ -10,7 +10,16 @@ export class Kit extends Geo {
   // Borde de tejado por el que gotea la lluvia.
   eave(a, b) { this.eaves.push([...xf(this.m, a), ...xf(this.m, b)]); }
   solid(surf, x, y, z, sx, sy, sz, o = {}) { let g = this.cols.get(surf); if (!g) this.cols.set(surf, g = new Geo()); g.stack = [this.m]; g.box('col', x, y, z, sx, sy, sz, o); g.stack = [g.stack[0]]; }
-  solidQuad(surf, a, b, c, d) { let g = this.cols.get(surf); if (!g) this.cols.set(surf, g = new Geo()); g.stack = [this.m]; g.quad('col', a, b, c, d); }
+  solidQuad(surf, a, b, c, d) {
+    // Los dos triángulos del suelo tienen que recibir la cápsula desde arriba.
+    if (surf !== 'muro' && surf !== 'limite') {
+      const [p, q, r, s] = [a, b, c, d].map(v => xf(this.m, v));
+      const up = (u, v) => cross(sub(u, p), sub(v, p))[1] * Math.sign(this.det());
+      if (up(q, r) < -1e-8 || up(r, s) < -1e-8) throw new Error(`Suelo invertido: ${surf} en ${p.join(', ')}`);
+    }
+    let g = this.cols.get(surf); if (!g) this.cols.set(surf, g = new Geo());
+    g.stack = [this.m]; g.quad('col', a, b, c, d);
+  }
   // Muro de a a b (planta x,z) con huecos. Cara derecha según avanzas = matA. Los huecos llevan marco.
   wall(a, b, y0, y1, th, matA, matB, holes = [], o = {}) {
     const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), ry = Math.atan2(-dz, dx) * 180 / Math.PI;

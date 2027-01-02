@@ -312,10 +312,25 @@ func _test_close_call() -> void:
 	_check(not door.is_shut() and is_equal_approx(door.position.x, -0.8), "La puerta no empieza abierta")
 	door._place(0.0)
 	_check(door.is_shut() and door.action_key == SlatDoor.OPEN_KEY, "Cerrada, el aviso no ofrece abrirla")
+	var safe := _close_call(player, door, func(time: float) -> void:
+		player.velocity.x = 1.0 if time < Tuning.CLOSE_CALL_LISTEN_SEC else 0.0
+	)
+	_check(safe == CloseCall.Result.OVER, "Te atrapa antes de empezar a abrir el armario")
+	door._place(0.0)
+	var resisted := _close_call(player, door, func(time: float) -> void:
+		if time > Tuning.CLOSE_CALL_LISTEN_SEC + Tuning.CLOSE_CALL_OPEN_SEC:
+			if door.openness() > 0.5:
+				door._on_used(player)
+				door._place(0.0)
+			player.velocity.x = 1.0
+	)
+	_check(resisted == CloseCall.Result.OVER, "Volver a cerrar el armario no interrumpe el registro")
 	for shut: bool in [true, false]:
 		door._place(0.0 if shut else 1.0)
 		_check(_close_call(player, door, func(_time: float) -> void: pass) == CloseCall.Result.OVER, "Quieto y a oscuras, te encuentra igual")
+		door._place(0.0 if shut else 1.0)
 		_check(_close_call(player, door, func(time: float) -> void: player.velocity.x = 1.5 if time > 4.0 else 0.0) == CloseCall.Result.FOUND, "Te mueves delante de él y no te encuentra")
+		door._place(0.0 if shut else 1.0)
 		_check(_close_call(player, door, func(time: float) -> void: GameState.lantern_on = time > 5.0) == CloseCall.Result.FOUND, "Enciendes la luz delante de él y no te encuentra")
 	GameState.is_hidden = false
 	room.free()
@@ -329,10 +344,14 @@ func _close_call(player: PlayerController, door: SlatDoor, act: Callable) -> int
 	GameState.lantern_on = false
 	GameState.is_hidden = true
 	var check := CloseCall.new(figure, figure, player, door)
+	var closed := door.is_shut()
 	var result: int = CloseCall.Result.GOING
 	var time: float = 0.0
 	while result == CloseCall.Result.GOING and time < 30.0:
 		time += 0.05
+		# Este bucle no avanza los tweens de física. Reproduce el recorrido de la hoja.
+		if closed and time > Tuning.CLOSE_CALL_LISTEN_SEC and time < Tuning.CLOSE_CALL_LISTEN_SEC + Tuning.CLOSE_CALL_OPEN_SEC:
+			door._place(Tuning.CLOSE_CALL_GAP * (time - Tuning.CLOSE_CALL_LISTEN_SEC) / Tuning.CLOSE_CALL_OPEN_SEC)
 		act.call(time)
 		result = check.tick(0.05)
 	GameState.lantern_on = false

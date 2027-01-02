@@ -4,7 +4,7 @@ Se actualiza el mismo día que entra un recurso.
 
 ## Referencias de control de calidad
 
-Las 98 capturas de Summer Tide en `game/refs/06_qa/` (58 de las series A–C y 40 de la serie D) son material propio aportado por el autor del proyecto para documentar incidencias. Se conservan sin editar para revisión interna, fuera de la importación de Godot y del material promocional.
+Las 104 capturas de Summer Tide en `game/refs/06_qa/` (58 de las series A–C, 40 de la D y 6 de la E) son material propio aportado por el autor del proyecto para documentar incidencias. Se conservan sin editar para revisión interna, fuera de la importación de Godot y del material promocional.
 
 ## Motor
 - **Godot Engine 4.8** — MIT. Incluye **Jolt Physics** — MIT. Plantillas x86_64 de [Godot 4.8 estable](https://github.com/godotengine/godot-builds/releases/tag/4.8-stable) para la exportación local de Windows.

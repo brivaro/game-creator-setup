@@ -177,6 +177,8 @@ func figure() -> ConductorFigure:
 
 ## Vuelve al punto de partida tras atrapar al jugador o al reaparecer este. Lo aprendido se conserva.
 func reset_patrol() -> void:
+	if _close:
+		_close.cancel()
 	_close = null
 	_rush = 0.0
 	_stand_up()
@@ -499,6 +501,10 @@ func _same_floor() -> bool:
 	return absf(to.y) < maxf(Tuning.conductor_storey_m, Vector2(to.x, to.z).length() * Tuning.CONDUCTOR_SLOPE)
 
 func _line_of_sight() -> bool:
+	if GameState.is_hidden:
+		for spot in _spots:
+			if spot.has_player() and spot.door and spot.door.is_shut():
+				return false
 	var query := PhysicsRayQueryParameters3D.create(global_position + EYE, _player.sight_point(), 1)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 

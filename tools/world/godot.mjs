@@ -61,6 +61,11 @@ function material(name, m) {
   if (m.shader) {
     type = 'ShaderMaterial'; o.push('render_priority = 0', `shader = ${ref('Shader', `res://assets/shaders/world/${m.shader}.gdshader`)}`); const p = (k, v) => o.push(`shader_parameter/${k} = ${v}`), t = (k, f) => p(k, ref('Texture2D', f));
     if (m.shader === 'terrain') { for (const [k, f] of [['tex_grass', 'grass_albedo'], ['tex_soil', 'forest_albedo'], ['tex_rock', 'concrete_albedo'], ['tex_sand', 'sand_albedo'], ['nrm_grass', 'grass_normal'], ['nrm_soil', 'forest_normal'], ['nrm_rock', 'concrete_normal']]) t(k, `${P}${f}.jpg`); t('tex_gravel', W + 'pebbles_albedo.png'); t('tex_noise', W + 'noise.png'); t('tex_caustics', W + 'caustics.png'); }
+    if (m.shader === 'asphalt') {
+      for (const map of ['albedo', 'rough', 'normal']) t('tex_' + map, P + m.tex + '_' + map + '.jpg');
+      t('tex_noise', W + 'noise.png');
+      p('tint', col(m.tint)); p('scale_m', n(m.size)); p('rough', n(m.rough)); p('bump', n(m.ns));
+    }
     if (m.shader === 'conductor') { t('tex_noise', W + 'noise.png'); p('cloth_color', col(m.tint)); }
     if (m.shader === 'con_paper') { t('tex_ticket', W + 'tickets.png'); t('tex_noise', W + 'noise.png'); }
     if (m.shader === 'weave') { t('tex_noise', W + 'noise.png'); p('base_color', col(m.tint)); p('rough', n(m.rough)); p('thread', n(m.thread)); p('bump', n(m.bump)); }
@@ -78,9 +83,12 @@ function material(name, m) {
   return `[gd_resource type="${type}"${ex.length ? ` load_steps=${ex.length + 1}` : ''} format=3]\n\n${ex.join('\n')}${ex.length ? '\n\n' : ''}[resource]\n${o.join('\n')}\n`;
 }
 const r3 = (v) => Math.round(v * 1000) / 1000, pt = (p) => [r3(p[0]), r3(p[1]), r3(p[2])];
+export function writeMaterials(dir) {
+  for (const [k, m] of Object.entries(MATS)) writeFileSync(`${dir}/${k}.tres`, material(k, m));
+}
 export async function emitGodot(ROOT, names) {
   const A = `${ROOT}/assets/world`, MD = `${ROOT}/assets/materials`, keep = process.argv.includes('--keep-scenes'); for (const d of [MD, `${A}/props`, `${ROOT}/src/world/regions`, `${ROOT}/config/lighting_presets`]) mkdirSync(d, { recursive: true });
-  for (const [k, m] of Object.entries(MATS)) writeFileSync(`${MD}/${k}.tres`, material(k, m));
+  writeMaterials(MD);
   // Importación: sin compresión de posiciones (evita temblor en mallas grandes) y con los materiales .tres enlazados.
   const imp = (dir, f, geos, lods) => {
     const path = `${A}/${dir}/${f}.glb.import`;

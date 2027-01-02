@@ -2,7 +2,7 @@ extends Node
 ## El menú cabe en 16:9, panorámico y 4:3, y siempre hay un botón con el foco.
 ## Uso: godot --headless --path . --script res://src/tests/test_ui_layout.gd
 
-const SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(1280, 960), Vector2i(1280, 720)]
+const SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(1280, 960), Vector2i(1280, 800), Vector2i(1280, 720)]
 
 func run() -> int:
 	var failed: int = 0
@@ -32,21 +32,20 @@ func run() -> int:
 		await get_tree().process_frame
 		if not screen.encloses(menu._settings.get_global_rect()):
 			failed += 1
-			push_error("Ajustes fuera de pantalla")
-		if size == SIZES[-1]:
-			var original := Localization.current_locale
-			for locale: String in Localization.locales():
-				Localization.use_locale(locale)
-				menu._settings._refresh_labels()
-				for i in menu._settings._tabs.size():
-					menu._settings._tabs[i].grab_focus()
-					await get_tree().process_frame
-					await get_tree().process_frame
-					var page := menu._settings._pages[i]
-					if not page.visible or page.size.x + 16 > menu._settings._scroll.size.x or not screen.encloses(menu._settings.get_global_rect()):
-						failed += 1
-						push_error("Ajustes sin margen en %s, página %s" % [locale, i])
-			Localization.use_locale(original)
+			push_error("Ajustes fuera de %s, panel %s, mínimo %s, pie %s" % [size, menu._settings.get_global_rect(), menu._settings.get_combined_minimum_size(), menu._settings._notice.size])
+		var original := Localization.current_locale
+		for locale: String in Localization.locales():
+			Localization.use_locale(locale)
+			menu._settings._refresh_labels()
+			for i in menu._settings._tabs.size():
+				menu._settings._tabs[i].grab_focus()
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var page := menu._settings._pages[i]
+				if not page.visible or page.size.x + 16 > menu._settings._scroll.size.x or not screen.encloses(menu._settings.get_global_rect()):
+					failed += 1
+					push_error("Ajustes sin margen en %s, página %s a %s" % [locale, i, size])
+		Localization.use_locale(original)
 		menu.hide()
 		if size == SIZES[-1]:
 			var pause := (load("res://src/ui/pause_menu.tscn") as PackedScene).instantiate() as CanvasLayer

@@ -2,7 +2,7 @@
 // tex: juego de assets/textures/pbr_cc0, o de assets/world/tex si own · size: metros que cubre una repetición · tint: color sRGB.
 const M = (tex, size, tint, rough = 1, o = {}) => ({ tex, size, tint, rough, metal: 0, ns: 1, ...o });
 export const MATERIALS = {
-  asphalt: M('asphalt', 2.6, [0.86, 0.87, 0.90], 0.95, { ns: 0.8 }),
+  asphalt: M('asphalt', 2.6, [0.86, 0.87, 0.90], 0.95, { ns: 0.8, shader: 'asphalt' }),
   line_paint: M('concrete', 2.0, [0.97, 0.97, 0.94], 0.8, { ns: 0.3 }),
   line_yellow: M('concrete', 2.0, [0.93, 0.74, 0.20], 0.8, { ns: 0.3 }),
   concrete: M('concrete', 2.4, [0.86, 0.85, 0.82], 1),

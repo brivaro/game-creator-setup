@@ -2,7 +2,7 @@
 
 Qué mirar y qué tomar de cada imagen y vídeo. `.gdignore` evita que Godot importe esta carpeta.
 
-En [06_qa/](06_qa/) se conservan los originales del autor para revisión interna. El roadmap enlaza las [58 capturas A–C](../06_ROADMAP_FASES_Y_QA.md#series-a-c) y las [40 capturas D01–D40](../06_ROADMAP_FASES_Y_QA.md#serie-d) con sus incidencias y criterios de cierre. La serie D sigue el orden de envío. Las observaciones de sonido y movimiento se comprueban en partida.
+En [06_qa/](06_qa/) se conservan los originales del autor para revisión interna. El roadmap enlaza las [58 capturas A–C](../06_ROADMAP_FASES_Y_QA.md#series-a-c), las [40 capturas D01–D40](../06_ROADMAP_FASES_Y_QA.md#serie-d) y las [6 capturas E01–E06](../06_ROADMAP_FASES_Y_QA.md#serie-e) con sus incidencias y criterios de cierre. D y E siguen el orden de envío. Las observaciones de sonido y movimiento se comprueban en partida.
 
 ## 1. Imágenes
 

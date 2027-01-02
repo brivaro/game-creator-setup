@@ -9,6 +9,7 @@ var _mover: Node3D
 var _figure: ConductorFigure
 var _player: PlayerController
 var _door: SlatDoor
+var _shelter: SlatDoor
 var _time: float = 0.0
 var _from: Transform3D
 var _stand: Vector3
@@ -19,6 +20,7 @@ func _init(mover: Node3D, figure: ConductorFigure, player: PlayerController, doo
 	_mover = mover
 	_figure = figure
 	_player = player
+	_shelter = door
 	_door = door if door and door.is_shut() else null
 	_from = mover.global_transform
 	_stand = _stand_point()
@@ -73,13 +75,15 @@ func tick(delta: float) -> int:
 	if _door and _once("nails", Tuning.CLOSE_CALL_LISTEN_SEC * 0.55):
 		AudioManager.play_at("con_nails", _door.gap(0.0, 1.1), 10.0)
 	if _door and _once("open", Tuning.CLOSE_CALL_LISTEN_SEC):
+		_door.grab(true)
 		_door.push(Tuning.CLOSE_CALL_GAP, Tuning.CLOSE_CALL_OPEN_SEC)
+	if _door and _marks.has("open") and _door.resisted:
+		_finish()
+		return Result.OVER
 	# Se arrodilla para abrir, como pide la educación, y la cara baja hasta la altura de quien está agachado.
 	if _once("kneel", Tuning.CLOSE_CALL_LISTEN_SEC * 0.8):
 		_figure.hold("seiza", 1.5)
 	if _once("lean", _start_reach() - 0.3):
-		if _door:
-			_door.grab(true)
 		AudioManager.play_at("con_breath", _figure.face_position(), 8.0)
 	_reach(eye)
 	# Un respiro al principio para dejar de andar; desde ahí, quieto y a oscuras.
@@ -91,6 +95,7 @@ func tick(delta: float) -> int:
 		_figure.hold("", 2.0)
 		AudioManager.play_at("punch", _figure.face_position(), 14.0)
 	if _door and _once("shut", _start_back() + 0.7):
+		_door.grab(false)
 		_door.push(0.0, Tuning.CLOSE_CALL_BACK_SEC)
 	if _time < _end():
 		return Result.GOING
@@ -111,6 +116,8 @@ func _reach(eye: Vector3) -> void:
 	_figure.stare(near, 0.22 * near)
 
 func _gave_away() -> bool:
+	if _shelter and GameState.is_hidden and _shelter.openness() < Tuning.CLOSE_CALL_GAP - 0.01:
+		return false
 	var moving := Vector2(_player.velocity.x, _player.velocity.z).length() > Tuning.CLOSE_CALL_STILL_MPS
 	return moving or GameState.lantern_on or not GameState.is_hidden
 
@@ -123,6 +130,9 @@ func _once(mark: String, at: float) -> bool:
 		return false
 	_marks[mark] = true
 	return true
+
+func cancel() -> void:
+	_finish()
 
 func _finish() -> void:
 	if _door:

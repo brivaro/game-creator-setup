@@ -23,6 +23,9 @@ grow(); settle(scatter, regions);
 const tufts = [...scatter.grass_a, ...scatter.grass_b].filter(m => Math.abs(m[12]+65.2) <= 5.2 && Math.abs(m[14]+79) <= 2.4);
 fail('pasarela libre de hierba', tufts.map(m => [m[12],m[14]]));
 const mirrors = story.arrozales.filter(o => o.id.startsWith('RoadMirror')).map(o => o.x.vo_lines.sarr[0]);
+// El diálogo del triciclo describe lo que aún debe verse a distancia de interacción.
+const wheel = story.arrozales.find(o => o.id === 'TrikeWheel');
+fail('rueda en marcha al mirar el triciclo', wheel?.x.turns_per_sec > 0 && !wheel.x.shy_m ? [] : ['TrikeWheel parada de cerca']);
 fail('diálogos de los espejos', mirrors.filter((line,i) => mirrors.indexOf(line) !== i));
 // 2 y 3) Física: se recorre la línea con las colisiones reales.
 {
@@ -76,6 +79,18 @@ fail('diálogos de los espejos', mirrors.filter((line,i) => mirrors.indexOf(line
     }
   }
   fail('llave de cuerda visible en las tres posiciones', issues);
+}
+import { bicycle } from './places.mjs';
+// El piloto debe tocar por detrás su soporte.
+{
+  const bike = new Kit();
+  bicycle(bike);
+  const lens = bike.groups.get('paint_red');
+  bike.groups.delete('paint_red');
+  const body = new BVH(new Float32Array(trisOf(bike)));
+  const back = Math.min(...lens.p.filter((_, i) => i % 3 === 2));
+  const probes = lens.p.flatMap((z, i) => i % 3 === 2 && z === back ? [[lens.p[i - 2], lens.p[i - 1], z + 0.003]] : []);
+  fail('piloto trasero apoyado', probes.length && probes.every(p => body.hit(p, [1e-6, 1e-6, -1], 0.005) < Infinity) ? [] : ['piloto sin soporte']);
 }
 // 5) Laberinto resoluble y con bucles
 { const M = L.MAZE, dead = M.open.filter((o) => o.size === 1).length; fail('laberinto', [...(M.reach < M.n * M.n ? [`solo ${M.reach} celdas accesibles`] : []), ...(M.sol.length < 10 ? [`solución demasiado corta: ${M.sol.length}`] : []), ...(dead > 5 ? [`${dead} callejones sin salida`] : [])]); console.log(`      solución de ${M.sol.length} celdas, ${dead} callejones`); }

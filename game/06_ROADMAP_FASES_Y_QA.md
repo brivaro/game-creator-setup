@@ -2,7 +2,33 @@
 
 ## Por dónde vamos
 
-**La campaña está construida de principio a fin**, con ocho capítulos, una noche obligatoria, seis zonas opcionales, cinco objetos perdidos y cuatro finales. **Está abierta la [serie D de revisión en Godot](#serie-d)**, con 40 capturas del autor y observaciones de partida. Empezar por los 17 errores comunicados y el desborde de Ajustes. Quedan la validación en el motor, las mediciones de rendimiento y sonido y las pruebas con jugadores.
+**Relevo del 2 de enero de 2027.** Hay cambios locales sin confirmar. La campaña está construida, pero la última simulación completa falló. Empezar por [el bloqueo y las pruebas](#estado-de-las-pruebas). El trabajo de este chat reúne **58 capturas** en [D · inicio, tren y mundo](#serie-d), [E · noche y lluvia](#serie-e) y [F · cruce y puente](#serie-f). Las [28 fotos de referencia](refs/07_photos/) son material aparte, pendiente de revisar. Los PNG numerados siguen el orden de envío. Las fichas con «Relato» proceden de observaciones sin foto específica.
+
+### Estado de las pruebas
+
+**Bloqueo de campaña.** En la última ejecución de `node tools/world/prove.mjs --photos --only=check,audio,scripts,reglas,zonas,campaign`, `build/val/campaign.txt` termina con «5 tramos con avisos». En los tramos 2–5, `tools/gdsim/campaign.mjs:67` salta de capítulo con `_director` nulo en `src/world/main.gd:759` al llamar a `queue_free()`. Revisar primero el arranque del tramo 1 y el primer error de inicialización anterior al salto. No ocultarlo con una guarda. La campaña con semilla 0 y final `give` pasó antes de los últimos cambios en materiales, lluvia y transición. Comprobar qué cambió en el simulador y en el motor por separado. No hay prueba de que el juego real se bloquee ahí.
+
+| Comprobación | Resultado y límite |
+|---|---|
+| Godot 4.8 sin ventana, física a 60 Hz | `test_harvest.gd`, `test_gameplay_rules.gd` y `test_ui_layout.gd` dieron 0 fallos. `compile_shaders.gd` compiló 27 shaders. Falta verlos con la GPU y medir tiempos. |
+| Comprobación estática | `build/val/scripts.txt` dio un aviso por inferencia de `surface` en `suite_harvest.gd`. Se declaró como Array. Repetir `python tools/gdcheck.py build/api/extension_api-4-8.json`. |
+| Mundo | Pasaron `check`, `reach`, `flood`, movimiento, panel F3, audio, textos y reglas en las comprobaciones parciales. El caso F05–F06 demuestra que «mapa cerrado» aún no cubre todas las caídas laterales. Falta repetir la batería completa con los cambios locales. |
+| GOD · 17 errores comunicados | Sigue abierto. El registro local consultado contenía 18 avisos de interpolación de cámaras y 0 errores. No se pudo vincular esa salida con las 17 entradas del depurador. Capturar las pilas de la partida real antes de agrupar. |
+
+Para repetir, guardar primero los resultados de `build/val/` que interesen, ya que las pruebas los sobrescriben. Usar un perfil de prueba aislado para evitar cambios en los ajustes del jugador. Desde PowerShell en la raíz y con Godot 4.8 en PATH, en una sesión nueva:
+
+```powershell
+$env:APPDATA = (New-Item -ItemType Directory -Force -Path build/val/testprofile).FullName
+node tools/world/prove.mjs --photos
+node tools/gdsim/campaign.mjs build/api/extension_api-4-8.json --part=1 --end=give
+node tools/gdsim/campaign.mjs build/api/extension_api-4-8.json --part=2 --end=give
+godot --headless --path . --import
+foreach ($suite in 'test_harvest','test_gameplay_rules','test_ui_layout','compile_shaders') {
+    godot --headless --path . --fixed-fps 60 --script "res://src/tests/$suite.gd"
+}
+```
+
+En este equipo el ejecutable está en `C:/Users/brian/Downloads/GODOT/Godot_v4.8-stable_win64_console.exe`. Los registros son locales. El código de las pruebas y las fotos permiten repetirlas sin depender de esos registros.
 
 - **Cerrado**: comprobado, con la prueba que lo vigila. No hace falta volver a revisarlo.
 - **Falta Godot**: funciona con los guiones reales ejecutados en Node y en las fotos del visor. Solo queda verlo en el motor.
@@ -71,6 +97,60 @@ Comandos en [01 · Arquitectura](01_ARQUITECTURA_Y_STACK.md). Importar, compilar
 - [ ] **Guardar y seguir** en los 14 puntos, cerrando el juego entre medias.
 - [ ] **Diez reinicios seguidos** sin que crezcan nodos ni memoria.
 - [ ] **Suites de Godot sin ventana**. `test_ui_layout.gd` detecta desbordes en Ajustes y agota su tiempo. `test_gameplay_rules.gd` también agota su tiempo en Godot y pasa en la simulación de Node.
+
+### Serie F
+
+**Cruce, acequia y puente.** Las 12 capturas se copiaron sin editar y se verificaron por hash. Solo se investigó el disparador del tren. Las correcciones de esta serie están pendientes. Para las propuestas de juego, probar una interacción completa antes de extenderla al resto del mapa.
+
+| Clave | Evidencia | Trabajo y criterio de cierre |
+|---|---|---|
+| VÍA · bloqueo | [F01](refs/06_qa/F01.png) [F04](refs/06_qa/F04.png) [F05](refs/06_qa/F05.png) [F06](refs/06_qa/F06.png) | El jugador puede bajar del entablado a las vías y quedar atrapado. Completar la valla de madera y la protección lateral sin cerrar el cruce. Revisar los límites de `tools/world/regions.mjs`, la colisión del paso y los dos lados de cada extremo. Barrer con la cápsula a pie y en bici, perpendicular y en diagonal, con barreras arriba y abajo. Exigir que no se entre al balasto y que siga siendo posible cruzar después del tren. Añadir el caso a `flood.mjs` y repetir en Jolt. |
+| PAL | [F02](refs/06_qa/F02.png) | Gata suspendida junto a la caseta. Medir patas contra el suelo real en cada parada y pose. Revisar cubierta fina, apoyo de postes, tablones, vegetación que atraviesa la base y palancas que se cruzan. Comprobar las ocho posiciones de las tres palancas y el acceso a la pista. Vincular con D · GAT. |
+| ACE | [F03](refs/06_qa/F03.png) | La acequia termina en seco. Resolver el remate de cauce, agua y barandillas con una salida creíble. Revisar ambos extremos de cada canal y las discontinuidades de D · AGU. |
+| VALL | [F01](refs/06_qa/F01.png) [F04](refs/06_qa/F04.png) [F06](refs/06_qa/F06.png) [F07](refs/06_qa/F07.png) [F08](refs/06_qa/F08.png) | Hay postes flotantes, huecos entre valla de vía y acera y una cuña abierta entre calzadas. Medir apoyo, distancia entre extremos y continuidad de malla y colisión en todas las uniones. Ampliar `support.mjs` y `carpentry.mjs` con excepciones explícitas para pasos intencionados. |
+| LAT | [F09](refs/06_qa/F09.png) | Mejorar el remate dorado del puente, su perfil, metal envejecido y encuentro con la piedra. Revisar textura estirada y apoyo de cada copia a un metro. |
+| MAR4 | [F10](refs/06_qa/F10.png) [F11](refs/06_qa/F11.png) · contexto | **Sí debe pasar un tren por el agua.** `SeaCrossing` en `tools/world/story.mjs` se sitúa en `bl(336, [0, 1.4, 0])`. El evento `sea_crossing` en `src/world/main.gd` crea `MirageTrain` sobre `mirage_track`, a 19 m/s. Es distinto del tren del paso a nivel y del tren final del mar. Registrar entrada al disparador, voces, posición y segundos dentro del encuadre a pie, en bici y tras cargar. Falta averiguar por qué se pierde de vista. |
+| PES | [F10](refs/06_qa/F10.png) y [sandía D28](refs/06_qa/D28.png) | Sustituir parte de los clics de Mirar por acciones cotidianas. Probar tensar el sedal, recoger y sacar el pez con la mano, o cortar la sandía y ver las dos mitades. Inventariar interacciones, animar manos y objetos, sincronizar sonido y permitir cancelar y repetir. Alternar calma con algún cambio inquietante sin convertir cada acción en susto. |
+| SEÑ | [F11](refs/06_qa/F11.png) [F02](refs/06_qa/F02.png) | Inventariar señales vacías, dar números o referencias del lugar y comprobar anverso, orientación, contraste y lectura desde el camino. Evitar confundirlas con pistas del candado. |
+| AVE | [F11](refs/06_qa/F11.png) y relato | Las gaviotas aletean sin llamadas audibles. Añadir llamadas localizadas y espaciadas. Los cuervos sí suenan. Comprobar la distancia entre las patas y la curva del cable en cada posadero, también al aterrizar. |
+| PIS | Relato | Revisar pasos en el acero del puente y con lluvia. `src/player/footstep_detector.gd` enumera `metal_estacion` y `agua_somera`. Trazar colisión, superficie, humedad y muestra reproducida. Comprobar los cuatro sonidos de agua y enlazar con el plan de lluvia y D · PIE. |
+| ALT | Relato | Valorar subir por la escalera de acero para ver la costa y un suceso al bajar. Probar entrada, salida, límites, líneas de visión y retorno al recorrido antes de abrir el acceso. |
+| TEL | [F12](refs/06_qa/F12.png) | Trasladar el telescopio a la otra esquina del mirador orientado a la estación. Mover juntos base, interacción y cámara. Validar visual hacia la estación, moneda, aparición, cancelación, banco y mesa de sellos. |
+
+### Serie E
+
+**Noche de la cosecha · seis [capturas originales](refs/06_qa/) y observaciones de partida.** Prioridad para los bloqueos, las capturas injustas y la huida. Las fotos sitúan los casos. Los tiempos, el sonido y la persecución se prueban en movimiento.
+
+| Clave | Evidencia | Cambio pedido y prueba de cierre | Estado |
+|---|---|---|---|
+| ESCAL | Relato | El niño se atasca al subir al desván. Probar con la cápsula infantil sobre la colisión importada, centro y ambos lados, en los dos sentidos. Revisar todas las rampas del mundo. | Pendiente |
+| ARM | Relato | El Revisor atrapa al jugador con la puerta cerrada. Exigir apertura antes de alcanzar al jugador y permitir que este la cierre mientras lo registran. Al hacerlo, el Revisor retira la mano y se marcha. Probar también en casa de Mio y en el baño. | Pendiente |
+| TRAP | [E05](refs/06_qa/E05.png) | Al bajar por la trampilla se ve por debajo del suelo. Seguir la cámara de niño al agacharse y comprobar por ambas caras tablas, cantos, vigas y encuentro con el terreno. Mantener el paso bajo la casa y el susto del ojo. | Pendiente de reproducir el ángulo exacto |
+| NIÑ | Relato | La estatura de siete años continúa fuera de la casa hasta la verja. Revisar el tamaño aparente al salir, dedos, mangas, pedales y sillín en la bici grande. Medir ambas uniones de los brazos en recta y curva. Probar desmontar, volver a montar, captura y recarga. Recuperar la altura adulta solo al volver al presente. | Pendiente |
+| HUI | Relato | El Revisor aparece de golpe, se planta junto a la bici o pierde al jugador en el desvío de la moneda. Mostrar su salida sin saltos, dejar margen para montar y seguir al jugador por el puente, aunque frene o vuelva. Probar huida directa, vuelta, parada y desvío lento en todas las dificultades, sin cruzar vallas ni acequias. | Pendiente |
+| CAN | [E02](refs/06_qa/E02.png) | Cada muesca necesita un clic metálico claro y un movimiento perceptible. Mantener la cifra centrada, instantánea y legible. Probar diez giros por rueda, pulsaciones rápidas, vuelta de 9 a 0 y una sola apertura con la solución de la partida. | Pendiente |
+| GOL | Relato | Conservar el arranque y el cierre de párpados. Afinar el golpe, la caída lateral, el rebote, las pisadas y la apertura del ojo. Comparar cámara, contacto con el suelo y transitorios de audio fotograma a fotograma con sustos normales y suaves. | Pendiente |
+| REV | Relato | Dar más presencia al Revisor a cuatro patas. Probar primero postura y silueta, y valorar después el tamaño. Corregir manos interiores, coordinación de piernas y vuelo del abrigo, y contacto de la mano al correr cada puerta. Revisar `conductor.mjs`, `conductor_coat.gd` y la [guía de Blender](07_REVISOR_EN_BLENDER.md) sin cambiar huesos. | Pendiente de comparar apoyos, tela y alcance a 30, 60 y 144 pasos/s |
+| GRITO | Relato | Dar más cuerpo y desgarro al sonido de captura. Comparar las cuatro capturas, conservar el aviso previo y la opción suave. Medir pico, nivel frente al ambiente y sincronía con la mano. | Pendiente |
+| ALBA | Relato | Pulir el blanco al llegar a la verja. Cubrir el cambio de altura, bici, hora y entorno. Devolver la vista y las cigarras sin destello brusco, salto ni un fotograma del cuerpo infantil de día. | Pendiente |
+| FUT | [E03](refs/06_qa/E03.png) | Redondear el futón y la almohada, hundir el relleno, marcar costuras, pliegues y peso de la manta. Revisar los demás lechos desde los ojos del niño, sin tapar la kokeshi. | Pendiente |
+| CIE | [E04](refs/06_qa/E04.png) | Separar las nubes negras del perfil de los montes y reducir el velo gris del exterior. Comparar cielo, luna y exposición dentro y fuera de la ventana con la misma hora. Mantener la lectura de la salida y el interior cálido. | Pendiente |
+| FUE | [E05](refs/06_qa/E05.png) [E06](refs/06_qa/E06.png) | Buscar troncos, vigas y leña sin tapas. Dar volumen, corteza quemada, ceniza y gradación del rojo al ámbar a los carboncillos. Animar brasas, calor y luz con fases distintas. Repetir el barrido de caras y luminosidad en todos los hogares y objetos calientes. | Pendiente |
+| ASF | [E01](refs/06_qa/E01.png) | La misma grieta recorre el asfalto. Variar anchura, dirección, interrupciones y ramificaciones con ruido estable en coordenadas del mundo. Comparar tramos consecutivos y buscar repeticiones periódicas, sin juntas al girar. | Pendiente |
+| FARO | Relato | Propuesta de alargar el recorrido de bici si mejora la noche. Probar primero farolas cálidas espaciadas en la ruta actual, con oscuridad entre ellas. Una silueta podría cruzar la siguiente zona de luz tras oír pasos. Comprobar que se leen los bordes, se puede escapar y no aparece nada a la vista. | Idea, pendiente de valorar en movimiento |
+| RAY | Relato | Dar al trueno un ataque más claro y una cola grave. Comparar distancia, retraso tras el relámpago y contraste con la lluvia, sin saturación ni pérdida de diálogos. | Pendiente |
+
+#### Plan de lluvia y texturas
+
+Partir del oscurecimiento, brillo, secado y goteo de aleros existentes. Revisar en este orden, con la misma semilla, cámara, humedad y tiempo de simulación.
+
+1. [ ] **Gotas.** En `weather.gd` y `rain_ring.gdshader`, abrir el aro de cada impacto, desvanecerlo y levantar dos o tres gotas pequeñas. Muestrear nacimiento, expansión y desaparición.
+2. [ ] **Charcos.** En los tramos 150–300, 688–826, 975–1096 y 1086–1236 m, situarlos junto al bordillo y bajo aleros, sin duplicarlos en la zona común. Crecer con la humedad, reflejar suavemente cielo y faroles, dejar sobresalir las piedras altas y secarse con retraso hasta desaparecer. Investigar el charco que se queda siempre. Conservar el relieve del adoquín y dibujar las ondas en el sombreado del charco sin partículas.
+3. [ ] **Pisadas y ruedas.** Distinguir seco, mojado y charco. Comprobar el uso de las cuatro muestras `agua_somera`, salpicadura y onda grande en cada contacto de pie o rueda. Vincular con PIE de la serie D.
+4. [ ] **Oído.** Comparar la distancia de detección con la misma marcha en seco y en charco. El chapoteo debe delatar antes al jugador y permitir oír al Revisor antes de verlo.
+5. [ ] **Materiales.** Tras medir el rendimiento, romper la repetición en adoquín, asfalto, estuco y madera con cambios suaves de tono, desgaste en cantos y humedad al pie de muros y bajo aleros. Comparar a un metro y en movimiento.
+
+**Cierre.** Con humedad máxima, demostrar mediante búsqueda de camino con la anchura del jugador que queda un paso seco continuo en cada tramo. Incluir la intersección de los dos últimos. Exigir «nada parpadea» en `flicker.mjs`, limitar charcos simultáneos, ofrecer una versión sencilla en baja y medir transparencia y tiempo de cuadro en Godot a 1080p.
 
 ### Serie D
 

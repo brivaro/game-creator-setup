@@ -330,7 +330,7 @@ void lerp; void offset; void SEATRACK;
   here('SacredTree', up([176.2, 6.9], 1.8), Fin.toRoad(176.2, 8), [1.3, 1.3, 1.0], 'vo.cam.tree');
   look('apeadero', 'LineBoard', [Fin.LINE_BOARD[0] + 0.1, F + 1.35, Fin.LINE_BOARD[1]], 'vo.cam.linemap', { box: [0.5, 1.1, 1.9] });
   vo('arrozales', 'GroveQuiet', up([180, 0], 1.2), [9, 3, 5], ['vo.cam.grove']);
-  add('arrozales', { c: 'Spinner', id: 'TrikeWheel', p: Fin.TRIKE_WHEEL.p, ry: Fin.TRIKE_WHEEL.ry, vis: ['trike_wheel'], x: { axis: V(0, 1, 0), turns_per_sec: 0.42, shy_m: 4.2 } });
+  add('arrozales', { c: 'Spinner', id: 'TrikeWheel', p: Fin.TRIKE_WHEEL.p, ry: Fin.TRIKE_WHEEL.ry, vis: ['trike_wheel'], x: { axis: V(0, 1, 0), turns_per_sec: 0.42 } });
   add('apeadero', { c: 'Spinner', id: 'CeilingFan', p: Fin.FAN, vis: ['ceiling_fan'], x: { axis: V(0, 1, 0), turns_per_sec: 0.38 } });
   hum('arrozales', 'BasinDrip', up(Fin.BASIN, 0.6), 'loop_drip', 9, { volume_db: -9 });
   add('arrozales', { c: 'Grove', id: 'SacredGrove', p: up([Fin.GROVE.s0, 0], 0), x: { from_point: V(...up([Fin.GROVE.s0 - 2, 0], 0)), to_point: V(...up([Fin.GROVE.s1 + 2, 0], 0)), half_width: 11 } });

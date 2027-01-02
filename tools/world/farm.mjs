@@ -345,7 +345,9 @@ function stairs(k) {
     for (let j = 0; j < rows; j++) for (const [zf, s] of [[z1 - 0.01, 1]]) { const y = FL + 0.02 + dh * (j + 0.5); k.bbox('wood', x, y, zf + s * 0.006, run - 0.05, dh - 0.03, 0.016, 0.004, { tint: [0.74 * t, 0.50 * t, 0.34 * t] }); k.tube('steel_dark', [[x - 0.045, y + 0.012, zf + 0.018], [x - 0.04, y - 0.022, zf + 0.030], [x + 0.04, y - 0.022, zf + 0.030], [x + 0.045, y + 0.012, zf + 0.018]], 0.006, 5); k.box('steel_dark', x, y + 0.03, zf + 0.017, 0.026, 0.034, 0.005); }
     k.solid('muro', x, FL + (h - 0.14) / 2, zc, run, Math.max(0.05, h - 0.14), d);
   }
-  k.solidQuad('madera_hueca', [x0 + 0.30, FL, z1], [x0 - run * 11, AT, z1], [x0 - run * 11, AT, z0], [x0 + 0.30, FL, z0]);
+  // La pendiente mira arriba y desemboca a ras del desván, antes del canto de la losa.
+  const foot = x0 + run, landing = x0 - run * n;
+  k.solidQuad('madera_hueca', [foot, FL, z0], [landing, AT, z0], [landing, AT, z1], [foot, FL, z1]);
 }
 
 function atticSpace(k) {

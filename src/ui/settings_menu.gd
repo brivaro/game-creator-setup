@@ -43,6 +43,11 @@ var _row_lit: StyleBoxFlat
 func _ready() -> void:
 	if not _built:
 		_build_ui()
+	# Al recibir su ancho, el texto del pie deja de ocupar una línea por letra.
+	# Volver al mínimo definitivo sin perder el centro del panel.
+	grow_vertical = GROW_DIRECTION_BOTH
+	grow_horizontal = GROW_DIRECTION_BOTH
+	minimum_size_changed.connect(reset_size)
 	visibility_changed.connect(func() -> void:
 		if not visible:
 			_end_capture()
@@ -126,6 +131,7 @@ func _build_ui() -> void:
 	footer.add_theme_constant_override("separation", 20)
 	frame.add_child(footer)
 	_notice = _text(17, footer)
+	_notice.size.x = 700.0
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_notice.size_flags_horizontal = SIZE_EXPAND_FILL
 	_back_btn = Button.new()

@@ -47,15 +47,16 @@ func _flag() -> String:
 	return "scare_%s" % name
 
 func _play() -> void:
-	if not sfx.is_empty() and kind != "roll":
+	if not sfx.is_empty() and kind != "roll" and kind != "fall":
 		AudioManager.play_at(sfx, global_position + Vector3(0.0, 1.0, 0.0), 30.0)
 	match kind:
 		"fall":
+			AudioManager.play_at("straw", global_position + Vector3.UP, 24.0)
 			var tw := create_tween()
 			tw.tween_property(_visual, "rotation:x", deg_to_rad(84.0), 0.62).as_relative().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_callback(_impact)
 			tw.tween_property(_visual, "rotation:x", deg_to_rad(-7.0), 0.12).as_relative()
 			tw.tween_property(_visual, "rotation:x", deg_to_rad(7.0), 0.10).as_relative()
-			_shake(0.20)
 		"reach":
 			_visual.visible = true
 			var home := _visual.position
@@ -77,6 +78,11 @@ func _play() -> void:
 			figure.vanish(0.5)
 	for line in vo_lines:
 		EventBus.vo_line_requested.emit("speaker.protagonist", line)
+
+func _impact() -> void:
+	if not sfx.is_empty():
+		AudioManager.play_at(sfx, global_position, 30.0)
+	_shake(0.20)
 
 func _shake(trauma: float) -> void:
 	if GameState.full_scares:

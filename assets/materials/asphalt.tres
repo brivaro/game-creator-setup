@@ -1,20 +1,20 @@
-[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/asphalt_albedo.jpg" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/asphalt_rough.jpg" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/asphalt_normal.jpg" id="3"]
+[ext_resource type="Shader" path="res://assets/shaders/world/asphalt.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/asphalt_albedo.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/asphalt_rough.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr_cc0/asphalt_normal.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://assets/world/tex/noise.png" id="5"]
 
 [resource]
 resource_name = "asphalt"
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.86, 0.87, 0.9, 1.0)
-metallic = 0.0
-roughness = 0.95
-albedo_texture = ExtResource("1")
-roughness_texture = ExtResource("2")
-roughness_texture_channel = 0
-normal_enabled = true
-normal_scale = 0.8
-normal_texture = ExtResource("3")
-uv1_scale = Vector3(0.38462, 0.38462, 0.38462)
-texture_filter = 5
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/tex_albedo = ExtResource("2")
+shader_parameter/tex_rough = ExtResource("3")
+shader_parameter/tex_normal = ExtResource("4")
+shader_parameter/tex_noise = ExtResource("5")
+shader_parameter/tint = Color(0.86, 0.87, 0.9, 1.0)
+shader_parameter/scale_m = 2.6
+shader_parameter/rough = 0.95
+shader_parameter/bump = 0.8
